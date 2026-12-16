@@ -116,7 +116,7 @@ public class DebugThreadsHooks {
 							var modName = mainMod.getDisplayName();
 							var modId = mainMod.getModId();
 							var modVersion = mainMod.getVersion();
-							var fileName = mainMod.getOwningFile().getFile().getSecureJar().getPrimaryPath().getFileName();
+							var fileName = mainMod.getOwningFile().getFile().getFilePath().getFileName();
 
 							stringBuilder.append("\t - ")
 								.append(modName)

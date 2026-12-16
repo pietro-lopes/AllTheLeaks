@@ -17,7 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Issue(modId = "minecraft", issueId = "Debug ChunkLoading", versionRange = "[1.21.1]", mixins = {"debug.ChunkStatusTasksMixin", "debug.LevelChunkMixin", "debug.accessor.LevelAccessor", "debug.ChunkMapMixin", "debug.ServerLevelMixin", "debug.DistanceManagerMixin", "debug.accessor.ChunkMapDistanceManagerAccessor", "debug.accessor.ChunkMapAccessor", "debug.TicketMixin", "debug.TicketOwnerMixin", "debug.LevelMixin"}, config = "debugChunkLoading")
+@Issue(modId = "minecraft", issueId = "Debug ChunkLoading", versionRange = "[26.1.2]", mixins = {"debug.ChunkStatusTasksMixin", "debug.LevelChunkMixin", "debug.accessor.LevelAccessor", "debug.ChunkMapMixin", "debug.ServerLevelMixin", "debug.DistanceManagerMixin", "debug.accessor.ChunkMapDistanceManagerAccessor", "debug.accessor.ChunkMapAccessor", "debug.TicketMixin", "debug.TicketOwnerMixin", "debug.LevelMixin"}, config = "debugChunkLoading")
 public class DebugChunkLoading {
 	private static final Map<ResourceKey<Level>, LongSet> trackingChunk = new HashMap<>();
 	public static BlockPos lastBlockPos = BlockPos.ZERO;
@@ -30,7 +30,7 @@ public class DebugChunkLoading {
 	}
 
 	public static void addTrackingChunk(ResourceKey<Level> dimension, ChunkPos chunkPos) {
-		trackingChunk.computeIfAbsent(dimension, (key) -> new LongOpenHashSet()).add(chunkPos.toLong());
+		trackingChunk.computeIfAbsent(dimension, (key) -> new LongOpenHashSet()).add(chunkPos.pack());
 	}
 
 	public static boolean isTracking(ResourceKey<Level> dimension, long packedPos) {
@@ -39,7 +39,15 @@ public class DebugChunkLoading {
 	}
 
 	public static List<ChunkPos> getTrackingChunks(ResourceKey<Level> dimension) {
-		return trackingChunk.getOrDefault(dimension, LongSet.of()).longStream().mapToObj(ChunkPos::new).toList();
+		return trackingChunk.getOrDefault(dimension, LongSet.of()).longStream().mapToObj(ChunkPos::unpack).toList();
+	}
+
+	public static boolean hasNoTrackingChunks() {
+		return trackingChunk.isEmpty();
+	}
+
+	public static List<ChunkPos> getAllTrackingChunks() {
+		return trackingChunk.values().stream().flatMap(set -> set.longStream().boxed()).map(ChunkPos::unpack).toList();
 	}
 
 	public static void clearTrackingChunks(){
@@ -53,26 +61,28 @@ public class DebugChunkLoading {
 		if (!isTracking(event.getLevel().dimension(), event.getChunkPos())) {
 			return;
 		}
-		AllTheLeaks.LOGGER.info("Updating ticket level of (ChunkHolder@{}) chunk: {} from {} to {} at {}", Integer.toHexString(event.getChunkHolder().hashCode()), new ChunkPos(event.getChunkPos()), event.getOldTicketLevel(), event.getNewTicketLevel(), event.getLevel().dimension().location());
+
+		var chunkHolder = event.getChunkHolder();
+		AllTheLeaks.LOGGER.info("Updating ticket level of (ChunkHolder@{}) chunk: {} from {} to {} at {}", Integer.toHexString(chunkHolder == null ? 0 : chunkHolder.hashCode()), ChunkPos.unpack(event.getChunkPos()), event.getOldTicketLevel(), event.getNewTicketLevel(), event.getLevel().dimension().identifier());
 	}
 
 	private void onChunkUnload(ChunkEvent.Unload event) {
 		if (event.getLevel().isClientSide()) {
 			return;
 		}
-		if (!isTracking(((Level) event.getLevel()).dimension(), event.getChunk().getPos().toLong())) {
+		if (!isTracking(((Level) event.getLevel()).dimension(), event.getChunk().getPos().pack())) {
 			return;
 		}
-		AllTheLeaks.LOGGER.info("Unloading chunk: {} at {}", event.getChunk().getPos(), ((Level) event.getLevel()).dimension().location());
+		AllTheLeaks.LOGGER.info("Unloading chunk: {} at {}", event.getChunk().getPos(), ((Level) event.getLevel()).dimension().identifier());
 	}
 
 	private void onChunkLoad(ChunkEvent.Load event) {
 		if (event.getLevel().isClientSide()) {
 			return;
 		}
-		if (!isTracking(((Level) event.getLevel()).dimension(), event.getChunk().getPos().toLong())) {
+		if (!isTracking(((Level) event.getLevel()).dimension(), event.getChunk().getPos().pack())) {
 			return;
 		}
-		AllTheLeaks.LOGGER.info("Loading chunk: {} at {}", event.getChunk().getPos(), ((Level) event.getLevel()).dimension().location());
+		AllTheLeaks.LOGGER.info("Loading chunk: {} at {}", event.getChunk().getPos(), ((Level) event.getLevel()).dimension().identifier());
 	}
 }

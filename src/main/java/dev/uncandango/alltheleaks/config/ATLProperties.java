@@ -17,7 +17,6 @@ public class ATLProperties {
 	private static final JsonObject defaultProperties = getDefaultProperties();
 	private static ATLProperties INSTANCE;
 	private static JsonObject properties;
-	public boolean ingredientDedupe;
 	public boolean debugItemStackModifications;
 	public boolean debugNativeImage;
 	public boolean disableSearchTree;
@@ -57,7 +56,6 @@ public class ATLProperties {
 
 	private static JsonObject getDefaultProperties() {
 		var properties = new JsonObject();
-		properties.addProperty("ingredientDedupe", false);
 		properties.addProperty("debugItemStackModifications", false);
 		properties.addProperty("version", 1);
 		properties.addProperty("debugNativeImage", false);
@@ -80,12 +78,6 @@ public class ATLProperties {
 		try (var reader = Files.newBufferedReader(path)) {
 			properties = GSON.fromJson(reader, JsonObject.class);
 			version = GsonHelper.getAsInt(properties, "version", 0);
-			if (version == 0) {
-				// Force it to false because at some point we shipped it as true
-				this.ingredientDedupe = false;
-			} else {
-				this.ingredientDedupe = GsonHelper.getAsBoolean(properties, "ingredientDedupe", false);
-			}
 			this.debugItemStackModifications = GsonHelper.getAsBoolean(properties, "debugItemStackModifications", false);
 			this.debugNativeImage = GsonHelper.getAsBoolean(properties, "debugNativeImage", false);
 			this.disableSearchTree = GsonHelper.getAsBoolean(properties, "disableSearchTree", false);

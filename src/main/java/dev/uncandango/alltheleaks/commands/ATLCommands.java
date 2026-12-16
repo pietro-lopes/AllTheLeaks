@@ -22,7 +22,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
@@ -48,6 +48,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 
 public final class ATLCommands {
 
@@ -111,11 +112,12 @@ public final class ATLCommands {
 						.executes(cmd -> placeAllBes(cmd.getSource()))
 				)
 				.then(
-					Commands.literal("backup_with_loaded_chunks").requires(source -> source.getServer().isSingleplayer() || source.hasPermission(2))
+					// TODO: For review: CommandSourceStack.hasPermission(int) was replaced by PermissionCheck in 26.1.2.
+					Commands.literal("backup_with_loaded_chunks").requires(source -> source.getServer().isSingleplayer() || Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
 						.executes(cmd -> SaveWithLoadedChunks.saveWorld(cmd.getSource()))
 				)
 				.then(
-					Commands.literal("load_chunks_from_backup").requires(source -> source.getServer().isSingleplayer() || source.hasPermission(2))
+					Commands.literal("load_chunks_from_backup").requires(source -> source.getServer().isSingleplayer() || Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
 						.executes(cmd -> SaveWithLoadedChunks.loadChunksFromSaveFile(cmd.getSource()))
 				)
 		);
@@ -144,7 +146,7 @@ public final class ATLCommands {
 	}
 
 	private static int placeAllBes(CommandSourceStack source) {
-		Set<ResourceLocation> ignoredBes = new HashSet<>();
+		Set<Identifier> ignoredBes = new HashSet<>();
 		Set<String> ignoredMods = new HashSet<>();
 
 		Path ignoredFile = AllTheLeaks.getLocal().resolve("ignored_block_entities.txt");
@@ -153,7 +155,7 @@ public final class ATLCommands {
 		if (Files.exists(ignoredFile)) {
 			try {
 				Files.readAllLines(ignoredFile).stream()
-					.map(ResourceLocation::tryParse)
+					.map(Identifier::tryParse)
 					.filter(Objects::nonNull)
 					.forEach(ignoredBes::add);
 			} catch (IOException e) {
@@ -175,12 +177,12 @@ public final class ATLCommands {
 			.map(Block::builtInRegistryHolder)
 			.map(Holder.Reference::getKey)
 			.filter(Objects::nonNull)
-			.map(ResourceKey::location)
+			.map(ResourceKey::identifier)
 			.filter(rl -> !ignoredBes.contains(rl) && !ignoredMods.contains(rl.getNamespace()))
 			.toList();
 
 		var player = Objects.requireNonNull(source.getPlayer());
-		var dimension = player.level().dimension().location();
+		var dimension = player.level().dimension().identifier();
 		var server = source.getServer();
 		int beIndex = 0;
 		int spiralRadius = (int) Math.ceil((Math.sqrt(validBes.size()) - 1) / 2);
@@ -241,7 +243,7 @@ public final class ATLCommands {
 		var chunkPos = new ChunkPos(x, z);
 		var dimension = level.dimension();
 		DebugChunkLoading.addTrackingChunk(dimension, chunkPos);
-		source.sendSuccess(() -> Component.translatable("Starting to track events for chunk %s from dimension %s", Component.literal(chunkPos.toString()).withStyle(ChatFormatting.GREEN), Component.literal(dimension.location().toString()).withStyle(ChatFormatting.YELLOW)), true);
+		source.sendSuccess(() -> Component.translatable("Starting to track events for chunk %s from dimension %s", Component.literal(chunkPos.toString()).withStyle(ChatFormatting.GREEN), Component.literal(dimension.identifier().toString()).withStyle(ChatFormatting.YELLOW)), true);
 		return 1;
 	}
 
@@ -257,6 +259,10 @@ public final class ATLCommands {
 				return 0;
 			}
 		}
+		return checkLeaking(source::sendSystemMessage);
+	}
+
+	public static int checkLeaking(Consumer<Component> messageSink) {
 		Trackable.clearNullReferences();
 
 		// Events for logging
@@ -285,10 +291,10 @@ public final class ATLCommands {
 			});
 		});
 		if (lines.isEmpty()) {
-			source.sendSystemMessage(Component.literal("No leak was found so far...").withStyle(ChatFormatting.GREEN));
+			messageSink.accept(Component.literal("No leak was found so far...").withStyle(ChatFormatting.GREEN));
 		} else {
-			source.sendSystemMessage(Component.literal("Listing leaks...").withStyle(ChatFormatting.YELLOW));
-			lines.forEach(source::sendSystemMessage);
+			messageSink.accept(Component.literal("Listing leaks...").withStyle(ChatFormatting.YELLOW));
+			lines.forEach(messageSink);
 		}
 		return Command.SINGLE_SUCCESS;
 	}

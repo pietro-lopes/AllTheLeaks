@@ -136,6 +136,10 @@ dependencies {
 
 	compileOnly("mezz.jei:jei-26.1.2-neoforge:29.54.0.123")
 	localRuntime("mezz.jei:jei-26.1.2-neoforge:29.54.0.123")
+
+	implementation "curse.maven:ferritecore-429235:7806039"
+	implementation "curse.maven:modernfix-790626:9467433"
+	implementation "curse.maven:spark-361579:10143618"
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

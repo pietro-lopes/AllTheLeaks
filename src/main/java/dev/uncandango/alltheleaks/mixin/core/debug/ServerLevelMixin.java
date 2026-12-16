@@ -19,19 +19,19 @@ public class ServerLevelMixin {
 	private boolean atl$previousTickingBlockEntities;
 
 	@Inject(method = "tick", at = @At(value = "HEAD"))
-	private void clearValue(BooleanSupplier hasTimeLeft, CallbackInfo ci){
+	private void clearValue(BooleanSupplier haveTime, CallbackInfo ci){
 		atl$tickingBlockEntities = false;
 	}
 
 	@Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;tickBlockEntities()V"))
-	private void updateTicking(BooleanSupplier hasTimeLeft, CallbackInfo ci){
+	private void updateTicking(BooleanSupplier haveTime, CallbackInfo ci){
 		atl$tickingBlockEntities = true;
 	}
 
 	@Inject(method = "tick", at = @At(value = "TAIL"))
-	private void logDiff(BooleanSupplier hasTimeLeft, CallbackInfo ci){
+	private void logDiff(BooleanSupplier haveTime, CallbackInfo ci){
 		if (atl$tickingBlockEntities != atl$previousTickingBlockEntities) {
-			AllTheLeaks.LOGGER.info("Ticking block entities at {} is now {}", ((ServerLevel)(Object)this).dimension().location(), atl$tickingBlockEntities);
+			AllTheLeaks.LOGGER.info("Ticking block entities at {} is now {}", ((ServerLevel)(Object)this).dimension().identifier(), atl$tickingBlockEntities);
 		}
 		atl$previousTickingBlockEntities = atl$tickingBlockEntities;
 	}

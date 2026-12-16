@@ -4,21 +4,15 @@ import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.commands.ATLCommands;
 import dev.uncandango.alltheleaks.config.ATLProperties;
 import dev.uncandango.alltheleaks.exceptions.ATLIllegalState;
-import dev.uncandango.alltheleaks.exceptions.ATLUnsupportedOperation;
-import dev.uncandango.alltheleaks.feature.common.mods.minecraft.IngredientDedupe;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.SaveWithLoadedChunks;
 import dev.uncandango.alltheleaks.leaks.IssueManager;
 import dev.uncandango.alltheleaks.mixin.Trackable;
 import dev.uncandango.alltheleaks.report.ReportManager;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
-import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -29,7 +23,6 @@ import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.fml.event.lifecycle.InterModProcessEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
@@ -37,7 +30,6 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.spongepowered.asm.logging.ILogger;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.throwables.ClassAlreadyLoadedException;
@@ -63,14 +55,11 @@ public class CommonEvents {
 	@SubscribeEvent
 	public static void onModLoadComplete(FMLLoadCompleteEvent event){
 		event.enqueueWork(() -> {
-			if (ATLProperties.get().ingredientDedupe){
-				ReportManager.registerTask("ingame_ingredient_dedupe_errors", 300, CommonEvents::reportIngameIngredientDedupeErrors);
-			}
 			ReportManager.registerTask("clear_memory_leak_map", 6000, Trackable::clearNullReferences);
 			CrashReportCallables.registerCrashCallable("AllTheLeaks", CommonEvents::generateReportForCrashReport);
 			var logIntervalInTicks = ATLProperties.get().logIntervalInMinutes * 60 * 20;
 			ReportManager.registerTask("passive_memory_leak_report", logIntervalInTicks, () -> MemoryMonitor.logFullSummary(AllTheLeaks.LOGGER::info));
-			if (FMLEnvironment.dist.isClient()) {
+			if (FMLEnvironment.getDist().isClient()) {
 				ReportManager.registerTask("update_leak_summary", 100, MemoryMonitor::updateLeakSummary, () -> Minecraft.getInstance().getDebugOverlay().showDebugScreen());
 			}
 
@@ -117,30 +106,6 @@ public class CommonEvents {
 		}
 	}
 
-	private static final ClickEvent LINK_TO_REPORT = new ClickEvent(ClickEvent.Action.OPEN_URL, "https://github.com/pietro-lopes/AllTheLeaks/issues/5");
-	private static final HoverEvent HOVER_LINK = new HoverEvent(HoverEvent.Action.SHOW_TEXT,Component.literal("Click here").withStyle(ChatFormatting.GREEN));
-	private static final Component REPORT_TO_DEV = Component.literal("[report to developer]").withStyle(style -> style.withClickEvent(LINK_TO_REPORT).withHoverEvent(HOVER_LINK).withColor(ChatFormatting.GREEN));
-	private static void reportIngameIngredientDedupeErrors(){
-		if (FMLEnvironment.dist.isClient()) {
-			var player = Minecraft.getInstance().player;
-			if (player != null){
-				var count = ATLUnsupportedOperation.getUnreportedErrorCount();
-				if (count > 0) {
-					var message = Component.translatable("[AllTheLeaks] There are %s errors related to Ingredient Dedupe, check logs for more info and %s.", count, REPORT_TO_DEV).withStyle(ChatFormatting.RED);
-					player.sendSystemMessage(message);
-				}
-			}
-		} else {
-			var server = ServerLifecycleHooks.getCurrentServer();
-			if (server != null) {
-				var count = ATLUnsupportedOperation.getUnreportedErrorCount();
-				if (count > 0) {
-					AllTheLeaks.LOGGER.warn("[AllTheLeaks] There are {} errors related to Ingredient Dedupe, check logs for more info and report to {}.", count, "https://github.com/pietro-lopes/AllTheLeaks/issues/5");
-				}
-			}
-		}
-	}
-
 	public static int reports = 0;
 	private static String generateReportForCrashReport(){
 		reports++;
@@ -151,10 +116,6 @@ public class CommonEvents {
 		//if (reports % 2 == 0) MemoryMonitor.dumpHeap();
 		var sb = new StringBuilder();
 		sb.append("\n");
-		if (ATLProperties.get().ingredientDedupe) {
-			sb.append("\t\tIngredient Dedupe Errors: ").append(ATLUnsupportedOperation.getErrorCount()).append("\n");
-		}
-
 		sb.append("\t\tEvents:\n");
 		MemoryMonitor.getEventsSummary().forEach(line -> {
 			sb.append("\t\t  ").append(line).append("\n");
@@ -221,13 +182,6 @@ public class CommonEvents {
 	@SubscribeEvent
 	public static void registerCommonCommands(RegisterCommandsEvent event) {
 		ATLCommands.registerCommonCommands(event.getDispatcher(), event.getBuildContext());
-	}
-
-	@SubscribeEvent
-	public static void onReloadListener(AddReloadListenerEvent event){
-		if (ATLProperties.get().ingredientDedupe) {
-			event.addListener(IngredientDedupe.getInstance());
-		}
 	}
 
 	@SubscribeEvent

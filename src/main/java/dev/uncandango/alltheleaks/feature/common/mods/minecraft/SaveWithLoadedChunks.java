@@ -4,7 +4,7 @@ import com.mojang.brigadier.Command;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.annotation.Issue;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
-import net.minecraft.FileUtil;
+import net.minecraft.util.FileUtil;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -16,7 +16,7 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkMap;
@@ -26,6 +26,7 @@ import net.minecraft.world.level.storage.LevelStorageSource;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
 import org.jetbrains.annotations.NotNull;
 
+import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import java.io.BufferedOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -50,14 +51,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-@Issue(modId = "minecraft", issueId = "Backup save with loaded chunks only" ,versionRange = "1.21.1")
+@Issue(modId = "minecraft", issueId = "Backup save with loaded chunks only" ,versionRange = "26.1.2")
 public class SaveWithLoadedChunks {
-	private static final MethodHandle GET_CHUNKS = ReflectionHelper.getMethodFromClass(ChunkMap.class, "getChunks", MethodType.methodType(Iterable.class), false);
+	private static final VarHandle VISIBLE_CHUNK_MAP = ReflectionHelper.getFieldFromClass(ChunkMap.class, "visibleChunkMap", Long2ObjectLinkedOpenHashMap.class, false);
 	private static final MethodHandle CHECK_LOCK = ReflectionHelper.getMethodFromClass(LevelStorageSource.LevelStorageAccess.class, "checkLock", MethodType.methodType(void.class), false);
 	private static final VarHandle STORAGE_SOURCE = ReflectionHelper.getFieldFromClass(MinecraftServer.class, "storageSource", LevelStorageSource.LevelStorageAccess.class, false);
-	private static final DateTimeFormatter FORMATTER = FileNameDateFormatter.create();
+	private static final DateTimeFormatter FORMATTER = FileNameDateFormatter.FORMATTER;
 	private static final UUID CHUNK_OWNER = UUID.fromString("fe2efb68-0207-4255-b2dd-02d197309304");
-	public static final TicketController ATL_CHUNKLOADER = new TicketController(ResourceLocation.fromNamespaceAndPath(AllTheLeaks.MOD_ID,"chunkloader"), (level,helper) -> helper.removeAllTickets(CHUNK_OWNER));
+	public static final TicketController ATL_CHUNKLOADER = new TicketController(Identifier.fromNamespaceAndPath(AllTheLeaks.MOD_ID,"chunkloader"), (level,helper) -> helper.removeAllTickets(CHUNK_OWNER));
 
 
 	public static int loadChunksFromSaveFile(CommandSourceStack source){
@@ -72,18 +73,18 @@ public class SaveWithLoadedChunks {
 		if (Files.exists(chunksFile)) {
 			try {
 				var loadedChunksData = NbtIo.readCompressed(chunksFile, NbtAccounter.unlimitedHeap());
-				for (var dimension : loadedChunksData.getAllKeys()) {
-					var level = server.getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(dimension)));
+				for (var dimension : loadedChunksData.keySet()) {
+					var level = server.getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse(dimension)));
 					if (level == null) {
 						AllTheLeaks.LOGGER.warn("Level {} was not found while trying to load chunks", dimension);
 					} else {
 						var listTickets = loadedChunksData.get(dimension);
 						if (listTickets instanceof ListTag lt) {
 							for (int i = 30; i <= 33; i++) {
-								for (var chunk : lt.getLongArray(i)) {
-									var chunkPos = new ChunkPos(chunk);
+								for (var chunk : lt.getLongArray(i).orElse(new long[0])) {
+									var chunkPos = ChunkPos.unpack(chunk);
 									if (i <= 31) {
-										ATL_CHUNKLOADER.forceChunk(level, CHUNK_OWNER, chunkPos.x, chunkPos.z, true, true);
+										ATL_CHUNKLOADER.forceChunk(level, CHUNK_OWNER, chunkPos.x(), chunkPos.z(), true, true);
 										count.incrementAndGet();
 										AllTheLeaks.LOGGER.debug("Chunkloaded {} from dimension {} is with ticket {}", chunkPos, dimension, i);
 									}
@@ -133,10 +134,10 @@ public class SaveWithLoadedChunks {
 		Map<String, Set<String>> regionsToSave = new HashMap<>();
 		for (var level : server.getAllLevels()) {
 			try {
-				for (var chunkholder : (Iterable<ChunkHolder>)GET_CHUNKS.invoke(level.getChunkSource().chunkMap)) {
+				for (var chunkholder : ((Long2ObjectLinkedOpenHashMap<ChunkHolder>) VISIBLE_CHUNK_MAP.get(level.getChunkSource().chunkMap)).values()) {
 					var chunk = chunkholder.getLatestChunk();
 					if (chunk == null) continue;
-					var dimension = level.dimension().location().toString();
+					var dimension = level.dimension().identifier().toString();
 					var chunkPos = chunk.getPos();
 					if (!ticketPerLevel.contains(dimension)) {
 						var taglist = new ListTag(47);
@@ -145,11 +146,13 @@ public class SaveWithLoadedChunks {
 						}
 						ticketPerLevel.put(dimension, taglist);
 					}
-					((LongArrayTag) ticketPerLevel.getList(dimension, Tag.TAG_LONG_ARRAY).get(chunkholder.getTicketLevel())).add(LongTag.valueOf(chunkPos.toLong()));
+					var arrays = ticketPerLevel.getListOrEmpty(dimension);
+					var stock = (LongArrayTag) arrays.get(chunkholder.getTicketLevel());
+					stock.addTag(stock.size(), LongTag.valueOf(chunkPos.pack()));
 					regionsToSave.computeIfAbsent(dimension, key -> new HashSet<>()).add(String.format(Locale.ROOT, "r.%d.%d", chunkPos.getRegionX(), chunkPos.getRegionZ()));
 				}
 			} catch (Throwable e) {
-				AllTheLeaks.LOGGER.error("Error while invoking getChunks", e);
+				AllTheLeaks.LOGGER.error("Error while reading visibleChunkMap", e);
 				return 0;
 			}
 		}
@@ -172,9 +175,8 @@ public class SaveWithLoadedChunks {
 				Files.walkFileTree(savePath, new SimpleFileVisitor<Path>() {
 					private static final Set<String> validFolders = Set.of("entities","poi","region");
 
-					@NotNull
 					@Override
-					public FileVisitResult visitFile(@NotNull Path file, @NotNull BasicFileAttributes attrs) throws IOException {
+					public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
 						if (file.endsWith("session.lock")) {
 							return FileVisitResult.CONTINUE;
 						} else {

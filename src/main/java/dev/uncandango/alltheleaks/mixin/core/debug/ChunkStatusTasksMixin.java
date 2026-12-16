@@ -1,29 +1,29 @@
 package dev.uncandango.alltheleaks.mixin.core.debug;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import dev.uncandango.alltheleaks.AllTheLeaks;
-import net.minecraft.server.level.ChunkTaskPriorityQueueSorter;
 import net.minecraft.server.level.GenerationChunkHolder;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.util.StaticCache2D;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatusTasks;
+import net.minecraft.world.level.chunk.status.ChunkStep;
 import net.minecraft.world.level.chunk.status.WorldGenContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.function.IntSupplier;
+import java.util.concurrent.CompletableFuture;
 
 import static dev.uncandango.alltheleaks.diag.common.mods.minecraft.DebugChunkLoading.isTracking;
 
 @Mixin(ChunkStatusTasks.class)
 public class ChunkStatusTasksMixin {
-	@WrapOperation(method = "lambda$full$3", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ChunkTaskPriorityQueueSorter;message(Ljava/lang/Runnable;JLjava/util/function/IntSupplier;)Lnet/minecraft/server/level/ChunkTaskPriorityQueueSorter$Message;"))
-	private static ChunkTaskPriorityQueueSorter.Message<?> logPromotingToFull(Runnable task, long pos, IntSupplier level, Operation<ChunkTaskPriorityQueueSorter.Message<Runnable>> original, @Local(argsOnly = true) ChunkPos chunkpos, @Local(argsOnly = true) GenerationChunkHolder holder, @Local(argsOnly = true) WorldGenContext worldGenContext){
-		if (isTracking(worldGenContext.level().dimension(), chunkpos.toLong())) {
+	@Inject(method = "full", at = @At("HEAD"))
+	private static void logPromotingToFull(WorldGenContext context, ChunkStep step, StaticCache2D<GenerationChunkHolder> chunks, ChunkAccess chunk, CallbackInfoReturnable<CompletableFuture<ChunkAccess>> cir) {
+		var chunkpos = chunk.getPos();
+		if (isTracking(context.level().dimension(), chunkpos.pack())) {
+			var holder = chunks.get(chunkpos.x(), chunkpos.z());
 			AllTheLeaks.LOGGER.info("Promoting ({}) chunk {} to full", holder.getClass().getSimpleName() + "@" + Integer.toHexString(holder.hashCode()), chunkpos);
 		}
-		return original.call(task, pos, level);
 	}
 }

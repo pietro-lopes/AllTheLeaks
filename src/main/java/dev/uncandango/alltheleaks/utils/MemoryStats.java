@@ -3,7 +3,7 @@ package dev.uncandango.alltheleaks.utils;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.api.windows.ProcessMemoryCounter;
 import dev.uncandango.alltheleaks.api.windows.PsApi;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.neoforged.fml.loading.FMLEnvironment;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.Platform;
@@ -18,7 +18,7 @@ public class MemoryStats {
 
 	static {
 		var status = false;
-		if (!FMLEnvironment.dist.isDedicatedServer()) {
+		if (!FMLEnvironment.getDist().isDedicatedServer()) {
 			status = Platform.get() == Platform.WINDOWS;
 			if (status) {
 				try {

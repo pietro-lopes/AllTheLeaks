@@ -8,9 +8,7 @@ import com.google.common.collect.Sets;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.annotation.CompatibleHashes;
 import dev.uncandango.alltheleaks.utils.MethodNodeHasher;
-import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.neoforge.common.util.Lazy;
-import org.embeddedt.modernfix.core.ModernFixMixinPlugin;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.spongepowered.asm.mixin.Unique;
@@ -33,13 +31,6 @@ public class ATLMixinAdjuster implements MixinAnnotationAdjuster {
 			return processHashes(targetClassNames,mixinClassName,annotationNode, handlerNode);
 		}
 		return annotationNode;
-	}
-
-	private boolean isModernfixFeatureOn(String myMixin, String currentMixin, String modernfixMixin){
-		if ((ATL_PREFIX + myMixin).equals(currentMixin) && LoadingModList.get().getModFileById("modernfix") != null) {
-			return ModernFixMixinPlugin.instance.isOptionEnabled(modernfixMixin);
-		}
-		return false;
 	}
 
 	private boolean isATLFeatureOn(Set<String> myMixin, String currentMixin, boolean feature){

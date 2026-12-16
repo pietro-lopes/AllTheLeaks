@@ -11,6 +11,7 @@ import java.nio.ByteBuffer;
 
 import static org.lwjgl.system.MemoryUtil.memAddress;
 import static org.lwjgl.system.MemoryUtil.memGetAddress;
+import static org.lwjgl.system.MemoryUtil.memGetInt;
 
 /**
  * <h3>Layout</h3>
@@ -120,7 +121,7 @@ public class ProcessMemoryCounter extends Struct<ProcessMemoryCounter> implement
 	}
 
 	public static int ncb(long struct) {
-		return UNSAFE.getInt(null, struct + ProcessMemoryCounter.CB);
+		return memGetInt(struct + ProcessMemoryCounter.CB);
 	}
 
 	public int pageFaultCount() {
@@ -128,7 +129,7 @@ public class ProcessMemoryCounter extends Struct<ProcessMemoryCounter> implement
 	}
 
 	public static int npageFaultCount(long struct) {
-		return UNSAFE.getInt(null, struct + ProcessMemoryCounter.PAGE_FAULT_COUNT);
+		return memGetInt(struct + ProcessMemoryCounter.PAGE_FAULT_COUNT);
 	}
 
 	public long peakWorkingSetSize() {

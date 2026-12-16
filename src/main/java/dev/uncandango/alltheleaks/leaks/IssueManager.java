@@ -40,7 +40,7 @@ public class IssueManager {
 			mixinToCancel = Sets.newHashSet();
 			@SuppressWarnings("UnstableApiUsage")
 			var scanData = LoadingModList.get().getModFileById(AllTheLeaks.MOD_ID).getFile().getScanResult();
-			var currentDist = FMLEnvironment.dist;
+			var currentDist = FMLEnvironment.getDist();
 			scanData.getAnnotatedBy(Issue.class, ElementType.TYPE).forEach(annotation -> {
 				if (AllTheLeaks.INDEV) {
 					annotations.add(annotation);

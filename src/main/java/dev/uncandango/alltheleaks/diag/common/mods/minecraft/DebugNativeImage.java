@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Issue(modId = "minecraft", issueId = "Debug Native Images", versionRange = "1.21.1", mixins = {"main.NativeImageMixin"}, config = "debugNativeImage")
+@Issue(modId = "minecraft", issueId = "Debug Native Images", versionRange = "26.1.2", mixins = {"main.NativeImageMixin"}, config = "debugNativeImage")
 public class DebugNativeImage {
 	public static final Map<Key, Set<Value>> NATIVE_IMAGES_TRACKER = new ConcurrentHashMap<>();
 

@@ -11,7 +11,7 @@ import dev.uncandango.alltheleaks.mixin.Trackable;
 import dev.uncandango.alltheleaks.report.ReportManager;
 import dev.uncandango.alltheleaks.utils.MemoryStats;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
@@ -31,9 +31,16 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
-import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor.EventStatistics.*;
+import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor.EventStatistics.CLIENT_LEVEL_UPDATE;
+import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor.EventStatistics.CLIENT_PLAYER_CLONE;
+import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor.EventStatistics.CLIENT_PLAYER_LOGOUT;
+import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor.EventStatistics.SERVER_PLAYER_CLONE;
+import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor.EventStatistics.SERVER_PLAYER_LOGOUT;
+import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor.EventStatistics.SERVER_STOP;
+import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor.EventStatistics.WORLD_JOIN_MULTIPLAYER;
+import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor.EventStatistics.WORLD_JOIN_SINGLEPLAYER;
 
-@Issue(modId = "minecraft", issueId = "Memory Monitor" ,versionRange = "1.21.1", mixins = {"main.PlayerMixin", "main.ChunkAccessMixin", "main.LevelMixin", "main.MinecraftServerMixin"})
+@Issue(modId = "minecraft", issueId = "Memory Monitor" ,versionRange = "26.1.2", mixins = {"main.PlayerMixin", "main.ChunkAccessMixin", "main.LevelMixin", "main.MinecraftServerMixin"})
 public class MemoryMonitor {
 	private static final boolean EXPLICIT_GC_DISABLED;
 	private static final AtomicLong LAST_RUN_GC = new AtomicLong(Util.getMillis());
@@ -198,17 +205,19 @@ public class MemoryMonitor {
 	public static void tooMuchMemoryUsage() {
 		double percentUsage = (double)MemoryMonitor.Statistics.getCurrentMinMemoryInMb() / MemoryMonitor.Statistics.getMaxMemoryInMb();
 		if (percentUsage > ATLProperties.get().memoryUsageWarningPercentage / 100.0F) {
-			CommandSourceStack source = null;
-			if (FMLEnvironment.dist.isClient()) {
+			if (FMLEnvironment.getDist().isClient()) {
 				var player = Minecraft.getInstance().player;
-				if (player != null) {
-					source = player.createCommandSourceStack();
-				}
-			} else {
-				var server = ServerLifecycleHooks.getCurrentServer();
-				if (server != null) {
-					source = server.createCommandSourceStack();
-				}
+				if (player == null) return;
+				player.sendSystemMessage(Component.literal("You reached " + ATLProperties.get().memoryUsageWarningPercentage +"% memory usage, showing leaking objects so far...").withStyle(ChatFormatting.RED));
+				player.sendSystemMessage(Component.literal(getMemoryStatistics()));
+				ATLCommands.checkLeaking(player::sendSystemMessage);
+				ReportManager.stop("too_much_memory_usage");
+				return;
+			}
+			CommandSourceStack source = null;
+			var server = ServerLifecycleHooks.getCurrentServer();
+			if (server != null) {
+				source = server.createCommandSourceStack();
 			}
 			if (source == null) return;;
 			source.sendSystemMessage(Component.literal("You reached " + ATLProperties.get().memoryUsageWarningPercentage +"% memory usage, showing leaking objects so far...").withStyle(ChatFormatting.RED));
@@ -256,7 +265,7 @@ public class MemoryMonitor {
 		private static final int stableTicksThreshold = 10;
 
 		public static void evaluateMemory() {
-			if (FMLEnvironment.dist.isClient()) {
+			if (FMLEnvironment.getDist().isClient()) {
 				if (Minecraft.getInstance().isPaused() || Minecraft.getInstance().level == null) return;
 			}
 			var used = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();

@@ -1,16 +1,39 @@
 {
   "required": false,
   "package": "dev.uncandango.alltheleaks.mixin.core",
-	"plugin": "dev.uncandango.alltheleaks.mixin.core.plugin.ATLMixinPlugin",
+  "plugin": "dev.uncandango.alltheleaks.mixin.core.plugin.ATLMixinPlugin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": [],
+  "mixins": [
+    "debug.ChunkMapMixin",
+    "debug.ChunkStatusTasksMixin",
+    "debug.DistanceManagerMixin",
+    "debug.LevelChunkMixin",
+    "debug.LevelMixin",
+    "debug.ServerLevelMixin",
+    "debug.TicketMixin",
+    "debug.TicketOwnerMixin",
+    "debug.accessor.ChunkMapAccessor",
+    "debug.accessor.ChunkMapDistanceManagerAccessor",
+    "debug.accessor.LevelAccessor",
+    "main.ChunkAccessMixin",
+    "main.EntityTickListMixin",
+    "main.LevelMixin",
+    "main.MinecraftServerMixin",
+    "main.ModernFixSparkPluginMixin",
+    "main.PlayerMixin",
+    "main.SavedDataMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   },
   "overwrites": {
     "requireAnnotations": true
   },
-	"mixinextras": {
-		"minVersion": "0.5.0"
-	}
+  "mixinextras": {
+    "minVersion": "0.5.0"
+  },
+  "client": [
+    "main.MinecraftMixin",
+    "main.NativeImageMixin"
+  ]
 }
