@@ -1,7 +1,7 @@
 package dev.uncandango.alltheleaks.mixinsq;
 
 import com.bawnorton.mixinsquared.api.MixinCanceller;
-import net.neoforged.fml.loading.LoadingModList;
+import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.common.util.Lazy;
 
 import java.util.HashSet;
@@ -23,7 +23,7 @@ public class ATLMixinCanceller implements MixinCanceller {
     });
 
     private static boolean isLoaded(String modId) {
-        var modlist = LoadingModList.get();
+        var modlist = FMLLoader.getCurrent().getLoadingModList();
         if (modlist == null)
             return false;
         return modlist.getModFileById(modId) != null;

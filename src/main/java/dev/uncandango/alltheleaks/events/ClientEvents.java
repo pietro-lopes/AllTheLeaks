@@ -24,7 +24,7 @@ import net.minecraft.client.player.RemotePlayer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.loading.LoadingModList;
+import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
@@ -129,7 +129,8 @@ public class ClientEvents {
         }
     }
 
-    private static final boolean IS_BETTERF3_LOADED = LoadingModList.get().getModFileById("betterf3") != null;
+    private static final boolean IS_BETTERF3_LOADED = FMLLoader.getCurrent().getLoadingModList()
+            .getModFileById("betterf3") != null;
 
     @SubscribeEvent
     public static void registerClientCommands(RegisterClientCommandsEvent event) {

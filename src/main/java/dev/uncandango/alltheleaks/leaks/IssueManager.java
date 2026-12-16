@@ -7,7 +7,7 @@ import dev.uncandango.alltheleaks.annotation.Issue;
 import dev.uncandango.alltheleaks.config.ATLProperties;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.fml.loading.LoadingModList;
+import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforgespi.language.ModFileScanData;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 import org.apache.maven.artifact.versioning.VersionRange;
@@ -39,7 +39,8 @@ public class IssueManager {
             mixinAllowed = Sets.newHashSet();
             mixinToCancel = Sets.newHashSet();
             @SuppressWarnings("UnstableApiUsage")
-            var scanData = LoadingModList.get().getModFileById(AllTheLeaks.MOD_ID).getFile().getScanResult();
+            var scanData = FMLLoader.getCurrent().getLoadingModList().getModFileById(AllTheLeaks.MOD_ID).getFile()
+                    .getScanResult();
             var currentDist = FMLEnvironment.getDist();
             scanData.getAnnotatedBy(Issue.class, ElementType.TYPE).forEach(annotation -> {
                 if (AllTheLeaks.INDEV) {
@@ -66,7 +67,7 @@ public class IssueManager {
                             issueId, modId);
                     return;
                 }
-                if (modAbsent != null && LoadingModList.get().getModFileById(modAbsent) != null) {
+                if (modAbsent != null && FMLLoader.getCurrent().getLoadingModList().getModFileById(modAbsent) != null) {
                     AllTheLeaks.LOGGER.debug("Skipping issue {} from mod {} as mod {} is present!", issueId, modId,
                             modAbsent);
                     return;
@@ -142,7 +143,7 @@ public class IssueManager {
     public static Supplier<Boolean> generateCondition(String modId, String versionRange, String annotatedClass,
             List<String> extraModDep, List<String> extraModDepVersions) {
         return () -> {
-            var mod = LoadingModList.get().getModFileById(modId);
+            var mod = FMLLoader.getCurrent().getLoadingModList().getModFileById(modId);
             if (mod != null) {
                 try {
                     var range = VersionRange.createFromVersionSpec(versionRange);
@@ -151,7 +152,7 @@ public class IssueManager {
                     if (range.containsVersion(modVer) || modVerString.equals("0.0NONE")) {
                         if (!extraModDep.isEmpty()) {
                             for (int i = 0; i < extraModDep.size(); i++) {
-                                var dep = LoadingModList.get().getModFileById(extraModDep.get(i));
+                                var dep = FMLLoader.getCurrent().getLoadingModList().getModFileById(extraModDep.get(i));
                                 if (dep == null) {
                                     AllTheLeaks.LOGGER.debug("Extra dependency Mod {} is not present in the mod list",
                                             extraModDep.get(i));
