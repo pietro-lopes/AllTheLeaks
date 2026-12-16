@@ -34,3 +34,4 @@ repo/
 !**/src/**/repo/
 .minecraft-dev-cache
 runs/
+.agents/
