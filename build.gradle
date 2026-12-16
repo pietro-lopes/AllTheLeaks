@@ -1,0 +1,181 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.150'
+    id 'idea'
+	id 'com.diffplug.spotless' version '6.25.0'
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+version = mod_version
+group = mod_group_id
+
+sourceSets.main.resources {
+    srcDir('src/generated/resources')
+
+    exclude("src/generated/**/.cache")
+}
+
+repositories {
+    mavenLocal()
+    exclusiveContent {
+        forRepository {
+            maven { url "https://cursemaven.com" }
+        }
+        filter {
+            includeGroup("curse.maven")
+        }
+    }
+
+	maven { url "https://maven.bawnorton.com/releases" }
+
+	maven {
+		// location of the maven that hosts JEI files since January 2023
+		name = "Jared's maven"
+		url = "https://maven.blamejared.com/"
+	}
+
+	flatDir {
+        dir 'libs'
+    }
+}
+
+// credits to https://github.com/AppliedEnergistics/Applied-Energistics-2/blob/240d08f81c4ffd49a46ba9c0b505fbd22c1bed42/build.gradle#L305
+spotless {
+    java {
+        target("src/*/java/dev/uncandango/alltheleaks/**/*.java")
+
+        removeUnusedImports()
+        endWithNewline()
+        indentWithSpaces()
+        toggleOffOn()
+        eclipse().configFile("codeformat/codeformat.xml")
+        custom("noWildcardImports", {
+            if (it.contains("*;\n")) {
+                throw new Error("No Wildcard import allowed!")
+            }
+            it
+        })
+        bumpThisNumberIfACustomStepChanges(1)
+    }
+}
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        server {
+            server()
+            gameDirectory = file("runs/server")
+			programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        gameTestServer {
+            gameDirectory = file("runs/server")
+			type = "gameTestServer"
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        data {
+            clientData()
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        configureEach {
+            logLevel = org.slf4j.event.Level.DEBUG
+            jvmArgument("-Xmx5000m")
+            jvmArgument("-XX:+IgnoreUnrecognizedVMOptions")
+            jvmArgument("-XX:+AllowEnhancedClassRedefinition")
+            jvmArgument("-XX:+DisableExplicitGC")
+            if (type.get().startsWith("client")) {
+                programArguments.addAll("--width", "1920", "--height", "1080")
+                gameDirectory = file("runs/client")
+                systemProperty("alltheleaks.indev", "true")
+                systemProperty("mixin.debug.export", "true")
+                jvmArguments.addAll(
+                    "-XX:+UnlockExperimentalVMOptions",
+                    "-XX:+UseG1GC",
+                    "-XX:G1NewSizePercent=20",
+                    "-XX:G1ReservePercent=20",
+                    "-XX:MaxGCPauseMillis=50",
+                    "-XX:G1HeapRegionSize=32M"
+                )
+            }
+        }
+    }
+
+    mods {
+        create("${mod_id}") {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+	compileOnly(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:0.3.9"))
+	implementation(jarJar("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:0.3.9"))
+
+	compileOnly("mezz.jei:jei-26.1.2-neoforge:29.54.0.123")
+	localRuntime("mezz.jei:jei-26.1.2-neoforge:29.54.0.123")
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/repo"
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8' 
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
