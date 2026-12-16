@@ -32,3 +32,4 @@ run/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+.minecraft-dev.cache
