@@ -20,8 +20,11 @@
     "main.LevelMixin",
     "main.MinecraftServerMixin",
     "main.ModernFixSparkPluginMixin",
+    "main.PlayerListMixin",
     "main.PlayerMixin",
-    "main.SavedDataMixin"
+    "main.SavedDataMixin",
+    "main.ServerPlayerMixin",
+    "main.accessor.PlayerAdvancementsAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
