@@ -13,14 +13,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LevelChunk.class)
 public class LevelChunkMixin {
-	@Shadow
-	@Final
-	private Level level;
+    @Shadow
+    @Final
+    private Level level;
 
-	@Inject(method = "registerAllBlockEntitiesAfterLevelLoad", at =@At("TAIL"))
-	private void reportFreshEntitiesCount(CallbackInfo ci){
-		if (this.level instanceof LevelAccessor sl) {
-			AllTheLeaks.LOGGER.info("Fresh BlockEntities for {} is {}", level.dimension().identifier(), sl.atl$getFreshBlockEntities().size());
-		}
-	}
+    @Inject(method = "registerAllBlockEntitiesAfterLevelLoad", at = @At("TAIL"))
+    private void reportFreshEntitiesCount(CallbackInfo ci) {
+        if (this.level instanceof LevelAccessor sl) {
+            AllTheLeaks.LOGGER.info("Fresh BlockEntities for {} is {}", level.dimension().identifier(),
+                    sl.atl$getFreshBlockEntities().size());
+        }
+    }
 }

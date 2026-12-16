@@ -19,36 +19,43 @@ import java.util.List;
 
 @Mixin(TicketStorage.class)
 public class DistanceManagerMixin {
-	@Inject(method = "addTicket(JLnet/minecraft/server/level/Ticket;)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/Ticket;getTicketLevel()I", ordinal = 0))
-	private void logIfInBetween(long key, Ticket ticket, CallbackInfoReturnable<Boolean> cir) {
-		if (DebugChunkLoading.hasNoTrackingChunks()) {
-			AllTheLeaks.LOGGER.info("{} added at {}", ticket, ChunkPos.unpack(key));
-			atl$printStackTrace(ticket, key);
-		} else {
-			var tracked = DebugChunkLoading.getAllTrackingChunks();
-			var chunks = atl$inBetween(ticket, key, tracked);
-			if (chunks.isEmpty()) return;
-			AllTheLeaks.LOGGER.info("{} was added at {} and may touch chunks: {}", ticket, ChunkPos.unpack(key), StringUtils.join(chunks,","));
-			atl$printStackTrace(ticket, key);
-		}
-	}
+    @Inject(method = "addTicket(JLnet/minecraft/server/level/Ticket;)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/Ticket;getTicketLevel()I", ordinal = 0))
+    private void logIfInBetween(long key, Ticket ticket, CallbackInfoReturnable<Boolean> cir) {
+        if (DebugChunkLoading.hasNoTrackingChunks()) {
+            AllTheLeaks.LOGGER.info("{} added at {}", ticket, ChunkPos.unpack(key));
+            atl$printStackTrace(ticket, key);
+        } else {
+            var tracked = DebugChunkLoading.getAllTrackingChunks();
+            var chunks = atl$inBetween(ticket, key, tracked);
+            if (chunks.isEmpty())
+                return;
+            AllTheLeaks.LOGGER.info("{} was added at {} and may touch chunks: {}", ticket, ChunkPos.unpack(key),
+                    StringUtils.join(chunks, ","));
+            atl$printStackTrace(ticket, key);
+        }
+    }
 
-	@Unique
-	private void atl$printStackTrace(Ticket updatedTicket, long chunkPos){
-		AllTheLeaks.LOGGER.error("Ticket %s at chunkpos %s with last pos at %s".formatted(updatedTicket, ChunkPos.unpack(chunkPos).toString() , DebugChunkLoading.lastBlockPos == BlockPos.ZERO ? "undefined" : DebugChunkLoading.lastBlockPos.toShortString()), new IllegalStateException("StackTrace:"));
-	}
+    @Unique
+    private void atl$printStackTrace(Ticket updatedTicket, long chunkPos) {
+        AllTheLeaks.LOGGER.error(
+                "Ticket %s at chunkpos %s with last pos at %s".formatted(updatedTicket,
+                        ChunkPos.unpack(chunkPos).toString(),
+                        DebugChunkLoading.lastBlockPos == BlockPos.ZERO ? "undefined"
+                                : DebugChunkLoading.lastBlockPos.toShortString()),
+                new IllegalStateException("StackTrace:"));
+    }
 
-	@Unique
-	private List<ChunkPos> atl$inBetween(Ticket ticket, long ticketChunkPos, List<ChunkPos> chunkPositions) {
-		var rangeToCheck = 45 - ticket.getTicketLevel();
-		var touchedChunks = new ArrayList<ChunkPos>();
-		if ((Object) ticket instanceof TicketExtension ticketExtension) {
-			for (var chunk : chunkPositions) {
-				if (ticketExtension.atl$isTouching(ticketChunkPos, chunk, rangeToCheck)) {
-					touchedChunks.add(chunk);
-				}
-			}
-		}
-		return touchedChunks;
-	}
+    @Unique
+    private List<ChunkPos> atl$inBetween(Ticket ticket, long ticketChunkPos, List<ChunkPos> chunkPositions) {
+        var rangeToCheck = 45 - ticket.getTicketLevel();
+        var touchedChunks = new ArrayList<ChunkPos>();
+        if ((Object) ticket instanceof TicketExtension ticketExtension) {
+            for (var chunk : chunkPositions) {
+                if (ticketExtension.atl$isTouching(ticketChunkPos, chunk, rangeToCheck)) {
+                    touchedChunks.add(chunk);
+                }
+            }
+        }
+        return touchedChunks;
+    }
 }

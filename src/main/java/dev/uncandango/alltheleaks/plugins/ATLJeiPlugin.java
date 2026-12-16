@@ -8,17 +8,17 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @JeiPlugin
 public class ATLJeiPlugin implements IModPlugin {
-	@Override
-	public Identifier getPluginUid() {
-		return Identifier.parse("jei:alltheleaks");
-	}
+    @Override
+    public Identifier getPluginUid() {
+        return Identifier.parse("jei:alltheleaks");
+    }
 
-	@Override
-	public void onRuntimeUnavailable() {
-		NeoForge.EVENT_BUS.post(new RuntimeUnavailableEvent());
-	}
+    @Override
+    public void onRuntimeUnavailable() {
+        NeoForge.EVENT_BUS.post(new RuntimeUnavailableEvent());
+    }
 
-	public static class RuntimeUnavailableEvent extends Event {
+    public static class RuntimeUnavailableEvent extends Event {
 
-	}
+    }
 }

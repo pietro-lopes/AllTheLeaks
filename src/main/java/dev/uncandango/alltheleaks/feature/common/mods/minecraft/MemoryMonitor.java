@@ -37,280 +37,305 @@ import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMon
 import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor.EventStatistics.SERVER_PLAYER_CLONE;
 import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor.EventStatistics.SERVER_PLAYER_LOGOUT;
 import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor.EventStatistics.SERVER_STOP;
-import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor.EventStatistics.WORLD_JOIN_MULTIPLAYER;
-import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor.EventStatistics.WORLD_JOIN_SINGLEPLAYER;
 
-@Issue(modId = "minecraft", issueId = "Memory Monitor" ,versionRange = "26.1.2", mixins = {"main.PlayerMixin", "main.ChunkAccessMixin", "main.LevelMixin", "main.MinecraftServerMixin"})
+@Issue(modId = "minecraft", issueId = "Memory Monitor", versionRange = "26.1.2", mixins = { "main.PlayerMixin",
+        "main.ChunkAccessMixin", "main.LevelMixin", "main.MinecraftServerMixin" })
 public class MemoryMonitor {
-	private static final boolean EXPLICIT_GC_DISABLED;
-	private static final AtomicLong LAST_RUN_GC = new AtomicLong(Util.getMillis());
-	private static final List<String> CACHED_SUMMARY = new ArrayList<>();
-	public static final String DEBUG_MOD_PREFIX = ChatFormatting.GREEN + "[AllTheLeaks] " + ChatFormatting.RESET;
+    private static final boolean EXPLICIT_GC_DISABLED;
+    private static final AtomicLong LAST_RUN_GC = new AtomicLong(Util.getMillis());
+    private static final List<String> CACHED_SUMMARY = new ArrayList<>();
+    public static final String DEBUG_MOD_PREFIX = ChatFormatting.GREEN + "[AllTheLeaks] " + ChatFormatting.RESET;
 
-	static {
-		boolean explicitGcDisabled;
-		try {
-			var server = ManagementFactory.getPlatformMBeanServer();
-			var mxBean = ManagementFactory.newPlatformMXBeanProxy(
-				server, "com.sun.management:type=HotSpotDiagnostic", HotSpotDiagnosticMXBean.class);
-			explicitGcDisabled = Boolean.parseBoolean(mxBean.getVMOption("DisableExplicitGC").getValue());
-		} catch (Exception e){
-			AllTheLeaks.LOGGER.error("Error while instancing MXBean: {}", e.getMessage());
-			explicitGcDisabled = true;
-		}
-		EXPLICIT_GC_DISABLED = explicitGcDisabled;
-	}
+    static {
+        boolean explicitGcDisabled;
+        try {
+            var server = ManagementFactory.getPlatformMBeanServer();
+            var mxBean = ManagementFactory.newPlatformMXBeanProxy(
+                    server, "com.sun.management:type=HotSpotDiagnostic", HotSpotDiagnosticMXBean.class);
+            explicitGcDisabled = Boolean.parseBoolean(mxBean.getVMOption("DisableExplicitGC").getValue());
+        } catch (Exception e) {
+            AllTheLeaks.LOGGER.error("Error while instancing MXBean: {}", e.getMessage());
+            explicitGcDisabled = true;
+        }
+        EXPLICIT_GC_DISABLED = explicitGcDisabled;
+    }
 
-	public static boolean runExplicitGc(){
-		if (!isExplicitGcDisabled()){
-			System.gc();
-		} else {
-			if (!diagnosticGcRun()) {
-				AllTheLeaks.LOGGER.warn("Tried to run explicit GC but it was disabled.");
-				return false;
-			}
-		}
-		if (MemoryStats.ENABLED) {
-			PsApi.EmptyWorkingSetOfCurrentProcess();
-		}
-		LAST_RUN_GC.set(Util.getMillis());
-		return true;
-	}
+    public static boolean runExplicitGc() {
+        if (!isExplicitGcDisabled()) {
+            System.gc();
+        } else {
+            if (!diagnosticGcRun()) {
+                AllTheLeaks.LOGGER.warn("Tried to run explicit GC but it was disabled.");
+                return false;
+            }
+        }
+        if (MemoryStats.ENABLED) {
+            PsApi.EmptyWorkingSetOfCurrentProcess();
+        }
+        LAST_RUN_GC.set(Util.getMillis());
+        return true;
+    }
 
-	public static void dumpHeap(){
-		try {
-			var server = ManagementFactory.getPlatformMBeanServer();
-			var mxBean = ManagementFactory.newPlatformMXBeanProxy(
-				server, "com.sun.management:type=HotSpotDiagnostic", HotSpotDiagnosticMXBean.class);
-			var path = FMLPaths.getOrCreateGameRelativePath(Path.of("heap_dump/")).normalize().toAbsolutePath();
-			var filePath = path + "/" + LocalDateTime.now().toEpochSecond(ZoneOffset.UTC) + ".hprof";
-			mxBean.dumpHeap(filePath, true);
-		} catch (Exception e){
-			AllTheLeaks.LOGGER.error("Error while creating heapdump: {}", e.getMessage());
-		}
-	}
+    public static void dumpHeap() {
+        try {
+            var server = ManagementFactory.getPlatformMBeanServer();
+            var mxBean = ManagementFactory.newPlatformMXBeanProxy(
+                    server, "com.sun.management:type=HotSpotDiagnostic", HotSpotDiagnosticMXBean.class);
+            var path = FMLPaths.getOrCreateGameRelativePath(Path.of("heap_dump/")).normalize().toAbsolutePath();
+            var filePath = path + "/" + LocalDateTime.now().toEpochSecond(ZoneOffset.UTC) + ".hprof";
+            mxBean.dumpHeap(filePath, true);
+        } catch (Exception e) {
+            AllTheLeaks.LOGGER.error("Error while creating heapdump: {}", e.getMessage());
+        }
+    }
 
-	public static boolean diagnosticGcRun(){
-		try {
-			var server = ManagementFactory.getPlatformMBeanServer();
-			var diagnostic = ObjectName.getInstance("com.sun.management:type=DiagnosticCommand");
-			var beanProxy = JMX.newMXBeanProxy(server, diagnostic, DiagnosticGcRun.class);
-			beanProxy.gcRun();
-		} catch (Exception e){
-			AllTheLeaks.LOGGER.warn("Failed to run gc with diagnostic proxy: {}", e.getMessage());
-			return false;
-		}
-		return true;
-	}
+    public static boolean diagnosticGcRun() {
+        try {
+            var server = ManagementFactory.getPlatformMBeanServer();
+            var diagnostic = ObjectName.getInstance("com.sun.management:type=DiagnosticCommand");
+            var beanProxy = JMX.newMXBeanProxy(server, diagnostic, DiagnosticGcRun.class);
+            beanProxy.gcRun();
+        } catch (Exception e) {
+            AllTheLeaks.LOGGER.warn("Failed to run gc with diagnostic proxy: {}", e.getMessage());
+            return false;
+        }
+        return true;
+    }
 
-	public static List<String> getEventsSummary(){
-		List<String> lines = new ArrayList<>();
-		var worldJoinSingleplayerCount = MemoryMonitor.EventStatistics.WORLD_JOIN_SINGLEPLAYER.getCount();
-		var worldJoinMultiplayerCount = MemoryMonitor.EventStatistics.WORLD_JOIN_MULTIPLAYER.getCount();
-		var worldJoinTotal = worldJoinSingleplayerCount + worldJoinMultiplayerCount;
-		if (worldJoinTotal > 0) {
-			lines.add("World join: " + worldJoinTotal);
-			lines.add("  Singleplayer: " + worldJoinSingleplayerCount);
-			lines.add("  Multiplayer: " + worldJoinMultiplayerCount);
-		}
-		var clientLevelUpdate = CLIENT_LEVEL_UPDATE.getCount();
-		if (clientLevelUpdate > 0) lines.add("Client Level Updates: " + clientLevelUpdate);
-		var clientPlayerLogout = CLIENT_PLAYER_LOGOUT.getCount();
-		if (clientPlayerLogout > 0) lines.add("Client Player Logout: " + clientPlayerLogout);
-		var clientPlayerClone = CLIENT_PLAYER_CLONE.getCount();
-		if (clientPlayerClone > 0) lines.add("Client Player Clone: " + clientPlayerClone);
-		var serverPlayerClone = SERVER_PLAYER_CLONE.getCount();
-		if (serverPlayerClone > 0) lines.add("Server Player Clone: " + serverPlayerClone);
-		var noRemovalReasonErrorCount = ATLIllegalState.TYPE.NO_REMOVAL_REASON.getErrorCount();
-		if (noRemovalReasonErrorCount > 0) lines.add("  Invalid Cloned Players: " + noRemovalReasonErrorCount);
-		var serverPlayerLogout = SERVER_PLAYER_LOGOUT.getCount();
-		if (serverPlayerLogout > 0) lines.add("Server Player Logout: " + serverPlayerLogout);
-		var serverStopCount = SERVER_STOP.getCount();
-		if (serverStopCount > 0) lines.add("Server Stopped: " + serverStopCount);
+    public static List<String> getEventsSummary() {
+        List<String> lines = new ArrayList<>();
+        var worldJoinSingleplayerCount = MemoryMonitor.EventStatistics.WORLD_JOIN_SINGLEPLAYER.getCount();
+        var worldJoinMultiplayerCount = MemoryMonitor.EventStatistics.WORLD_JOIN_MULTIPLAYER.getCount();
+        var worldJoinTotal = worldJoinSingleplayerCount + worldJoinMultiplayerCount;
+        if (worldJoinTotal > 0) {
+            lines.add("World join: " + worldJoinTotal);
+            lines.add("  Singleplayer: " + worldJoinSingleplayerCount);
+            lines.add("  Multiplayer: " + worldJoinMultiplayerCount);
+        }
+        var clientLevelUpdate = CLIENT_LEVEL_UPDATE.getCount();
+        if (clientLevelUpdate > 0)
+            lines.add("Client Level Updates: " + clientLevelUpdate);
+        var clientPlayerLogout = CLIENT_PLAYER_LOGOUT.getCount();
+        if (clientPlayerLogout > 0)
+            lines.add("Client Player Logout: " + clientPlayerLogout);
+        var clientPlayerClone = CLIENT_PLAYER_CLONE.getCount();
+        if (clientPlayerClone > 0)
+            lines.add("Client Player Clone: " + clientPlayerClone);
+        var serverPlayerClone = SERVER_PLAYER_CLONE.getCount();
+        if (serverPlayerClone > 0)
+            lines.add("Server Player Clone: " + serverPlayerClone);
+        var noRemovalReasonErrorCount = ATLIllegalState.TYPE.NO_REMOVAL_REASON.getErrorCount();
+        if (noRemovalReasonErrorCount > 0)
+            lines.add("  Invalid Cloned Players: " + noRemovalReasonErrorCount);
+        var serverPlayerLogout = SERVER_PLAYER_LOGOUT.getCount();
+        if (serverPlayerLogout > 0)
+            lines.add("Server Player Logout: " + serverPlayerLogout);
+        var serverStopCount = SERVER_STOP.getCount();
+        if (serverStopCount > 0)
+            lines.add("Server Stopped: " + serverStopCount);
 
-		return lines;
-	}
+        return lines;
+    }
 
-	public static void logFullSummary(Consumer<String> logger){
-		var events = getEventsSummary();
-		logger.accept("Listing events...");
-		events.forEach(logger);
-		logger.accept("Listing memory leaks so far...");
-		getFullSummary("", false, true).forEach(logger);
-	}
+    public static void logFullSummary(Consumer<String> logger) {
+        var events = getEventsSummary();
+        logger.accept("Listing events...");
+        events.forEach(logger);
+        logger.accept("Listing memory leaks so far...");
+        getFullSummary("", false, true).forEach(logger);
+    }
 
-	public static String getMemoryStatistics(){
-		var base = MemoryMonitor.Statistics.getMinMemoryInMb();
-		if (base == 0) return "Waiting to stabilize [" + MemoryMonitor.Statistics.getStableCount() + "/" + MemoryMonitor.Statistics.getStableThreshold() + "]";
-		var current = MemoryMonitor.Statistics.getCurrentMinMemoryInMb();
-		var diff = current - base;
-		return "B: " + base + "MB / C: " + current + "MB / Diff: +" + diff + "MB";
-	}
+    public static String getMemoryStatistics() {
+        var base = MemoryMonitor.Statistics.getMinMemoryInMb();
+        if (base == 0)
+            return "Waiting to stabilize [" + MemoryMonitor.Statistics.getStableCount() + "/"
+                    + MemoryMonitor.Statistics.getStableThreshold() + "]";
+        var current = MemoryMonitor.Statistics.getCurrentMinMemoryInMb();
+        var diff = current - base;
+        return "B: " + base + "MB / C: " + current + "MB / Diff: +" + diff + "MB";
+    }
 
-	public static boolean isExplicitGcDisabled(){
-		return EXPLICIT_GC_DISABLED;
-	}
+    public static boolean isExplicitGcDisabled() {
+        return EXPLICIT_GC_DISABLED;
+    }
 
-	public static long lastRunGc(){
-		return LAST_RUN_GC.get();
-	}
+    public static long lastRunGc() {
+        return LAST_RUN_GC.get();
+    }
 
-	public static List<String> getFullSummary(String prefix, boolean padding){
-		return getFullSummary(prefix, padding, false);
-	}
+    public static List<String> getFullSummary(String prefix, boolean padding) {
+        return getFullSummary(prefix, padding, false);
+    }
 
-	public static List<String> getFullSummary(String prefix, boolean padding, boolean forceUpdate){
-		List<String> lines = new ArrayList<>();
-		if (padding) lines.add(" ");
-		lines.add(prefix + getMemoryStatistics());
-		if (forceUpdate) {
-			updateLeakSummary();
-		}
-		var formattedSummary = getFormattedSummary(prefix);
-		if (formattedSummary.isEmpty()) {
-			lines.add(prefix + "No memory leak detected!");
-		} else {
-			lines.add(prefix + "Memory Leaks detected: (" + ChatFormatting.GREEN + "/atl force_refresh" + ChatFormatting.RESET + " to update)");
-			lines.addAll(formattedSummary);
-		}
-		return lines;
-	}
+    public static List<String> getFullSummary(String prefix, boolean padding, boolean forceUpdate) {
+        List<String> lines = new ArrayList<>();
+        if (padding)
+            lines.add(" ");
+        lines.add(prefix + getMemoryStatistics());
+        if (forceUpdate) {
+            updateLeakSummary();
+        }
+        var formattedSummary = getFormattedSummary(prefix);
+        if (formattedSummary.isEmpty()) {
+            lines.add(prefix + "No memory leak detected!");
+        } else {
+            lines.add(prefix + "Memory Leaks detected: (" + ChatFormatting.GREEN + "/atl force_refresh"
+                    + ChatFormatting.RESET + " to update)");
+            lines.addAll(formattedSummary);
+        }
+        return lines;
+    }
 
-	public static List<String> getFormattedSummary(String prefix){
-		if (CACHED_SUMMARY.isEmpty() || prefix.isEmpty()) return CACHED_SUMMARY;
-		return CACHED_SUMMARY.stream().map(line -> prefix + line).toList();
-	}
+    public static List<String> getFormattedSummary(String prefix) {
+        if (CACHED_SUMMARY.isEmpty() || prefix.isEmpty())
+            return CACHED_SUMMARY;
+        return CACHED_SUMMARY.stream().map(line -> prefix + line).toList();
+    }
 
-	public static void updateLeakSummary(){
-		CACHED_SUMMARY.clear();
-		Trackable.getSummary().forEach((baseClazz, summaryMap) -> {
-			if (summaryMap.isEmpty()) return;
-			CACHED_SUMMARY.add("| " + baseClazz.getSimpleName() + ":");
-			summaryMap.forEach((innerClazz, count) -> {
-				var module = innerClazz.getModule();
-				var clazzName = innerClazz.getSimpleName();
-				if (clazzName.isEmpty()) {
-					var splitClazz = innerClazz.getName().split("\\.");
-					clazzName = splitClazz[splitClazz.length-1];
-				}
-				if (module != null) {
-					CACHED_SUMMARY.add("|- " + clazzName + " (" + module.getName() + "): " + count);
-				} else {
-					CACHED_SUMMARY.add("|- " + clazzName + ": " + count);
-				}
-			});
-		});
-	}
+    public static void updateLeakSummary() {
+        CACHED_SUMMARY.clear();
+        Trackable.getSummary().forEach((baseClazz, summaryMap) -> {
+            if (summaryMap.isEmpty())
+                return;
+            CACHED_SUMMARY.add("| " + baseClazz.getSimpleName() + ":");
+            summaryMap.forEach((innerClazz, count) -> {
+                var module = innerClazz.getModule();
+                var clazzName = innerClazz.getSimpleName();
+                if (clazzName.isEmpty()) {
+                    var splitClazz = innerClazz.getName().split("\\.");
+                    clazzName = splitClazz[splitClazz.length - 1];
+                }
+                if (module != null) {
+                    CACHED_SUMMARY.add("|- " + clazzName + " (" + module.getName() + "): " + count);
+                } else {
+                    CACHED_SUMMARY.add("|- " + clazzName + ": " + count);
+                }
+            });
+        });
+    }
 
-	public static void tooMuchMemoryUsage() {
-		double percentUsage = (double)MemoryMonitor.Statistics.getCurrentMinMemoryInMb() / MemoryMonitor.Statistics.getMaxMemoryInMb();
-		if (percentUsage > ATLProperties.get().memoryUsageWarningPercentage / 100.0F) {
-			if (FMLEnvironment.getDist().isClient()) {
-				var player = Minecraft.getInstance().player;
-				if (player == null) return;
-				player.sendSystemMessage(Component.literal("You reached " + ATLProperties.get().memoryUsageWarningPercentage +"% memory usage, showing leaking objects so far...").withStyle(ChatFormatting.RED));
-				player.sendSystemMessage(Component.literal(getMemoryStatistics()));
-				ATLCommands.checkLeaking(player::sendSystemMessage);
-				ReportManager.stop("too_much_memory_usage");
-				return;
-			}
-			CommandSourceStack source = null;
-			var server = ServerLifecycleHooks.getCurrentServer();
-			if (server != null) {
-				source = server.createCommandSourceStack();
-			}
-			if (source == null) return;;
-			source.sendSystemMessage(Component.literal("You reached " + ATLProperties.get().memoryUsageWarningPercentage +"% memory usage, showing leaking objects so far...").withStyle(ChatFormatting.RED));
-			source.sendSystemMessage(Component.literal(getMemoryStatistics()));
-			ATLCommands.checkLeaking(source, false);
-			ReportManager.stop("too_much_memory_usage");
-		}
-	}
+    public static void tooMuchMemoryUsage() {
+        double percentUsage = (double) MemoryMonitor.Statistics.getCurrentMinMemoryInMb()
+                / MemoryMonitor.Statistics.getMaxMemoryInMb();
+        if (percentUsage > ATLProperties.get().memoryUsageWarningPercentage / 100.0F) {
+            if (FMLEnvironment.getDist().isClient()) {
+                var player = Minecraft.getInstance().player;
+                if (player == null)
+                    return;
+                player.sendSystemMessage(
+                        Component
+                                .literal("You reached " + ATLProperties.get().memoryUsageWarningPercentage
+                                        + "% memory usage, showing leaking objects so far...")
+                                .withStyle(ChatFormatting.RED));
+                player.sendSystemMessage(Component.literal(getMemoryStatistics()));
+                ATLCommands.checkLeaking(player::sendSystemMessage);
+                ReportManager.stop("too_much_memory_usage");
+                return;
+            }
+            CommandSourceStack source = null;
+            var server = ServerLifecycleHooks.getCurrentServer();
+            if (server != null) {
+                source = server.createCommandSourceStack();
+            }
+            if (source == null)
+                return;
+            ;
+            source.sendSystemMessage(
+                    Component
+                            .literal("You reached " + ATLProperties.get().memoryUsageWarningPercentage
+                                    + "% memory usage, showing leaking objects so far...")
+                            .withStyle(ChatFormatting.RED));
+            source.sendSystemMessage(Component.literal(getMemoryStatistics()));
+            ATLCommands.checkLeaking(source, false);
+            ReportManager.stop("too_much_memory_usage");
+        }
+    }
 
-	public enum EventStatistics {
-		CLIENT_LEVEL_UPDATE(new AtomicInteger()),
-		WORLD_JOIN_SINGLEPLAYER(new AtomicInteger()),
-		WORLD_JOIN_MULTIPLAYER(new AtomicInteger()),
-		CLIENT_PLAYER_CLONE(new AtomicInteger()),
-		CLIENT_PLAYER_LOGOUT(new AtomicInteger()),
-		SERVER_PLAYER_CLONE(new AtomicInteger()),
-		SERVER_PLAYER_LOGOUT(new AtomicInteger()),
-		SERVER_STOP(new AtomicInteger());
+    public enum EventStatistics {
+        CLIENT_LEVEL_UPDATE(new AtomicInteger()),
+        WORLD_JOIN_SINGLEPLAYER(new AtomicInteger()),
+        WORLD_JOIN_MULTIPLAYER(new AtomicInteger()),
+        CLIENT_PLAYER_CLONE(new AtomicInteger()),
+        CLIENT_PLAYER_LOGOUT(new AtomicInteger()),
+        SERVER_PLAYER_CLONE(new AtomicInteger()),
+        SERVER_PLAYER_LOGOUT(new AtomicInteger()),
+        SERVER_STOP(new AtomicInteger());
 
-		private final AtomicInteger count;
+        private final AtomicInteger count;
 
-		EventStatistics(AtomicInteger count) {
-			this.count = count;
-		}
+        EventStatistics(AtomicInteger count) {
+            this.count = count;
+        }
 
-		public void increment(){
-			this.count.incrementAndGet();
-		}
+        public void increment() {
+            this.count.incrementAndGet();
+        }
 
-		public int getCount(){
-			return this.count.get();
-		}
-	}
+        public int getCount() {
+            return this.count.get();
+        }
+    }
 
-	public interface DiagnosticGcRun {
-		String gcRun();
-	}
+    public interface DiagnosticGcRun {
+        String gcRun();
+    }
 
-	public static class Statistics {
-		private static final long maxMemory = Runtime.getRuntime().maxMemory() / 1024 / 1024;
-		private static long minMemory = 0;
-		private static long currentMinMemory = 0;
-		private static long currentUsedMemory = 0;
-		private static int stableCount = 0;
-		private static final int stableTicksThreshold = 10;
+    public static class Statistics {
+        private static final long maxMemory = Runtime.getRuntime().maxMemory() / 1024 / 1024;
+        private static long minMemory = 0;
+        private static long currentMinMemory = 0;
+        private static long currentUsedMemory = 0;
+        private static int stableCount = 0;
+        private static final int stableTicksThreshold = 10;
 
-		public static void evaluateMemory() {
-			if (FMLEnvironment.getDist().isClient()) {
-				if (Minecraft.getInstance().isPaused() || Minecraft.getInstance().level == null) return;
-			}
-			var used = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
-			if (currentUsedMemory > used) {
-				if (stableCount < stableTicksThreshold) {
-					var diff = currentMinMemory > 0 ? 1 - ((double)used/currentMinMemory) : 1;
-					if (Math.abs(diff) > 0.02) {
-						stableCount = 0;
-						// AllTheLeaks.LOGGER.info("Stable count was reset with diff of {}", diff);
-					} else {
-						stableCount++;
-						// AllTheLeaks.LOGGER.info("Stable count is now {} with diff of {}", stableCount, diff);
-					}
-				}
-				currentMinMemory = used;
-				if ((minMemory == 0 && stableCount >= stableTicksThreshold) || currentMinMemory < minMemory) {
-					minMemory = currentMinMemory;
-				}
-			}
-			currentUsedMemory = used;
-		}
+        public static void evaluateMemory() {
+            if (FMLEnvironment.getDist().isClient()) {
+                if (Minecraft.getInstance().isPaused() || Minecraft.getInstance().level == null)
+                    return;
+            }
+            var used = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
+            if (currentUsedMemory > used) {
+                if (stableCount < stableTicksThreshold) {
+                    var diff = currentMinMemory > 0 ? 1 - ((double) used / currentMinMemory) : 1;
+                    if (Math.abs(diff) > 0.02) {
+                        stableCount = 0;
+                        // AllTheLeaks.LOGGER.info("Stable count was reset with diff of {}", diff);
+                    } else {
+                        stableCount++;
+                        // AllTheLeaks.LOGGER.info("Stable count is now {} with diff of {}", stableCount, diff);
+                    }
+                }
+                currentMinMemory = used;
+                if ((minMemory == 0 && stableCount >= stableTicksThreshold) || currentMinMemory < minMemory) {
+                    minMemory = currentMinMemory;
+                }
+            }
+            currentUsedMemory = used;
+        }
 
-		public static long getMinMemoryInMb() {
-			return minMemory / 1024 / 1024;
-		}
+        public static long getMinMemoryInMb() {
+            return minMemory / 1024 / 1024;
+        }
 
-		public static long getStableCount(){
-			return stableCount;
-		}
+        public static long getStableCount() {
+            return stableCount;
+        }
 
-		public static long getMaxMemoryInMb() {
-			return maxMemory;
-		}
+        public static long getMaxMemoryInMb() {
+            return maxMemory;
+        }
 
-		public static long getStableThreshold(){
-			return stableTicksThreshold;
-		}
+        public static long getStableThreshold() {
+            return stableTicksThreshold;
+        }
 
-		public static void reset(){
-			minMemory = 0;
-			stableCount = 0;
-		}
+        public static void reset() {
+            minMemory = 0;
+            stableCount = 0;
+        }
 
-		public static long getCurrentMinMemoryInMb() {
-			return currentMinMemory / 1024 / 1024;
-		}
-	}
+        public static long getCurrentMinMemoryInMb() {
+            return currentMinMemory / 1024 / 1024;
+        }
+    }
 }

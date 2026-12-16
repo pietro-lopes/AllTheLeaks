@@ -12,16 +12,16 @@ import java.util.function.Consumer;
 
 @Mixin(net.minecraft.world.level.entity.EntityTickList.class)
 public class EntityTickListMixin {
-	@Shadow
-	private Int2ObjectMap<Entity> passive;
+    @Shadow
+    private Int2ObjectMap<Entity> passive;
 
 //	@Unique
 //	private Int2ObjectMap<Entity> atl$debugEntityList = new Int2ObjectLinkedOpenHashMap<>();
 
-	@Inject(method = "forEach", at = @At(value = "FIELD", target = "Lnet/minecraft/world/level/entity/EntityTickList;iterated:Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;", shift = At.Shift.AFTER, ordinal = 2))
-	private void atl$clearPassive(Consumer<Entity> p_entity, CallbackInfo ci) {
-		this.passive.clear();
-	}
+    @Inject(method = "forEach", at = @At(value = "FIELD", target = "Lnet/minecraft/world/level/entity/EntityTickList;iterated:Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;", shift = At.Shift.AFTER, ordinal = 2))
+    private void atl$clearPassive(Consumer<Entity> p_entity, CallbackInfo ci) {
+        this.passive.clear();
+    }
 
 //	@Inject(method = "add", at = @At("TAIL"))
 //	private void atl$addToList(Entity entity, CallbackInfo ci){

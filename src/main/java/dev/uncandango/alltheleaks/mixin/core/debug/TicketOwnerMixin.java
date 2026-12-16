@@ -7,16 +7,16 @@ import org.spongepowered.asm.mixin.Shadow;
 
 @Mixin(targets = "net.neoforged.neoforge.common.world.chunk.ForcedChunkManager$TicketOwner")
 public class TicketOwnerMixin<T extends Comparable<? super T>> {
-	@Shadow
-	@Final
-	private T owner;
+    @Shadow
+    @Final
+    private T owner;
 
-	@Shadow
-	@Final
-	private Identifier id;
+    @Shadow
+    @Final
+    private Identifier id;
 
-	@Override
-	public String toString() {
-		return "TicketOwner[id=" + this.id + ", owner=" + this.owner + "]";
-	}
+    @Override
+    public String toString() {
+        return "TicketOwner[id=" + this.id + ", owner=" + this.owner + "]";
+    }
 }

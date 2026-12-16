@@ -6,8 +6,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.ArrayList;
+
 @Mixin(Level.class)
 public interface LevelAccessor {
-		@Accessor("freshBlockEntities")
-		ArrayList<BlockEntity> atl$getFreshBlockEntities();
+    @Accessor("freshBlockEntities")
+    ArrayList<BlockEntity> atl$getFreshBlockEntities();
 }

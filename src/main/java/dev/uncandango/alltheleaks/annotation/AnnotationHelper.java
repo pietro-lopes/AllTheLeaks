@@ -14,31 +14,29 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class AnnotationHelper {
-	private static final Map<Class<?>, Map<String, Object>> DEFAULT_VALUES = Maps.newHashMap();
+    private static final Map<Class<?>, Map<String, Object>> DEFAULT_VALUES = Maps.newHashMap();
 
-	public static <T> T getValue(ModFileScanData.AnnotationData annotation, String fieldName) {
-		Class<?> annotationClass = ReflectionHelper.getClass(annotation.annotationType().getClassName());
-		Object defaultValue = getDefaultValue(annotationClass, fieldName);
-		return Cast.cast(annotation.annotationData().getOrDefault(fieldName, defaultValue));
-	}
+    public static <T> T getValue(ModFileScanData.AnnotationData annotation, String fieldName) {
+        Class<?> annotationClass = ReflectionHelper.getClass(annotation.annotationType().getClassName());
+        Object defaultValue = getDefaultValue(annotationClass, fieldName);
+        return Cast.cast(annotation.annotationData().getOrDefault(fieldName, defaultValue));
+    }
 
-	private static Object getDefaultValue(Class<?> annotation, String fieldName) {
-		DEFAULT_VALUES.computeIfAbsent(annotation, annot ->
-			Arrays.stream(annot.getDeclaredMethods())
-				.filter(method -> !Objects.isNull(method.getDefaultValue()))
-				.collect(Collectors.toMap(Method::getName, AnnotationHelper::returnListIfArray))
-		);
+    private static Object getDefaultValue(Class<?> annotation, String fieldName) {
+        DEFAULT_VALUES.computeIfAbsent(annotation, annot -> Arrays.stream(annot.getDeclaredMethods())
+                .filter(method -> !Objects.isNull(method.getDefaultValue()))
+                .collect(Collectors.toMap(Method::getName, AnnotationHelper::returnListIfArray)));
 
-		Map<String, Object> defaultMap = DEFAULT_VALUES.get(annotation);
-		if (defaultMap == null) {
-			AllTheLeaks.LOGGER.error("Field {} not found in annotation class {}", fieldName, annotation);
-			return null;
-		}
-		return defaultMap.getOrDefault(fieldName, null);
-	}
+        Map<String, Object> defaultMap = DEFAULT_VALUES.get(annotation);
+        if (defaultMap == null) {
+            AllTheLeaks.LOGGER.error("Field {} not found in annotation class {}", fieldName, annotation);
+            return null;
+        }
+        return defaultMap.getOrDefault(fieldName, null);
+    }
 
-	private static Object returnListIfArray(Method method) {
-		var value = method.getDefaultValue();
-		return value.getClass().isArray() ? List.of((Object[]) value) : value;
-	}
+    private static Object returnListIfArray(Method method) {
+        var value = method.getDefaultValue();
+        return value.getClass().isArray() ? List.of((Object[]) value) : value;
+    }
 }

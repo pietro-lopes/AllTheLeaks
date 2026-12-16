@@ -12,27 +12,28 @@ import java.util.function.BooleanSupplier;
 
 @Mixin(ServerLevel.class)
 public class ServerLevelMixin {
-	@Unique
-	private boolean atl$tickingBlockEntities;
+    @Unique
+    private boolean atl$tickingBlockEntities;
 
-	@Unique
-	private boolean atl$previousTickingBlockEntities;
+    @Unique
+    private boolean atl$previousTickingBlockEntities;
 
-	@Inject(method = "tick", at = @At(value = "HEAD"))
-	private void clearValue(BooleanSupplier haveTime, CallbackInfo ci){
-		atl$tickingBlockEntities = false;
-	}
+    @Inject(method = "tick", at = @At(value = "HEAD"))
+    private void clearValue(BooleanSupplier haveTime, CallbackInfo ci) {
+        atl$tickingBlockEntities = false;
+    }
 
-	@Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;tickBlockEntities()V"))
-	private void updateTicking(BooleanSupplier haveTime, CallbackInfo ci){
-		atl$tickingBlockEntities = true;
-	}
+    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;tickBlockEntities()V"))
+    private void updateTicking(BooleanSupplier haveTime, CallbackInfo ci) {
+        atl$tickingBlockEntities = true;
+    }
 
-	@Inject(method = "tick", at = @At(value = "TAIL"))
-	private void logDiff(BooleanSupplier haveTime, CallbackInfo ci){
-		if (atl$tickingBlockEntities != atl$previousTickingBlockEntities) {
-			AllTheLeaks.LOGGER.info("Ticking block entities at {} is now {}", ((ServerLevel)(Object)this).dimension().identifier(), atl$tickingBlockEntities);
-		}
-		atl$previousTickingBlockEntities = atl$tickingBlockEntities;
-	}
+    @Inject(method = "tick", at = @At(value = "TAIL"))
+    private void logDiff(BooleanSupplier haveTime, CallbackInfo ci) {
+        if (atl$tickingBlockEntities != atl$previousTickingBlockEntities) {
+            AllTheLeaks.LOGGER.info("Ticking block entities at {} is now {}",
+                    ((ServerLevel) (Object) this).dimension().identifier(), atl$tickingBlockEntities);
+        }
+        atl$previousTickingBlockEntities = atl$tickingBlockEntities;
+    }
 }

@@ -5,17 +5,17 @@ import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import net.minecraft.client.Minecraft;
 import net.neoforged.neoforge.common.NeoForge;
 
-@Issue(modId = "minecraft", versionRange = "26.1.2", mixins = {"main.MinecraftMixin"})
+@Issue(modId = "minecraft", versionRange = "26.1.2", mixins = { "main.MinecraftMixin" })
 public class UntrackedIssue001 {
-	public UntrackedIssue001() {
-		var gameBus = NeoForge.EVENT_BUS;
-		gameBus.addListener(this::clearEntities);
-	}
+    public UntrackedIssue001() {
+        var gameBus = NeoForge.EVENT_BUS;
+        gameBus.addListener(this::clearEntities);
+    }
 
-	private void clearEntities(UpdateableLevel.RenderEnginesUpdated event) {
-		Minecraft.getInstance().crosshairPickEntity = null;
-		Minecraft.getInstance().hitResult = null;
+    private void clearEntities(UpdateableLevel.RenderEnginesUpdated event) {
+        Minecraft.getInstance().crosshairPickEntity = null;
+        Minecraft.getInstance().hitResult = null;
 //			Minecraft.getInstance().getEntityRenderDispatcher().crosshairPickEntity = null;
 //			Minecraft.getInstance().getBlockEntityRenderDispatcher().cameraHitResult = null;
-	}
+    }
 }

@@ -14,17 +14,17 @@ import java.nio.file.Path;
 
 @Mixin(SavedDataStorage.class)
 public class SavedDataMixin {
-	@Shadow
-	@Final
-	private static Logger LOGGER;
+    @Shadow
+    @Final
+    private static Logger LOGGER;
 
-	@WrapOperation(method = "tryWrite", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/common/IOUtilities;writeNbtCompressed(Lnet/minecraft/nbt/CompoundTag;Ljava/nio/file/Path;)V"))
-	private void logFileIfError(CompoundTag tag, Path path, Operation<Void> original){
-		try {
-			original.call(tag, path);
-		} catch (Throwable e) {
-			LOGGER.error("File " + path.getFileName() + " not saved...", e);
-			throw e;
-		}
-	}
+    @WrapOperation(method = "tryWrite", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/common/IOUtilities;writeNbtCompressed(Lnet/minecraft/nbt/CompoundTag;Ljava/nio/file/Path;)V"))
+    private void logFileIfError(CompoundTag tag, Path path, Operation<Void> original) {
+        try {
+            original.call(tag, path);
+        } catch (Throwable e) {
+            LOGGER.error("File " + path.getFileName() + " not saved...", e);
+            throw e;
+        }
+    }
 }
