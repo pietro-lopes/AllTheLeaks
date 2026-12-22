@@ -2,6 +2,7 @@ package dev.uncandango.alltheleaks.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import net.minecraft.util.GsonHelper;
@@ -10,6 +11,8 @@ import net.neoforged.fml.loading.FMLPaths;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
 
 public class ATLProperties {
     private static final Gson GSON = new GsonBuilder().setLenient().setPrettyPrinting().disableHtmlEscaping()
@@ -20,15 +23,14 @@ public class ATLProperties {
     private static JsonObject properties;
     public boolean debugItemStackModifications;
     public boolean debugNativeImage;
-    public boolean disableSearchTree;
     public int logIntervalInMinutes;
     public boolean showSummaryOnDebugScreen;
     public int version;
     public int memoryUsageWarningPercentage;
     public boolean debugChunkLoading;
     public boolean debugThreadsStuck;
-    public boolean disableEternalStarlightProgress;
-    public boolean skipTickingUnloadedFluxNetworks;
+    public Set<String> skipMods = new HashSet<>();
+    public boolean verbose;
 
     private ATLProperties() {
         load();
@@ -60,15 +62,13 @@ public class ATLProperties {
         properties.addProperty("debugItemStackModifications", false);
         properties.addProperty("version", 1);
         properties.addProperty("debugNativeImage", false);
-        properties.addProperty("disableSearchTree", false);
         properties.addProperty("logIntervalInMinutes", 10);
         properties.addProperty("showSummaryOnDebugScreen", true);
         properties.addProperty("memoryUsageWarningPercentage", 90);
         properties.addProperty("debugChunkLoading", false);
         properties.addProperty("debugThreadsStuck", false);
-        properties.addProperty("disableEternalStarlightProgress", false);
-        properties.addProperty("skipTickingUnloadedFluxNetworks", false);
-        // skipTickingUnloadedFluxNetworks
+        properties.add("skipMods", new JsonArray());
+        properties.addProperty("verbose", false);
         return properties;
     }
 
@@ -82,16 +82,17 @@ public class ATLProperties {
             this.debugItemStackModifications = GsonHelper.getAsBoolean(properties, "debugItemStackModifications",
                     false);
             this.debugNativeImage = GsonHelper.getAsBoolean(properties, "debugNativeImage", false);
-            this.disableSearchTree = GsonHelper.getAsBoolean(properties, "disableSearchTree", false);
             this.logIntervalInMinutes = GsonHelper.getAsInt(properties, "logIntervalInMinutes", 10);
             this.showSummaryOnDebugScreen = GsonHelper.getAsBoolean(properties, "showSummaryOnDebugScreen", true);
             this.memoryUsageWarningPercentage = GsonHelper.getAsInt(properties, "memoryUsageWarningPercentage", 90);
             this.debugChunkLoading = GsonHelper.getAsBoolean(properties, "debugChunkLoading", false);
             this.debugThreadsStuck = GsonHelper.getAsBoolean(properties, "debugThreadsStuck", false);
-            this.disableEternalStarlightProgress = GsonHelper.getAsBoolean(properties,
-                    "disableEternalStarlightProgress", false);
-            this.skipTickingUnloadedFluxNetworks = GsonHelper.getAsBoolean(properties,
-                    "skipTickingUnloadedFluxNetworks", false);
+            for (var mod : GsonHelper.getAsJsonArray(properties, "skipMods", new JsonArray())) {
+                if (mod.isJsonPrimitive()) {
+                    this.skipMods.add(mod.getAsString());
+                }
+            }
+            this.verbose = GsonHelper.getAsBoolean(properties, "verbose", false);
         } catch (Throwable e) {
             AllTheLeaks.LOGGER.error("Failed to load config file", e);
         } finally {

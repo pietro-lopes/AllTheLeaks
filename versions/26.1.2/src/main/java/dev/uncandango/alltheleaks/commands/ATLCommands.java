@@ -295,7 +295,7 @@ public final class ATLCommands {
             }
             lines.add(Component.translatable("%s:", baseClazz.getSimpleName()));
             summaryMap.forEach((innerClazz, count) -> {
-                var module = innerClazz.getModule();
+                var module = ATLProperties.get().verbose ? innerClazz.getModule() : null;
                 var clazzName = innerClazz.getSimpleName();
                 if (clazzName.isEmpty()) {
                     var splitClazz = innerClazz.getName().split("\\.");

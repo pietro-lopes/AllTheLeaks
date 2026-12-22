@@ -199,7 +199,7 @@ public class MemoryMonitor {
                 return;
             CACHED_SUMMARY.add("| " + baseClazz.getSimpleName() + ":");
             summaryMap.forEach((innerClazz, count) -> {
-                var module = innerClazz.getModule();
+                var module = ATLProperties.get().verbose ? innerClazz.getModule() : null;
                 var clazzName = innerClazz.getSimpleName();
                 if (clazzName.isEmpty()) {
                     var splitClazz = innerClazz.getName().split("\\.");

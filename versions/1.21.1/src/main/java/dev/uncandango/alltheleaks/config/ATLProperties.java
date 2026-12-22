@@ -2,6 +2,7 @@ package dev.uncandango.alltheleaks.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import net.minecraft.util.GsonHelper;
@@ -10,6 +11,8 @@ import net.neoforged.fml.loading.FMLPaths;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
 
 public class ATLProperties {
     private static final Gson GSON = new GsonBuilder().setLenient().setPrettyPrinting().disableHtmlEscaping()
@@ -30,6 +33,8 @@ public class ATLProperties {
     public boolean debugThreadsStuck;
     public boolean disableEternalStarlightProgress;
     public boolean skipTickingUnloadedFluxNetworks;
+    public Set<String> skipMods = new HashSet<>();
+    public boolean verbose;
 
     private ATLProperties() {
         load();
@@ -71,6 +76,8 @@ public class ATLProperties {
         properties.addProperty("disableEternalStarlightProgress", false);
         properties.addProperty("skipTickingUnloadedFluxNetworks", false);
         // skipTickingUnloadedFluxNetworks
+        properties.add("skipMods", new JsonArray());
+        properties.addProperty("verbose", false);
         return properties;
     }
 
@@ -100,6 +107,12 @@ public class ATLProperties {
                     "disableEternalStarlightProgress", false);
             this.skipTickingUnloadedFluxNetworks = GsonHelper.getAsBoolean(properties,
                     "skipTickingUnloadedFluxNetworks", false);
+            for (var mod : GsonHelper.getAsJsonArray(properties, "skipMods", new JsonArray())) {
+                if (mod.isJsonPrimitive()) {
+                    this.skipMods.add(mod.getAsString());
+                }
+            }
+            this.verbose = GsonHelper.getAsBoolean(properties, "verbose", false);
         } catch (Throwable e) {
             AllTheLeaks.LOGGER.error("Failed to load config file", e);
         } finally {

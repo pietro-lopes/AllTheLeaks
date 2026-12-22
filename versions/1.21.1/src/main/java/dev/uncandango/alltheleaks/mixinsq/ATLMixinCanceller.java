@@ -1,6 +1,7 @@
 package dev.uncandango.alltheleaks.mixinsq;
 
 import com.bawnorton.mixinsquared.api.MixinCanceller;
+import dev.uncandango.alltheleaks.config.ATLProperties;
 import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.neoforge.common.util.Lazy;
 
@@ -12,7 +13,8 @@ public class ATLMixinCanceller implements MixinCanceller {
 
     public static final Lazy<Set<String>> cancelList = Lazy.of(() -> {
         Set<String> list = new HashSet<>();
-        if (isLoaded("additionalentityattributes")) {
+        if (isLoaded("additionalentityattributes")
+                && !ATLProperties.get().skipMods.contains("additionalentityattributes")) {
             list.add("de.dafuqs.additionalentityattributes.mixin.common.BlockMixin");
         }
 //		if (isLoaded("sfm") && !GameTestHooks.isGametestEnabled()) {

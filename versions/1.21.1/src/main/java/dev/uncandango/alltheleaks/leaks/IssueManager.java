@@ -142,6 +142,10 @@ public class IssueManager {
     public static Supplier<Boolean> generateCondition(String modId, String versionRange, String annotatedClass,
             List<String> extraModDep, List<String> extraModDepVersions) {
         return () -> {
+            if (ATLProperties.get().skipMods.contains(modId)) {
+                AllTheLeaks.LOGGER.info("Skipping mod \"{}\" as set in config file...", modId);
+                return false;
+            }
             var mod = LoadingModList.get().getModFileById(modId);
             if (mod != null) {
                 try {

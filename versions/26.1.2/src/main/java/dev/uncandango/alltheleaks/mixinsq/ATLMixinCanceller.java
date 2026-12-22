@@ -12,9 +12,6 @@ public class ATLMixinCanceller implements MixinCanceller {
 
     public static final Lazy<Set<String>> cancelList = Lazy.of(() -> {
         Set<String> list = new HashSet<>();
-        if (isLoaded("additionalentityattributes")) {
-            list.add("de.dafuqs.additionalentityattributes.mixin.common.BlockMixin");
-        }
 //		if (isLoaded("sfm") && !GameTestHooks.isGametestEnabled()) {
 //			list.add("ca.teamdman.sfm.mixins.GameTestInfoMixin");
 //			list.add("ca.teamdman.sfm.mixins.StructureTemplateManagerMixin");
