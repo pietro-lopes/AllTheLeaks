@@ -1,0 +1,5 @@
+src/generated/**/.cache/* text eol=lf
+src/generated/**/*.json text eol=lf
+*         text=auto eol=lf
+*.java    text diff=java eol=lf
+*.gradle  text diff=java eol=lf

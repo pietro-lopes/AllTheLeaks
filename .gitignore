@@ -1,0 +1,14 @@
+.gradle/
+.idea/
+*.iml
+build/
+out/
+run/
+runs/
+repo/
+*.log
+*.bak
+*~
+minecraftinstance.json
+**/src/generated/**/.cache/
+versions/*/libs/
