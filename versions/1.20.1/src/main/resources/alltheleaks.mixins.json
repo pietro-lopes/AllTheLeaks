@@ -144,7 +144,6 @@
     "main.SmithingCategoryExtensionMixin",
     "main.SoulGemItemMixin",
     "main.StackFixRecipeCrawlHandlerMixin",
-    "main.SynchedEntityDataMixin",
     "main.VillagesTradelistMixin",
     "main.WrappedEnchanterRecipeMixin",
     "main.WrapperWorldMixin"

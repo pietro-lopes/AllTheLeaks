@@ -21,20 +21,22 @@ public abstract class ATLItemStackMixin implements UpdateableLevel<ItemStack> {
     @javax.annotation.Nullable
     private Entity entityRepresentation;
 
-    @Shadow
-    public abstract void setEntityRepresentation(@Nullable Entity entity);
-
     @WrapMethod(method = "setEntityRepresentation")
-    private void atl$checkEmpty(Entity entity, Operation<Void> original) {
+    private void atl$checkEmptyAndTrack(Entity entity, Operation<Void> original) {
         if (!((ItemStack) (Object) this).isEmpty()) {
+            if (entity != null && entity != this.entityRepresentation && entity.level().isClientSide()) {
+                UpdateableLevel.register(this);
+            }
             original.call(entity);
         }
     }
 
     @Override
     public void atl$onClientLevelUpdated(@Nullable ClientLevel level) {
-        if (this.entityRepresentation != null && this.entityRepresentation.level() != level) {
-            this.setEntityRepresentation(null);
+        // Set the field directly, the setter ignores stacks that became empty
+        if (this.entityRepresentation != null && this.entityRepresentation.level().isClientSide()
+                && this.entityRepresentation.level() != level) {
+            this.entityRepresentation = null;
         }
     }
 

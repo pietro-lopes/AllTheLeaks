@@ -5,8 +5,8 @@ import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.common.MinecraftForge;
 
-@Issue(modId = "minecraft", versionRange = "1.20.1", mixins = { "main.ATLItemStackMixin", "main.MinecraftMixin",
-        "main.SynchedEntityDataMixin" }, description = "Prevents putting entity on constant `ItemStack.EMPTY`, clear entities on crosshair/hitresult level update, clears old `ItemStack#entityRepresentation` from tracked itemstacks at `SynchedEntityData`")
+@Issue(modId = "minecraft", versionRange = "1.20.1", mixins = { "main.ATLItemStackMixin",
+        "main.MinecraftMixin" }, description = "Prevents putting entity on constant `ItemStack.EMPTY`, clear entities on crosshair/hitresult level update, clears old `ItemStack#entityRepresentation` on client level update")
 public class UntrackedIssue001 {
     public UntrackedIssue001() {
         var gameBus = MinecraftForge.EVENT_BUS;
