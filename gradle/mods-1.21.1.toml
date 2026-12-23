@@ -1,11 +1,13 @@
 # Mods used by the 1.21.1 project, available there as mods1211.<name>.
 # CurseForge entries are "curse.maven:<slug>-<project id>" with the file id as version.
+# Modrinth entries are "maven.modrinth:<slug>" with the version id as version.
 # Jars from the "libs" folder stay in versions/1.21.1/build.gradle.kts.
 
 [libraries]
 # Compiled against
 accessories = { module = "curse.maven:accessories-938917", version = "5848473" }
 accessories-cc-layer = { module = "curse.maven:accessories-cc-layer-1005683", version = "5610040" } # accessories_cclayer-9.0.5-beta.6+1.21.jar
+accessories-compat-layer = { module = "maven.modrinth:accessories-compat-layer", version = "6ocwvkgG" } # accessories_compat_layer-neoforge-0.1.10+1.21.1.jar
 alexs-mobs = { module = "curse.maven:alexs-mobs-1-21-1-port-1415721", version = "7528193" }
 all-the-tweaks = { module = "curse.maven:all-the-tweaks-364120", version = "8100595" }
 ambientsounds = { module = "curse.maven:ambientsounds-254284", version = "5744185" } # AmbientSounds_NEOFORGE_v6.1.2_mc1.21.1.jar
@@ -24,6 +26,7 @@ coastal-waves = { module = "curse.maven:coastal-waves-1155936", version = "72086
 codechicken-lib = { module = "curse.maven:codechicken-lib-1-8-242818", version = "7281427" }
 connectivity = { module = "curse.maven:connectivity-470193", version = "5728632" } # connectivity-1.21-5.8.jar
 cooking-for-blockheads = { module = "curse.maven:cooking-for-blockheads-231484", version = "8404453" }
+corail-tombstone = { module = "curse.maven:corail-tombstone-243707", version = "6956885" } # tombstone-1.20.1-9.0.9.jar
 crafting-tweaks = { module = "curse.maven:crafting-tweaks-233071", version = "6784518" }
 create = { module = "curse.maven:create-328085", version = "6323264" }
 creativecore = { module = "curse.maven:creativecore-257814", version = "5773866" } # CreativeCore_NEOFORGE_v2.12.17_mc1.21.1.jar
@@ -38,6 +41,7 @@ emi-loot = { module = "curse.maven:emi-loot-681783", version = "5760220" } # emi
 ender-storage = { module = "curse.maven:ender-storage-1-8-245174", version = "6159037" }
 entity-model-features = { module = "curse.maven:entity-model-features-844662", version = "5722727" } # entity_model_features_neoforge_1.21-2.2.6.jar
 entity-texture-features = { module = "curse.maven:entity-texture-features-fabric-568563", version = "5734430" } # entity_texture_features_neoforge_1.21-6.2.5.jar
+entityculling = { module = "maven.modrinth:entityculling", version = "VgprkY4E" } # entityculling-neoforge-1.6.7-mc1.21.jar
 eternal-starlight = { module = "curse.maven:eternal-starlight-1080592", version = "7125945" }
 evilcraft = { module = "curse.maven:evilcraft-74610", version = "5602422" } # 1.2.50
 findme = { module = "curse.maven:findme-291936", version = "5511906" } # 3.3.1
@@ -55,6 +59,7 @@ immersive-engineering = { module = "curse.maven:immersive-engineering-231951", v
 industrial-foregoing = { module = "curse.maven:industrial-foregoing-266515", version = "6626624" }
 inventory-tweaks-refoxed = { module = "curse.maven:inventory-tweaks-refoxed-976858", version = "6407807" }
 irons-spellbooks = { module = "io.redspace:irons_spellbooks", version = "1.21-3.7.1" }
+irregular-implements = { module = "maven.modrinth:irregular-implements", version = "wPFDnaEd" } # irregular-implements-1.21.1-1.5.0-build.70.jar
 jade = { module = "curse.maven:jade-324717", version = "5639932" } # 15.1.8+neoforge
 jei = { module = "curse.maven:jei-238222", version = "5781938" } # jei-1.21.1-neoforge-19.19.6.236.jar
 jonns-trophies = { module = "curse.maven:jonns-trophies-510170", version = "6298097" }
@@ -107,6 +112,7 @@ twilight-forest = { module = "curse.maven:the-twilight-forest-227639", version =
 what-are-they-up-to = { module = "curse.maven:what-are-they-up-to-945479", version = "6418577" }
 xycraft = { module = "curse.maven:xycraft-653786", version = "5601037" }
 
+
 # Only loaded by the dev runs, usually a newer file than the one compiled against
 ae2 = { module = "curse.maven:applied-energistics-2-223794", version = "7027323" }
 architectury = { module = "curse.maven:architectury-api-419699", version = "9608861" } # architectury-13.0.12-neoforge.jar
@@ -119,6 +125,7 @@ emi-runtime = { module = "curse.maven:emi-580555", version = "8081408" } # emi-1
 ender-io = { module = "curse.maven:ender-io-64578", version = "7036575" }
 entity-model-features-runtime = { module = "curse.maven:entity-model-features-844662", version = "7245797" } # entity_model_features_1.21-neoforge-3.0.6.jar
 entity-texture-features-runtime = { module = "curse.maven:entity-texture-features-fabric-568563", version = "7249555" } # entity_texture_features_1.21-neoforge-7.0.6.jar
+entityculling-runtime = { module = "maven.modrinth:entityculling", version = "RpWp3udp" } # entityculling-neoforge-1.7.0-mc1.21.jar
 eternal-starlight-runtime = { module = "curse.maven:eternal-starlight-1080592", version = "8931080" }
 extreme-reactors = { module = "curse.maven:extreme-reactors-250277", version = "7093773" }
 ftb-jei-extras-runtime = { module = "curse.maven:ftb-jei-extras-1103259", version = "5907752" } # ftbjeiextras-21.1.3.jar
@@ -133,6 +140,7 @@ potionsmaster = { module = "curse.maven:potionsmaster-356801", version = "682619
 relics-runtime = { module = "curse.maven:relics-mod-445274", version = "8158315" }
 structurize = { module = "curse.maven:structurize-298744", version = "10458531" } # structurize-1.0.840-1.21.1.jar
 zerocore = { module = "curse.maven:zerocore-247921", version = "7092612" }
+
 
 [bundles]
 # Everything our mixins and fixes compile against
@@ -239,6 +247,10 @@ compile = [
     "rctmod",
     "patchouli",
     "sable",
+    "accessories-compat-layer",
+    "corail-tombstone",
+    "entityculling",
+    "irregular-implements",
 ]
 # Loaded by every run, together with one of the lists below. Must start without minecraftinstance.json
 runtime = [
@@ -259,6 +271,7 @@ runtime = [
     "eternal-starlight-runtime",
     "perception",
     "architectury",
+    "entityculling-runtime",
 ]
 # JEI runs
 jei-client = [

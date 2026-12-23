@@ -46,6 +46,14 @@ repositories {
             includeGroup("curse.maven")
         }
     }
+    exclusiveContent {
+        forRepository {
+            maven("https://api.modrinth.com/maven")
+        }
+        filter {
+            includeGroup("maven.modrinth")
+        }
+    }
     maven("https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/") {
         name = "GeckoLib"
         content {
@@ -236,6 +244,26 @@ fun addDevMods(configuration: Configuration, mods: Provider<ExternalModuleDepend
         .forEach { project.dependencies.add(configuration.name, it) }
 }
 
+// Jars that are only published inside another mod. Missing ones are copied to the "libs" folder when Gradle syncs
+fun copyToLibs(jar: String, outerJar: () -> File) {
+    if (file("libs/$jar").isFile) return
+    val outer = outerJar()
+    zipTree(outer).matching { include("META-INF/jarjar/$jar") }.singleFile.copyTo(file("libs/$jar"))
+    logger.lifecycle("Copied $jar from ${outer.name} to libs")
+}
+mapOf(
+    "AdditionalEntityAttributes-2.0.0+1.21.1-neoforge.jar" to "curse.maven:all-the-arcanist-gear-1094032:6928639",
+    "com.enderio.enderio-machines-7.1.8-alpha.jar" to "curse.maven:ender-io-64578:6363527",
+    "com.enderio.enderio-base-8.0.4-alpha.jar" to "curse.maven:ender-io-64578:7036575",
+    "org.confluence.lib.confluence_magic_lib-0.0.1.jar" to "maven.modrinth:confluence:Vtd8PeOW",
+    "flywheel-neoforge-1.21.1-1.0.4.jar" to "curse.maven:create-328085:6641610",
+    "Ponder-NeoForge-1.21.1-1.0.46.jar" to "curse.maven:create-328085:6323264",
+).forEach { (jar, mod) ->
+    copyToLibs(jar) { configurations.detachedConfiguration(dependencies.create("$mod@jar")).singleFile }
+}
+// This one is inside the Ender IO jar copied above
+copyToLibs("com.enderio.endercore-8.0.4-alpha.jar") { file("libs/com.enderio.enderio-base-8.0.4-alpha.jar") }
+
 dependencies {
     annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:0.3.9")?.let {
         compileOnly(it)
@@ -258,29 +286,18 @@ dependencies {
     }
     runtimeOnly("dev.latvian.mods:rhino:2101.2.8-build.91")
 
-    // Jars you need to download yourself and put in the "libs" folder
-    // https://www.curseforge.com/minecraft/mc-mods/entityculling/files/all?page=1&pageSize=20&version=1.21.1&gameVersionTypeId=6
-    compileOnly("blank:entityculling:neoforge-1.6.7-mc1.21")
-    // From mod All The Arcanist Gear
+    // Jars from the "libs" folder, copied there above
     compileOnly("blank:AdditionalEntityAttributes:2.0.0+1.21.1-neoforge")
-    // From mod EnderIO
     compileOnly("blank:com.enderio.enderio-machines:7.1.8-alpha")
     compileOnly("blank:com.enderio.enderio-base:8.0.4-alpha")
     compileOnly("blank:com.enderio.endercore:8.0.4-alpha")
-    // From mod Confluence
-    compileOnly("blank:org.confluence.lib:confluence_magic_lib:0.0.1")
-    // From mod Create
+    compileOnly("blank:org.confluence.lib.confluence_magic_lib:0.0.1")
     compileOnly("blank:flywheel-neoforge:1.21.1:1.0.4")
     compileOnly("blank:Ponder-NeoForge:1.21.1:1.0.46")
-    // Other mods
-    compileOnly("blank:tombstone-1.20.1:9.0.9")
-    compileOnly("blank:accessories_compat_layer-neoforge:0.1.10+1.21.1")
-    compileOnly("blank:irregular-implements:1.21.1:1.5.0-build.70")
 
     // Mods loaded by the dev runs, see devMods above
     if (devMods != "minimal") {
         instanceMods.values.forEach { runtimeOnly(it) }
-        runtimeOnly("blank:entityculling:neoforge-1.7.0-mc1.21")
         addDevMods(configurations.runtimeOnly.get(), mods1211.bundles.runtime)
         addDevMods(jeiRuntimeOnly, mods1211.bundles.jei.client)
         addDevMods(jeiServerRuntimeOnly, mods1211.bundles.jei.server)
