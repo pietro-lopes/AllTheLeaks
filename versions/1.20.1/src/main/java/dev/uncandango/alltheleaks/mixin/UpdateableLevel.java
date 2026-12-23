@@ -22,6 +22,12 @@ public interface UpdateableLevel<T> {
         }
     }
 
+    static void clearNullReferences() {
+        synchronized (INSTANCES) {
+            INSTANCES.values().removeIf(reference -> reference.refersTo(null));
+        }
+    }
+
     void atl$onClientLevelUpdated(@Nullable ClientLevel level);
 
     class RenderEnginesUpdated extends LevelEvent {

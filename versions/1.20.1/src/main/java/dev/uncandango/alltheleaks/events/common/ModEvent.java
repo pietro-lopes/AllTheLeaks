@@ -5,6 +5,7 @@ import dev.uncandango.alltheleaks.config.ATLProperties;
 import dev.uncandango.alltheleaks.exceptions.ATLUnsupportedOperation;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor;
 import dev.uncandango.alltheleaks.mixin.Trackable;
+import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import dev.uncandango.alltheleaks.report.ReportManager;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
 import net.minecraft.ChatFormatting;
@@ -41,6 +42,9 @@ public class ModEvent {
                         ModEvent::reportIngameIngredientDedupeErrors);
             }
             ReportManager.registerTask("clear_memory_leak_map", 6000, Trackable::clearNullReferences);
+            if (FMLEnvironment.dist.isClient()) {
+                ReportManager.registerTask("clear_updateable_level_refs", 6000, UpdateableLevel::clearNullReferences);
+            }
             CrashReportCallables.registerCrashCallable("AllTheLeaks", ModEvent::generateReportForCrashReport);
             var logIntervalInTicks = ATLProperties.get().logIntervalInMinutes * 60 * 20;
             ReportManager.registerTask("passive_memory_leak_report", logIntervalInTicks,
