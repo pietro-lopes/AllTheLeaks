@@ -19,6 +19,7 @@
 		"main.CullTaskMixin",
 		"main.DebugScreenOverlayMixin",
 		"main.DefaultRecipeWrapperMixin",
+		"main.EmiLootEmiClientPluginMixin",
 		"main.EmiLootEntityEmiStackMixin",
 		"main.EnderDragonRendererMixin",
 		"main.EntityEmiStackMixin",
