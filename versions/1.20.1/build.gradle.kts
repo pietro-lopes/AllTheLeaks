@@ -249,6 +249,9 @@ val excludedMods = setOf("tfc-volcanoes", "mana-and-artifice", "terrafirmacraft"
 // CurseForge slugs of instance mods that are only loaded by the client runs, they crash the server
 val clientOnlyMods = setOf("perception", "entity-model-features", "entity-texture-features-fabric")
 
+// CurseForge slugs of Immersive Vehicles packs, the mod only finds them in the "mods" folder of the run
+val vehiclePacks = setOf("transport-simulator-official-vehicle-set")
+
 // CurseForge slug to dependency
 val instanceMods: Map<String, String> = if (devMods != "instance") emptyMap() else {
     val mods = file("minecraftinstance.json").reader()
@@ -262,8 +265,8 @@ val instanceMods: Map<String, String> = if (devMods != "instance") emptyMap() el
             slug to "curse.maven:$slug-$projectId:$fileId"
         }
     // A renamed slug would silently turn off its filter
-    val unknown = excludedMods + clientOnlyMods - mods.keys
-    require(unknown.isEmpty()) { "Not in minecraftinstance.json, update excludedMods or clientOnlyMods: $unknown" }
+    val unknown = excludedMods + clientOnlyMods + vehiclePacks - mods.keys
+    require(unknown.isEmpty()) { "Not in minecraftinstance.json, update excludedMods, clientOnlyMods or vehiclePacks: $unknown" }
     mods - excludedMods
 }
 
@@ -276,6 +279,27 @@ mapOf(
     val outerJar = configurations.detachedConfiguration(dependencies.create("${mod.get()}@jar")).singleFile
     zipTree(outerJar).matching { include("META-INF/jarjar/$jar") }.singleFile.copyTo(file("libs/$jar"))
     logger.lifecycle("Copied $jar from ${outerJar.name} to libs")
+}
+
+val vehiclePackJars = configurations.detachedConfiguration(
+    *instanceMods.filterKeys { it in vehiclePacks }.values.map { dependencies.create("$it@jar") }.toTypedArray()
+)
+legacyForge.runs.configureEach {
+    val run = this
+    val suffix = name.replaceFirstChar(Char::uppercase)
+    // Packs of another version or mode, other jars in the folder are not ours
+    val deleteOldPacks = tasks.register<Delete>("deleteOldVehiclePacksFor$suffix") {
+        val packJars: FileCollection = vehiclePackJars
+        delete(fileTree(run.gameDirectory.dir("mods")) {
+            vehiclePacks.forEach { include("$it-*.jar") }
+            exclude { element -> packJars.any { it.name == element.name } }
+        })
+    }
+    taskBefore(tasks.register<Copy>("copyVehiclePacksFor$suffix") {
+        dependsOn(deleteOldPacks)
+        from(vehiclePackJars)
+        into(run.gameDirectory.dir("mods"))
+    })
 }
 
 // Mods added here are remapped like the ones in modRuntimeOnly
@@ -325,7 +349,7 @@ dependencies {
     modCompileOnly("blank:fabric-networking-api-v1:1.3.11+503a202477")
 
     // Mods loaded by the dev runs, see devMods above
-    instanceMods.forEach { (slug, mod) ->
+    (instanceMods - vehiclePacks).forEach { (slug, mod) ->
         if (slug in clientOnlyMods) modClientRuntimeOnly(mod) else modRuntimeOnly(mod)
     }
 }
