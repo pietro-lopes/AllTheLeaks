@@ -311,16 +311,12 @@ dependencies {
 
     // Jars you need to download yourself and put in the "libs" folder
     modCompileOnly("blank:flywheel-forge-1.20:0.6.9-4") // flywheel-forge-1.20.1-0.6.9-4.jar
-    modCompileOnly("blank:tombstone:8.5.0-1.20")
     modCompileOnly("blank:fabric-networking-api-v1:1.3.11+503a202477")
 
     // Mods loaded by the dev runs, see devMods above
     instanceMods.forEach { (slug, mod) ->
         if (slug in clientOnlyMods) modClientRuntimeOnly(mod) else modRuntimeOnly(mod)
     }
-
-    // LeakDiagTool
-    //modRuntimeOnly("blank:leakdiagtool:1.0.0")
 }
 
 tasks {

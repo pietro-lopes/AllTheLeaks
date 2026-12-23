@@ -22,6 +22,7 @@ botania = { module = "curse.maven:botania-225643", version = "6870713" } # Botan
 citadel = { module = "curse.maven:citadel-331936", version = "4613231" } # citadel-2.4.2-1.20.1.jar
 clientsort = { module = "curse.maven:clientsort-1049891", version = "7120739" }
 cofh-core = { module = "curse.maven:cofh-core-69162", version = "5374122" }
+corail-tombstone = { module = "curse.maven:corail-tombstone-243707", version = "4575470" } # tombstone-8.5.0-1.20.jar
 corpse = { module = "curse.maven:corpse-316582", version = "4584202" } # corpse-1.20.1-1.0.3.jar
 crash-utilities = { module = "curse.maven:crash-utilities-371813", version = "4716086" }
 create = { module = "curse.maven:create-328085", version = "4625535" } # create-1.20.1-0.5.1.c.jar
@@ -126,6 +127,7 @@ compile = [
     "ftb-library",
     "easy-villagers",
     "journeymap",
+    "corail-tombstone",
     "blue-skies",
     "just-enough-resources",
     "minecolonies",
