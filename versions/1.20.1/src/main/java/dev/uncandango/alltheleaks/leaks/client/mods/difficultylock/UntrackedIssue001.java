@@ -6,7 +6,7 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 
-@Issue(modId = "difficultylock", versionRange = "[4.1,)", description = "Clears `Util` variables on server stop")
+@Issue(modId = "difficultylock", versionRange = "[4.1,5.0)", description = "Clears `Util` variables on server stop")
 public class UntrackedIssue001 {
 
     static {

@@ -8,7 +8,7 @@ import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.common.MinecraftForge;
 
 import java.lang.invoke.VarHandle;
-import java.util.LinkedHashSet;
+import java.util.Collection;
 
 @Issue(modId = "clientsort", versionRange = "*", description = "Clear TriggerButtonManager#screen and buttons on clone and logout")
 public class UntrackedIssue001 {
@@ -21,14 +21,20 @@ public class UntrackedIssue001 {
     static {
         SCREEN = ReflectionHelper.getFieldFromClass(TriggerButtonManager.class, "screen", AbstractContainerScreen.class,
                 true);
-        CONTAINER_BUTTONS = ReflectionHelper.getFieldFromClass(TriggerButtonManager.class, "containerButtons",
-                LinkedHashSet.class, true);
-        VISIBLE_CONTAINER_BUTTONS = ReflectionHelper.getFieldFromClass(TriggerButtonManager.class,
-                "visibleContainerButtons", LinkedHashSet.class, true);
-        PLAYER_BUTTONS = ReflectionHelper.getFieldFromClass(TriggerButtonManager.class, "playerButtons",
-                LinkedHashSet.class, true);
-        VISIBLE_PLAYER_BUTTONS = ReflectionHelper.getFieldFromClass(TriggerButtonManager.class, "visiblePlayerButtons",
-                LinkedHashSet.class, true);
+        CONTAINER_BUTTONS = getButtons("containerButtons");
+        VISIBLE_CONTAINER_BUTTONS = getButtons("visibleContainerButtons");
+        PLAYER_BUTTONS = getButtons("playerButtons");
+        VISIBLE_PLAYER_BUTTONS = getButtons("visiblePlayerButtons");
+    }
+
+    // LinkedHashSet until 2.2.0, LinkedList since 2.2.1
+    private static VarHandle getButtons(String fieldName) {
+        try {
+            var type = TriggerButtonManager.class.getDeclaredField(fieldName).getType();
+            return ReflectionHelper.getFieldFromClass(TriggerButtonManager.class, fieldName, type, true);
+        } catch (NoSuchFieldException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public UntrackedIssue001() {
@@ -47,9 +53,9 @@ public class UntrackedIssue001 {
 
     private void clearAll() {
         SCREEN.set((Object) null);
-        ((LinkedHashSet) CONTAINER_BUTTONS.get()).clear();
-        ((LinkedHashSet) VISIBLE_CONTAINER_BUTTONS.get()).clear();
-        ((LinkedHashSet) PLAYER_BUTTONS.get()).clear();
-        ((LinkedHashSet) VISIBLE_PLAYER_BUTTONS.get()).clear();
+        ((Collection<?>) CONTAINER_BUTTONS.get()).clear();
+        ((Collection<?>) VISIBLE_CONTAINER_BUTTONS.get()).clear();
+        ((Collection<?>) PLAYER_BUTTONS.get()).clear();
+        ((Collection<?>) VISIBLE_PLAYER_BUTTONS.get()).clear();
     }
 }

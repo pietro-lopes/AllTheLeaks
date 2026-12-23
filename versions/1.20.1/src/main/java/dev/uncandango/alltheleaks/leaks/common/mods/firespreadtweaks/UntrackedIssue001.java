@@ -10,7 +10,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import java.lang.invoke.VarHandle;
 import java.util.HashMap;
 
-@Issue(modId = "firespreadtweaks", versionRange = "*")
+@Issue(modId = "firespreadtweaks", versionRange = "(,2.9)")
 public class UntrackedIssue001 {
     public static final VarHandle FIRE_POSITIONS;
 
