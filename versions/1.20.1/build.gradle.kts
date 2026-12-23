@@ -267,6 +267,17 @@ val instanceMods: Map<String, String> = if (devMods != "instance") emptyMap() el
     mods - excludedMods
 }
 
+// Jars that are only published inside another mod. Missing ones are copied to the "libs" folder when Gradle syncs
+mapOf(
+    "flywheel-forge-1.20-0.6.9-4.jar" to mods1201.create.asProvider(),
+    "mclib-20.jar" to mods1201.geckolib,
+    "fabric-networking-api-v1-1.3.11+503a202477.jar" to mods1201.forgified.fabric.api,
+).filterKeys { !file("libs/$it").isFile }.forEach { (jar, mod) ->
+    val outerJar = configurations.detachedConfiguration(dependencies.create("${mod.get()}@jar")).singleFile
+    zipTree(outerJar).matching { include("META-INF/jarjar/$jar") }.singleFile.copyTo(file("libs/$jar"))
+    logger.lifecycle("Copied $jar from ${outerJar.name} to libs")
+}
+
 // Mods added here are remapped like the ones in modRuntimeOnly
 val modClientRuntimeOnly: Configuration = obfuscation.createRemappingConfiguration(configurations.getByName("clientRuntimeOnly"))
 
@@ -309,7 +320,7 @@ dependencies {
     modCompileOnly(mods1201.bundles.compile)
     compileOnly(mods1201.modernfix)
 
-    // Jars you need to download yourself and put in the "libs" folder
+    // Jars from the "libs" folder, copied there above
     modCompileOnly("blank:flywheel-forge-1.20:0.6.9-4") // flywheel-forge-1.20.1-0.6.9-4.jar
     modCompileOnly("blank:fabric-networking-api-v1:1.3.11+503a202477")
 
