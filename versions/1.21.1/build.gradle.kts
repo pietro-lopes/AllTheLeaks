@@ -206,10 +206,10 @@ neoForge {
     }
 }
 
-val jeiRuntimeOnly: Configuration by configurations.getting
-val emiRuntimeOnly: Configuration by configurations.getting
-val jeiServerRuntimeOnly: Configuration by configurations.getting
-val emiServerRuntimeOnly: Configuration by configurations.getting
+val jeiRuntimeOnly: Configuration = configurations.getByName("jeiRuntimeOnly")
+val emiRuntimeOnly: Configuration = configurations.getByName("emiRuntimeOnly")
+val jeiServerRuntimeOnly: Configuration = configurations.getByName("jeiServerRuntimeOnly")
+val emiServerRuntimeOnly: Configuration = configurations.getByName("emiServerRuntimeOnly")
 dependencies {
     // MixinExtras that supports @Expression - included in neoforge .195
 //    jarJar("io.github.llamalad7:mixinextras-neoforge:0.5.0")?.let {
