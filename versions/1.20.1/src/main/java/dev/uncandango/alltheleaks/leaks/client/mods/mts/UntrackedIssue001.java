@@ -33,7 +33,13 @@ public class UntrackedIssue001 {
     private void onLevelUnload(UpdateableLevel.RenderEnginesUpdated event) {
         ((List<EntityManager>) MANAGERS.get()).removeIf(m -> ((Level) WORLD.get(m.getWorld())).isClientSide());
         var map = ((Map<Level, WrapperWorld>) WORLD_WRAPPERS.get());
-        map.keySet().removeIf(Level::isClientSide);
+        map.entrySet().removeIf(entry -> {
+            if (!entry.getKey().isClientSide())
+                return false;
+            // A new wrapper may be created for the old level after its unload event
+            MinecraftForge.EVENT_BUS.unregister(entry.getValue());
+            return true;
+        });
         ((Map<Player, Object>) PLAYER_CLIENT_WRAPPERS.get()).keySet().removeIf(p -> p.level() != event.getLevel());
         CAMERA_PLAYER.set((Player) null);
     }

@@ -30,6 +30,7 @@ public class Issue39 {
     public static final VarHandle ALL_LISTS;
     public static final VarHandle LISTS;
     public static final Class<?> LISTENER_LIST_INST_CLASS;
+    private static boolean enabled = false;
 
     static {
         ALL_LISTS = ReflectionHelper.getFieldFromClass(ListenerList.class, "allLists", List.class, true);
@@ -60,14 +61,26 @@ public class Issue39 {
             AllTheLeaks.LOGGER.error("Error while querying version of event bus", e);
             return;
         }
-        gameBus.addListener(EventPriority.LOWEST, this::rebuildListenersCache);
+        enabled = true;
+        gameBus.addListener(EventPriority.LOWEST, this::onServerStopped);
     }
 
-    private void rebuildListenersCache(ServerStoppedEvent event) {
+    private void onServerStopped(ServerStoppedEvent event) {
+        rebuildListenersCache();
+    }
+
+    public static void rebuildListenersCache() {
+        if (!enabled)
+            return;
         try {
             var watch = Stopwatch.createStarted();
             @SuppressWarnings("unchecked")
-            var listeners = (List<ListenerList>) ALL_LISTS.get();
+            var allLists = (List<ListenerList>) ALL_LISTS.get();
+            List<ListenerList> listeners;
+            // Same lock used when a new list is added, which can happen on another thread
+            synchronized (ListenerList.class) {
+                listeners = List.copyOf(allLists);
+            }
             for (var listener : listeners) {
                 var list = (Object[]) LISTS.get(listener);
                 for (var ev : list) {
