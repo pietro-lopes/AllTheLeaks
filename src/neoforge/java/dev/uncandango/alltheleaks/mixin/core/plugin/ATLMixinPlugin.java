@@ -19,6 +19,14 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class ATLMixinPlugin implements IMixinConfigPlugin {
+	// Classes that changed package between mod versions. The mixin targets both names but only one of them exists
+	private static final Set<String> MOVED_TARGETS = Set.of(
+		"it.hurts.octostudios.octolib.module.particle.OctoRenderManager",
+		"it.hurts.octostudios.octolib.modules.particles.OctoRenderManager",
+		"fzzyhmstrs.emi_loot.util.EntityEmiStack",
+		"fzzyhmstrs.emi_loot.util.stack.EntityEmiStack"
+	);
+
 	private static boolean containsReviveInst(AbstractInsnNode instruction) {
 		if (instruction instanceof MethodInsnNode mInst) {
 			return mInst.name.equals("revive");
@@ -50,8 +58,7 @@ public class ATLMixinPlugin implements IMixinConfigPlugin {
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
 		AtomicBoolean result = new AtomicBoolean(IssueManager.getAllowedMixins().contains(mixinClassName.replace("dev.uncandango.alltheleaks.mixin.core.", "")));
 		if (result.get()) {
-			// OctoLib renamed its packages, the mixin targets both names but only one of them exists
-			if (targetClassName.startsWith("it.hurts.octostudios.octolib.") && targetClassName.endsWith(".OctoRenderManager")) {
+			if (MOVED_TARGETS.contains(targetClassName)) {
 				return classExists(targetClassName);
 			}
 			if (targetClassName.equals("top.theillusivec4.curios.common.event.CuriosEventHandler")) {

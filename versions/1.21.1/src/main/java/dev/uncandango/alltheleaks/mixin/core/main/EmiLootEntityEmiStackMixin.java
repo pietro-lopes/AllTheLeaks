@@ -1,5 +1,6 @@
 package dev.uncandango.alltheleaks.mixin.core.main;
 
+import dev.emi.emi.api.stack.EmiStack;
 import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
@@ -8,15 +9,14 @@ import net.minecraft.world.entity.monster.Slime;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import fzzyhmstrs.emi_loot.util.EntityEmiStack;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(EntityEmiStack.class)
-public class EmiLootEntityEmiStackMixin implements UpdateableLevel<EntityEmiStack> {
+@Mixin(targets = { "fzzyhmstrs.emi_loot.util.EntityEmiStack", "fzzyhmstrs.emi_loot.util.stack.EntityEmiStack" })
+public class EmiLootEntityEmiStackMixin implements UpdateableLevel<EmiStack> {
     @Mutable
     @Shadow
     @Final
