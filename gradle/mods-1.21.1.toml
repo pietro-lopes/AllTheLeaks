@@ -1,0 +1,277 @@
+# Mods used by the 1.21.1 project, available there as mods1211.<name>.
+# CurseForge entries are "curse.maven:<slug>-<project id>" with the file id as version.
+# Jars from the "libs" folder stay in versions/1.21.1/build.gradle.kts.
+
+[libraries]
+# Compiled against
+accessories = { module = "curse.maven:accessories-938917", version = "5848473" }
+accessories-cc-layer = { module = "curse.maven:accessories-cc-layer-1005683", version = "5610040" } # accessories_cclayer-9.0.5-beta.6+1.21.jar
+alexs-mobs = { module = "curse.maven:alexs-mobs-1-21-1-port-1415721", version = "7528193" }
+all-the-tweaks = { module = "curse.maven:all-the-tweaks-364120", version = "8100595" }
+ambientsounds = { module = "curse.maven:ambientsounds-254284", version = "5744185" } # AmbientSounds_NEOFORGE_v6.1.2_mc1.21.1.jar
+apotheosis = { module = "curse.maven:apotheosis-313970", version = "6926309" }
+ars-affinity = { module = "curse.maven:ars-affinity-1319260", version = "7188856" }
+ars-hex-unity = { module = "curse.maven:ars-hex-unity-1357380", version = "7404679" }
+ars-nouveau = { module = "curse.maven:ars-nouveau-401955", version = "6640732" } # 5.8.4
+athena = { module = "curse.maven:athena-841890", version = "5629395" } # athena-neoforge-1.21-4.0.1.jar
+badpackets = { module = "curse.maven:badpackets-615134", version = "5430629" } # badpackets-neo-0.8.1.jar
+better-compatibility-checker = { module = "curse.maven:better-compatibility-checker-551894", version = "7170665" }
+building-gadgets = { module = "curse.maven:building-gadgets-298187", version = "5615703" } # buildinggadgets2-1.3.7.jar
+cataclysm = { module = "curse.maven:lendercataclysm-551586", version = "6429407" }
+cb-multipart = { module = "curse.maven:cb-multipart-258426", version = "7280616" }
+citadel = { module = "curse.maven:citadel-1-21-1-port-1415723", version = "7982052" }
+coastal-waves = { module = "curse.maven:coastal-waves-1155936", version = "7208601" }
+codechicken-lib = { module = "curse.maven:codechicken-lib-1-8-242818", version = "7281427" }
+connectivity = { module = "curse.maven:connectivity-470193", version = "5728632" } # connectivity-1.21-5.8.jar
+cooking-for-blockheads = { module = "curse.maven:cooking-for-blockheads-231484", version = "8404453" }
+crafting-tweaks = { module = "curse.maven:crafting-tweaks-233071", version = "6784518" }
+create = { module = "curse.maven:create-328085", version = "6323264" }
+creativecore = { module = "curse.maven:creativecore-257814", version = "5773866" } # CreativeCore_NEOFORGE_v2.12.17_mc1.21.1.jar
+curios = { module = "curse.maven:curios-continuation-1037991", version = "5638950" } # curios-neoforge-9.0.6+1.21.jar
+doggy-talents = { module = "curse.maven:doggy-talents-next-694492", version = "5611845" } # DoggyTalentsNext-1.21-1.18.28.jar
+draconic-evolution = { module = "curse.maven:draconic-evolution-223565", version = "6943035" }
+dummmmmmy = { module = "curse.maven:mmmmmmmmmmmm-225738", version = "5779508" } # 1.21-2.0.6
+easy-villagers = { module = "curse.maven:easy-villagers-400514", version = "5724571" } # 1.1.23
+elemental-craft = { module = "curse.maven:elemental-craft-395158", version = "7789218" }
+emi = { module = "curse.maven:emi-580555", version = "5769216" } # emi-1.1.14+1.21.1+neoforge.jar
+emi-loot = { module = "curse.maven:emi-loot-681783", version = "5760220" } # emi_loot-0.7.4+1.21+neoforge.jar
+ender-storage = { module = "curse.maven:ender-storage-1-8-245174", version = "6159037" }
+entity-model-features = { module = "curse.maven:entity-model-features-844662", version = "5722727" } # entity_model_features_neoforge_1.21-2.2.6.jar
+entity-texture-features = { module = "curse.maven:entity-texture-features-fabric-568563", version = "5734430" } # entity_texture_features_neoforge_1.21-6.2.5.jar
+eternal-starlight = { module = "curse.maven:eternal-starlight-1080592", version = "7125945" }
+evilcraft = { module = "curse.maven:evilcraft-74610", version = "5602422" } # 1.2.50
+findme = { module = "curse.maven:findme-291936", version = "5511906" } # 3.3.1
+flux-networks = { module = "curse.maven:flux-networks-248020", version = "6089446" }
+ftb-chunks = { module = "curse.maven:ftb-chunks-forge-314906", version = "6900454" }
+ftb-jei-extras = { module = "curse.maven:ftb-jei-extras-1103259", version = "5725276" } # ftbjeiextras-21.1.0.jar
+ftb-library = { module = "curse.maven:ftb-library-forge-404465", version = "5754910" } # 2101.1.3
+ftb-quests = { module = "curse.maven:ftb-quests-forge-289412", version = "5635133" } # 2101.1.0
+geckolib = { module = "software.bernie.geckolib:geckolib-neoforge-1.21.1", version = "4.6.6" }
+genetics-resequenced = { module = "curse.maven:genetics-resequenced-1040563", version = "5613298" } # geneticsresequenced-1.21-1.1.10.jar
+guideme = { module = "curse.maven:guideme-1173950", version = "8129788" }
+hexerei = { module = "curse.maven:hexerei-548599", version = "6376510" }
+iceberg = { module = "curse.maven:iceberg-520110", version = "5750025" } # 1.2.8
+immersive-engineering = { module = "curse.maven:immersive-engineering-231951", version = "6466513" }
+industrial-foregoing = { module = "curse.maven:industrial-foregoing-266515", version = "6626624" }
+inventory-tweaks-refoxed = { module = "curse.maven:inventory-tweaks-refoxed-976858", version = "6407807" }
+irons-spellbooks = { module = "io.redspace:irons_spellbooks", version = "1.21-3.7.1" }
+jade = { module = "curse.maven:jade-324717", version = "5639932" } # 15.1.8+neoforge
+jei = { module = "curse.maven:jei-238222", version = "5781938" } # jei-1.21.1-neoforge-19.19.6.236.jar
+jonns-trophies = { module = "curse.maven:jonns-trophies-510170", version = "6298097" }
+journeymap = { module = "curse.maven:journeymap-32274", version = "5820528" } # 1.21.1-6.0.0-beta.28
+just-dire-things = { module = "curse.maven:just-dire-things-1002348", version = "5615453" } # justdirethings-1.0.0.jar
+just-enough-professions = { module = "curse.maven:just-enough-professions-jep-417645", version = "5805652" } # JustEnoughProfessions-neoforge-1.21.1-4.0.3.jar
+lionfish-api = { module = "curse.maven:lionfish-api-1001614", version = "6168249" }
+lootr = { module = "curse.maven:lootr-361276", version = "5709012" } # 10.33.82
+mahou-tsukai = { module = "curse.maven:mahou-tsukai-342543", version = "5754205" } # mahoutsukai-1.21.0-v1.35.18.jar
+malum = { module = "curse.maven:malum-484064", version = "6655805" }
+mekanism = { module = "curse.maven:mekanism-268560", version = "5680395" } # 10.7.7.64
+mffs = { module = "curse.maven:mffs-238546", version = "6348338" }
+minecolonies = { module = "curse.maven:minecolonies-245506", version = "5734626" } # minecolonies-1.1.701-1.21.1-snapshot.jar
+modernfix = { module = "curse.maven:modernfix-790626", version = "7200212" } # modernfix-neoforge-5.25.1+mc1.21.1.jar
+modopedia = { module = "curse.maven:modopedia-1132038", version = "8043293" }
+moonlight = { module = "curse.maven:selene-499980", version = "6462396" }
+mouse-tweaks = { module = "curse.maven:mouse-tweaks-60089", version = "5637846" } # 2.26.1
+natures-aura = { module = "curse.maven:natures-aura-306626", version = "5966337" }
+nautec = { module = "curse.maven:nautec-1107394", version = "6544236" }
+occultism = { module = "curse.maven:occultism-361026", version = "5793616" } # occultism-1.21.1-neoforge-1.161.3.jar
+octolib = { module = "curse.maven:octo-lib-916747", version = "6932487" }
+oritech = { module = "curse.maven:oritech-1030830", version = "6807350" }
+patchouli = { module = "curse.maven:patchouli-306770", version = "6842247" }
+perception = { module = "curse.maven:perception-1112793", version = "7761238" }
+pneumaticcraft = { module = "curse.maven:pneumaticcraft-repressurized-281849", version = "6288626" }
+primal-magick = { module = "curse.maven:primal-magick-545271", version = "6677090" }
+productivebees = { module = "curse.maven:productivebees-377897", version = "5611632" } # productivebees-1.21.0-13.4.0.jar
+radical-cobblemon-trainers-api = { module = "curse.maven:radical-cobblemon-trainers-api-1152792", version = "7385021" }
+railcraft-reborn = { module = "curse.maven:railcraft-reborn-901491", version = "5650759" } # 1.2.2
+rainbows = { module = "curse.maven:rainboows-1121832", version = "6416604" }
+rctmod = { module = "curse.maven:rctmod-1009534", version = "7279672" }
+reactive = { module = "curse.maven:reactive-815568", version = "7673283" }
+relics = { module = "curse.maven:relics-mod-445274", version = "7892241" }
+reliquary = { module = "curse.maven:reliquary-reincarnations-241319", version = "5860336" } # reliquary-1.21.1-2.0.44.1245.jar
+replication = { module = "curse.maven:replication-638351", version = "7199349" }
+replication-ae2-bridge = { module = "curse.maven:replication-ae2-bridge-1264781", version = "7202614" }
+sable = { module = "curse.maven:sable-1312371", version = "8673825" }
+security-craft = { module = "curse.maven:security-craft-64760", version = "5655403" } # 1.9.10-beta9
+serene-seasons = { module = "curse.maven:serene-seasons-291874", version = "5753503" } # SereneSeasons-neoforge-1.21.1-10.1.0.1.jar
+smithing-template-viewer = { module = "curse.maven:smithing-template-viewer-1133580", version = "5871981" } # smithingtemplateviewer-1.0.0.jar
+sophisticated-core = { module = "curse.maven:sophisticated-core-618298", version = "5810072" } # sophisticatedcore-1.21-0.6.45.722.jar
+spark = { module = "curse.maven:spark-361579", version = "5759671" } # 1.10.109-neoforge
+super-factory-manager = { module = "curse.maven:super-factory-manager-306935", version = "6361523" }
+supplementaries = { module = "curse.maven:supplementaries-412082", version = "6462647" }
+theurgy-kubejs = { module = "curse.maven:theurgy-kubejs-963206", version = "7128751" }
+titanium = { module = "curse.maven:titanium-287342", version = "6875285" }
+transfer-labels = { module = "curse.maven:transfer-labels-1184406", version = "6540203" } # transfer_labels-0.1.0.jar
+travelers-backpack = { module = "curse.maven:travelers-backpack-321117", version = "5602831" } # travelersbackpack-neoforge-1.21-10.0.5.jar
+twilight-forest = { module = "curse.maven:the-twilight-forest-227639", version = "7398100" }
+what-are-they-up-to = { module = "curse.maven:what-are-they-up-to-945479", version = "6418577" }
+xycraft = { module = "curse.maven:xycraft-653786", version = "5601037" }
+
+# Only loaded by the dev runs, usually a newer file than the one compiled against
+ae2 = { module = "curse.maven:applied-energistics-2-223794", version = "7027323" }
+blockui = { module = "curse.maven:blockui-522992", version = "7041877" }
+crash-utilities = { module = "curse.maven:crash-utilities-371813", version = "5993450" }
+emi-runtime = { module = "curse.maven:emi-580555", version = "5872513" } # emi-1.1.18+1.21.1+neoforge.jar
+ender-io = { module = "curse.maven:ender-io-64578", version = "7036575" }
+entity-model-features-runtime = { module = "curse.maven:entity-model-features-844662", version = "7245797" } # entity_model_features_1.21-neoforge-3.0.6.jar
+entity-texture-features-runtime = { module = "curse.maven:entity-texture-features-fabric-568563", version = "7249555" } # entity_texture_features_1.21-neoforge-7.0.6.jar
+eternal-starlight-runtime = { module = "curse.maven:eternal-starlight-1080592", version = "8931080" }
+extreme-reactors = { module = "curse.maven:extreme-reactors-250277", version = "7093773" }
+ftb-jei-extras-runtime = { module = "curse.maven:ftb-jei-extras-1103259", version = "5907752" } # ftbjeiextras-21.1.3.jar
+jei-all-runtime = { module = "mezz.jei:jei-1.21.1-neoforge", version = "19.57.0.446" }
+jei-emi-runtime = { module = "curse.maven:jei-238222", version = "5781415" } # jei-1.21.1-neoforge-19.19.6.235.jar
+jei-runtime = { module = "curse.maven:jei-238222", version = "7391682" } # jei-1.21.1-neoforge-19.27.0.336.jar
+minecolonies-runtime = { module = "curse.maven:minecolonies-245506", version = "7110495" }
+minecolonies-viewer-runtime = { module = "curse.maven:minecolonies-245506", version = "6035996" } # minecolonies-1.1.846-1.21.1-snapshot.jar
+potionsmaster = { module = "curse.maven:potionsmaster-356801", version = "6826199" }
+relics-runtime = { module = "curse.maven:relics-mod-445274", version = "8158315" }
+zerocore = { module = "curse.maven:zerocore-247921", version = "7092612" }
+
+[bundles]
+# Everything our mixins and fixes compile against
+compile = [
+    "journeymap",
+    "railcraft-reborn",
+    "spark",
+    "pneumaticcraft",
+    "irons-spellbooks",
+    "mouse-tweaks",
+    "geckolib",
+    "ftb-library",
+    "jade",
+    "evilcraft",
+    "mekanism",
+    "easy-villagers",
+    "iceberg",
+    "findme",
+    "ars-nouveau",
+    "ftb-quests",
+    "security-craft",
+    "lootr",
+    "dummmmmmy",
+    "jei",
+    "entity-texture-features",
+    "entity-model-features",
+    "serene-seasons",
+    "connectivity",
+    "emi",
+    "emi-loot",
+    "minecolonies",
+    "creativecore",
+    "ambientsounds",
+    "occultism",
+    "mahou-tsukai",
+    "sophisticated-core",
+    "athena",
+    "just-enough-professions",
+    "just-dire-things",
+    "curios",
+    "reliquary",
+    "smithing-template-viewer",
+    "travelers-backpack",
+    "accessories",
+    "accessories-cc-layer",
+    "genetics-resequenced",
+    "building-gadgets",
+    "ftb-jei-extras",
+    "productivebees",
+    "badpackets",
+    "doggy-talents",
+    "transfer-labels",
+    "modernfix",
+    "create",
+    "jonns-trophies",
+    "relics",
+    "cataclysm",
+    "lionfish-api",
+    "rainbows",
+    "supplementaries",
+    "moonlight",
+    "super-factory-manager",
+    "ender-storage",
+    "industrial-foregoing",
+    "xycraft",
+    "immersive-engineering",
+    "cooking-for-blockheads",
+    "mffs",
+    "natures-aura",
+    "nautec",
+    "draconic-evolution",
+    "oritech",
+    "ftb-chunks",
+    "what-are-they-up-to",
+    "apotheosis",
+    "ars-affinity",
+    "malum",
+    "octolib",
+    "replication-ae2-bridge",
+    "replication",
+    "titanium",
+    "eternal-starlight",
+    "theurgy-kubejs",
+    "guideme",
+    "elemental-craft",
+    "reactive",
+    "primal-magick",
+    "coastal-waves",
+    "hexerei",
+    "modopedia",
+    "perception",
+    "ars-hex-unity",
+    "codechicken-lib",
+    "cb-multipart",
+    "all-the-tweaks",
+    "crafting-tweaks",
+    "flux-networks",
+    "better-compatibility-checker",
+    "inventory-tweaks-refoxed",
+    "twilight-forest",
+    "alexs-mobs",
+    "citadel",
+    "radical-cobblemon-trainers-api",
+    "rctmod",
+    "patchouli",
+    "sable",
+]
+# Loaded by every run
+runtime = [
+    "ae2",
+    "zerocore",
+    "extreme-reactors",
+    "potionsmaster",
+    "jei-all-runtime",
+    "minecolonies-runtime",
+    "blockui",
+    "ender-io",
+    "crash-utilities",
+    "relics-runtime",
+    "eternal-starlight-runtime",
+    "perception",
+]
+# Loaded by the runs of each recipe viewer
+jei-client = [
+    "entity-texture-features-runtime",
+    "entity-model-features-runtime",
+    "just-enough-professions",
+    "jei-runtime",
+    "minecolonies-viewer-runtime",
+    "ftb-jei-extras-runtime",
+]
+jei-server = [
+    "jei-runtime",
+    "minecolonies-viewer-runtime",
+]
+emi-client = [
+    "entity-texture-features-runtime",
+    "entity-model-features-runtime",
+    "jei-emi-runtime",
+    "emi-runtime",
+    "emi-loot",
+    "minecolonies-viewer-runtime",
+]
+emi-server = [
+    "jei-emi-runtime",
+    "emi-runtime",
+    "emi-loot",
+    "minecolonies-viewer-runtime",
+]
