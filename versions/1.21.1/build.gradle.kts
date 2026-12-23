@@ -1,9 +1,8 @@
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
-import com.google.gson.stream.JsonReader
-import java.nio.file.Files
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import org.gradle.api.artifacts.ExternalModuleDependencyBundle
 
 plugins {
     id("dev.kikugie.stonecutter")
@@ -210,6 +209,39 @@ val jeiRuntimeOnly: Configuration = configurations.getByName("jeiRuntimeOnly")
 val emiRuntimeOnly: Configuration = configurations.getByName("emiRuntimeOnly")
 val jeiServerRuntimeOnly: Configuration = configurations.getByName("jeiServerRuntimeOnly")
 val emiServerRuntimeOnly: Configuration = configurations.getByName("emiServerRuntimeOnly")
+
+// Which mods the dev runs load, set with -PdevMods=<mode> or in gradle.properties:
+//   minimal  - only this mod and the libraries it needs
+//   standard - the runtime lists of gradle/mods-1.21.1.toml
+//   instance - the same lists plus every mod of minecraftinstance.json, whose versions win
+val instanceFile = file("minecraftinstance.json")
+val devMods = findProperty("devMods") as String? ?: if (instanceFile.isFile) "instance" else "standard"
+require(devMods in listOf("minimal", "standard", "instance")) {
+    "Unknown devMods \"$devMods\", use minimal, standard or instance"
+}
+
+// CurseForge project id to dependency
+val instanceMods: Map<String, String> = if (devMods != "instance") emptyMap() else {
+    require(instanceFile.isFile) { "devMods=instance needs $instanceFile" }
+    instanceFile.reader().use { GsonBuilder().create().fromJson(it, JsonObject::class.java) }
+        .getAsJsonArray("installedAddons")
+        .map { it.asJsonObject }
+        .associate { addon ->
+            val projectId = addon.get("addonID").asString
+            val slug = addon.get("webSiteURL").asString.split("/").last()
+            val fileId = addon.getAsJsonObject("installedFile").get("id").asString
+            projectId to "curse.maven:$slug-$projectId:$fileId"
+        }
+        .filterValues { "accessories" !in it && "corail" !in it }
+}
+
+// Skips mods the instance already has, so each mod is loaded once
+fun addDevMods(configuration: Configuration, mods: Provider<ExternalModuleDependencyBundle>) {
+    mods.get()
+        .filter { it.group != "curse.maven" || it.name.substringAfterLast("-") !in instanceMods }
+        .forEach { project.dependencies.add(configuration.name, it) }
+}
+
 dependencies {
     // MixinExtras that supports @Expression - included in neoforge .195
 //    jarJar("io.github.llamalad7:mixinextras-neoforge:0.5.0")?.let {
@@ -240,7 +272,6 @@ dependencies {
     // Jars you need to download yourself and put in the "libs" folder
     // https://www.curseforge.com/minecraft/mc-mods/entityculling/files/all?page=1&pageSize=20&version=1.21.1&gameVersionTypeId=6
     compileOnly("blank:entityculling:neoforge-1.6.7-mc1.21")
-    runtimeOnly("blank:entityculling:neoforge-1.7.0-mc1.21")
     // From mod All The Arcanist Gear
     compileOnly("blank:AdditionalEntityAttributes:2.0.0+1.21.1-neoforge")
     // From mod EnderIO
@@ -257,30 +288,16 @@ dependencies {
     compileOnly("blank:accessories_compat_layer-neoforge:0.1.10+1.21.1")
     compileOnly("blank:irregular-implements:1.21.1:1.5.0-build.70")
 
-    // Testing at runtime from latest version reading a CF file
-    val profile = file("minecraftinstance.json")
-    if (profile.isFile) {
-        val gson = GsonBuilder().create()
-        val minecraftInstanceJson = Files.newInputStream(profile.toPath()).use { inputStream ->
-            val jsonReader = JsonReader(inputStream.reader())
-            gson.fromJson<JsonObject>(jsonReader, JsonObject::class.java)
-        }
-        minecraftInstanceJson.get("installedAddons").asJsonArray.forEach {
-            val addonJson = it.asJsonObject
-            val cfId = addonJson.get("addonID").asNumber
-            val nameId = addonJson.get("webSiteURL").asString.split("/").last()
-            val fileId = addonJson.getAsJsonObject("installedFile").asJsonObject.get("id").asNumber
-            if (nameId.contains("accessories")) return@forEach
-            if (nameId.contains("corail")) return@forEach
-            runtimeOnly("curse.maven:$nameId-$cfId:$fileId")
-        }
+    // Mods loaded by the dev runs, see devMods above
+    if (devMods != "minimal") {
+        instanceMods.values.forEach { runtimeOnly(it) }
+        runtimeOnly("blank:entityculling:neoforge-1.7.0-mc1.21")
+        addDevMods(configurations.runtimeOnly.get(), mods1211.bundles.runtime)
+        addDevMods(jeiRuntimeOnly, mods1211.bundles.jei.client)
+        addDevMods(jeiServerRuntimeOnly, mods1211.bundles.jei.server)
+        addDevMods(emiRuntimeOnly, mods1211.bundles.emi.client)
+        addDevMods(emiServerRuntimeOnly, mods1211.bundles.emi.server)
     }
-
-    runtimeOnly(mods1211.bundles.runtime)
-    jeiRuntimeOnly(mods1211.bundles.jei.client)
-    jeiServerRuntimeOnly(mods1211.bundles.jei.server)
-    emiRuntimeOnly(mods1211.bundles.emi.client)
-    emiServerRuntimeOnly(mods1211.bundles.emi.server)
 }
 
 tasks {
