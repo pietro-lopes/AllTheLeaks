@@ -1,0 +1,362 @@
+# Mods used by the 1.20.1 project, available there as mods1201.<name>.
+# CurseForge entries are "curse.maven:<slug>-<project id>" with the file id as version.
+# Jars from the "libs" folder stay in versions/1.20.1/build.gradle.kts.
+
+[libraries]
+# Compiled against, usually the oldest version we support
+ae2 = { module = "curse.maven:applied-energistics-2-223794", version = "4733834" } # appliedenergistics2-forge-15.0.10.jar
+ae2-wireless-terminals = { module = "curse.maven:applied-energistics-2-wireless-terminals-459929", version = "4748197" } # ae2wtlib-15.0.11-forge.jar
+aether = { module = "curse.maven:aether-255308", version = "5302178" } # aether-1.20.1-1.4.2-neoforge.jar
+alchemylib = { module = "curse.maven:alchemylib-293426", version = "5037781" }
+alexs-mobs = { module = "curse.maven:alexs-mobs-426558", version = "4618074" } # alexsmobs-1.22.5.jar
+architectury-api = { module = "curse.maven:architectury-api-419699", version = "4581905" } # architectury-9.0.8-forge.jar
+ars-elemental = { module = "curse.maven:ars-elemental-561470", version = "6390889" }
+ars-nouveau = { module = "curse.maven:ars-nouveau-401955", version = "4631012" } # ars_nouveau-1.20.1-4.0.0.jar
+athena = { module = "curse.maven:athena-841890", version = "4621937" } # athena-forge-1.20.1-3.0.0.jar
+badpackets = { module = "curse.maven:badpackets-615134", version = "4438956" } # badpackets-forge-0.4.1.jar
+beans-backpacks = { module = "curse.maven:beans-backpacks-946775", version = "5368249" } # BeansBackpacks-forge-1.20.1-2.0.jar
+betterf3 = { module = "curse.maven:betterf3-401648", version = "4641169" } # BetterF3-7.0.1-Forge-1.20.1.jar
+blood-magic = { module = "curse.maven:blood-magic-224791", version = "5290993" }
+blue-skies = { module = "curse.maven:blue-skies-312918", version = "5010316" }
+botania = { module = "curse.maven:botania-225643", version = "6870713" } # Botania-1.20.1-450-FORGE.jar
+citadel = { module = "curse.maven:citadel-331936", version = "4613231" } # citadel-2.4.2-1.20.1.jar
+clientsort = { module = "curse.maven:clientsort-1049891", version = "7120739" }
+cofh-core = { module = "curse.maven:cofh-core-69162", version = "5374122" }
+corpse = { module = "curse.maven:corpse-316582", version = "4584202" } # corpse-1.20.1-1.0.3.jar
+crash-utilities = { module = "curse.maven:crash-utilities-371813", version = "4716086" }
+create = { module = "curse.maven:create-328085", version = "4625535" } # create-1.20.1-0.5.1.c.jar
+create-mobile-packages = { module = "curse.maven:create-mobile-packages-1232978", version = "6763649" }
+createaddition = { module = "curse.maven:createaddition-439890", version = "4685223" } # createaddition-1.20.1-1.0.0b.jar
+curios = { module = "curse.maven:curios-309927", version = "4731891" } # curios-forge-5.2.0+1.20.1.jar
+cyclops-core = { module = "curse.maven:cyclops-core-232758", version = "5262063" } # CyclopsCore-1.20.1-1.19.1.jar
+difficulty-lock = { module = "curse.maven:difficulty-lock-390886", version = "5146560" } # difficultylock-1.20.1-4.1.jar
+domestication-innovation = { module = "curse.maven:domestication-innovation-591149", version = "4578807" } # domesticationinnovation-1.7.0-1.20.jar
+draconic-evolution = { module = "curse.maven:draconic-evolution-223565", version = "6793843" }
+easy-piglins = { module = "curse.maven:easy-piglins-419372", version = "6213598" }
+easy-villagers = { module = "curse.maven:easy-villagers-400514", version = "5153629" }
+emi = { module = "curse.maven:emi-580555", version = "4776467" } # emi-1.0.21+1.20.1+forge.jar
+emi-loot = { module = "curse.maven:emi-loot-681783", version = "4971064" } # emi_loot-0.6.5+1.20.1+forge.jar
+ender-io = { module = "curse.maven:ender-io-64578", version = "6761673" }
+endfield-industry = { module = "curse.maven:endfield-industry-1364504", version = "8172647" }
+enigmatic-legacy = { module = "curse.maven:enigmatic-legacy-336184", version = "5600004" }
+entity-model-features = { module = "curse.maven:entity-model-features-844662", version = "5674620" } # entity_model_features_forge_1.20.1-2.2.2.jar
+entity-texture-features = { module = "curse.maven:entity-texture-features-fabric-568563", version = "5697083" } # entity_texture_features_forge_1.20.1-6.2.3.jar
+evilcraft = { module = "curse.maven:evilcraft-74610", version = "5776778" } # EvilCraft-1.20.1-1.2.48.jar
+findme = { module = "curse.maven:findme-291936", version = "4614446" } # findme-3.1.0-forge.jar
+fire-spread-tweaks = { module = "curse.maven:fire-spread-tweaks-446366", version = "6186005" }
+forbidden-arcanus = { module = "curse.maven:forbidden-arcanus-309858", version = "4692792" } # forbidden_arcanus-1.20.1-2.2.0-beta1.jar
+forgified-fabric-api = { module = "curse.maven:forgified-fabric-api-889079", version = "6289136" }
+ftb-library = { module = "curse.maven:ftb-library-forge-404465", version = "5364190" } # ftb-library-forge-2001.2.2.jar
+geckolib = { module = "software.bernie.geckolib:geckolib-forge-1.20.1", version = "4.4.8" }
+gtceu = { module = "curse.maven:gregtechceu-modern-890405", version = "5253480" }
+i-wanna-skate = { module = "curse.maven:i-wanna-skate-695018", version = "4576733" }
+iceberg = { module = "curse.maven:iceberg-520110", version = "4627133" } # Iceberg-1.20.1-forge-1.1.25.jar
+immersive-engineering = { module = "curse.maven:immersive-engineering-231951", version = "6206989" }
+immersive-vehicles = { module = "curse.maven:minecraft-transport-simulator-286703", version = "7926604" }
+integrated-tunnels = { module = "curse.maven:integrated-tunnels-251389", version = "6829060" }
+irons-spellbooks = { module = "curse.maven:irons-spells-n-spellbooks-855414", version = "5616394" } # irons_spellbooks-1.20.1-3.4.0.jar
+jei = { module = "mezz.jei:jei-1.20.1-forge", version = "15.8.2.24" } # jei-1.20.1-forge-15.8.2.24.jar
+jei-runtime = { module = "curse.maven:jei-238222", version = "5846810" } # jei-1.20.1-forge-15.20.0.105.jar
+journeymap = { module = "curse.maven:journeymap-32274", version = "5293067" }
+just-enough-archaeology = { module = "curse.maven:just-enough-archaeology-890755", version = "4659878" } # jearchaeology-1.20.1-1.0.0.jar
+just-enough-resources = { module = "curse.maven:just-enough-resources-jer-240630", version = "5057220" } # JustEnoughResources-1.20.1-1.4.0.247.jar
+kubejs = { module = "dev.latvian.mods:kubejs-forge", version = "2001.6.5-build.16" }
+ldlib = { module = "curse.maven:ldlib-626676", version = "5618585" } # ldlib-forge-1.20.1-1.0.26.b.jar
+mana-and-artifice = { module = "curse.maven:mana-and-artifice-406360", version = "6056053" } # mna-forge-1.20.1-3.1.0.4-all.jar
+mclib = { module = "com.eliotlash.mclib:mclib", version = "20" }
+mekanism = { module = "curse.maven:mekanism-268560", version = "6552911" }
+minecolonies = { module = "curse.maven:minecolonies-245506", version = "5725332" } # minecolonies-1.20.1-1.1.665-snapshot-universal.jar
+modernfix = { module = "curse.maven:modernfix-790626", version = "6766127" }
+moonlight = { module = "curse.maven:selene-499980", version = "5938277" } # moonlight-1.20-2.13.32-forge.jar
+mouse-tweaks = { module = "curse.maven:mouse-tweaks-60089", version = "5338457" } # MouseTweaks-forge-mc1.20.1-2.25.1.jar
+mowzies-mobs = { module = "curse.maven:mowzies-mobs-250498", version = "5399941" }
+mythicbotany = { module = "curse.maven:mythicbotany-400058", version = "5101899" } # MythicBotany-1.20.1-4.0.3.jar
+nuclearcraft = { module = "curse.maven:nuclearcraft-neoteric-840010", version = "4947601" } # NuclearCraft-1.20.1-1.0.0-beta.1.jar
+occultism = { module = "curse.maven:occultism-361026", version = "4586250" } # occultism-1.20.1-1.80.7.jar
+octolib = { module = "curse.maven:octo-lib-916747", version = "6274623" }
+phosphophyllite = { module = "curse.maven:phosphophyllite-412551", version = "4633720" } # phosphophyllite-1.20.1-0.7.0-alpha.jar
+pneumaticcraft = { module = "curse.maven:pneumaticcraft-repressurized-281849", version = "5279325" } # pneumaticcraft-repressurized-6.0.15+mc1.20.1.jar
+potion-blender = { module = "curse.maven:potion-blender-697859", version = "6033408" }
+powah = { module = "curse.maven:powah-rearchitected-633483", version = "6828054" }
+productivebees = { module = "curse.maven:productivebees-377897", version = "5566102" }
+railcraft-reborn = { module = "curse.maven:railcraft-reborn-901491", version = "5491848" } # railcraft-reborn-1.20.1-1.1.2.jar
+serene-seasons = { module = "curse.maven:serene-seasons-291874", version = "5790653" } # SereneSeasons-forge-1.20.1-9.1.0.0.jar
+shulkerboxtooltip = { module = "curse.maven:shulkerboxtooltip-315811", version = "4611155" }
+spark = { module = "curse.maven:spark-361579", version = "4738952" }
+stargate-journey = { module = "curse.maven:sgjourney-689083", version = "6390662" }
+structure-gel-api = { module = "curse.maven:structure-gel-api-378802", version = "5278429" } # structure_gel-1.20.1-2.16.2.jar
+super-factory-manager = { module = "curse.maven:super-factory-manager-306935", version = "6849465" }
+terrafirmacraft = { module = "curse.maven:terrafirmacraft-302973", version = "6187491" } # TerraFirmaCraft-Forge-1.20.1-3.2.14.jar
+tfc-volcanoes = { module = "curse.maven:tfc-volcanoes-962578", version = "5055726" } # TFCThermalDeposits-1.20.1-1.3.2.jar
+theurgy = { module = "curse.maven:theurgy-430636", version = "6145150" }
+tool-belt = { module = "curse.maven:tool-belt-260262", version = "4581167" } # ToolBelt-1.20-1.20.0.jar
+touhou-little-maid = { module = "curse.maven:touhou-little-maid-355044", version = "8061847" }
+travelers-backpack = { module = "curse.maven:travelers-backpack-321117", version = "5764972" } # travelersbackpack-forge-1.20.1-9.1.16.jar
+twilight-forest = { module = "curse.maven:the-twilight-forest-227639", version = "5468648" }
+what-are-they-up-to = { module = "curse.maven:what-are-they-up-to-945479", version = "6315241" }
+xaeros-minimap = { module = "curse.maven:xaeros-minimap-263420", version = "6778028" }
+zeta = { module = "curse.maven:zeta-968868", version = "5418213" } # Zeta-1.0-19.jar
+
+# Only loaded by the dev runs, usually a newer file than the one compiled against
+ae2-runtime = { module = "curse.maven:applied-energistics-2-223794", version = "5641282" } # appliedenergistics2-forge-15.2.13.jar
+ae2-wireless-terminals-runtime = { module = "curse.maven:applied-energistics-2-wireless-terminals-459929", version = "5217955" } # ae2wtlib-15.2.3-forge.jar
+aether-runtime = { module = "curse.maven:aether-255308", version = "5786709" } # aether-1.20.1-1.5.0-neoforge.jar
+alexs-mobs-runtime = { module = "curse.maven:alexs-mobs-426558", version = "5698791" } # alexsmobs-1.22.9.jar
+architectury-api-runtime = { module = "curse.maven:architectury-api-419699", version = "5137938" } # architectury-9.2.14-forge.jar
+ars-nouveau-runtime = { module = "curse.maven:ars-nouveau-401955", version = "5600384" } # ars_nouveau-1.20.1-4.12.4-all.jar
+athena-runtime = { module = "curse.maven:athena-841890", version = "5176879" } # athena-forge-1.20.1-3.1.2.jar
+badpackets-runtime = { module = "curse.maven:badpackets-615134", version = "4784395" } # badpackets-forge-0.4.3.jar
+betterf3-runtime = { module = "curse.maven:betterf3-401648", version = "4863626" } # BetterF3-7.0.2-Forge-1.20.1.jar
+blockui = { module = "curse.maven:blockui-522992", version = "5658253" } # blockui-1.20.1-1.0.186-beta.jar
+caelus = { module = "curse.maven:caelus-308989", version = "5281700" } # caelus-forge-3.2.0+1.20.1.jar
+citadel-runtime = { module = "curse.maven:citadel-331936", version = "7476570" } # citadel-2.6.3-1.20.1.jar
+cloth-config = { module = "curse.maven:cloth-config-348521", version = "5729105" }
+collective = { module = "curse.maven:collective-342584", version = "7062349" }
+coroutil = { module = "curse.maven:coroutil-237749", version = "5096038" }
+corpse-runtime = { module = "curse.maven:corpse-316582", version = "5816907" } # corpse-forge-1.20.1-1.0.17.jar
+create-runtime = { module = "curse.maven:create-328085", version = "6641603" } # create-1.20.1-6.0.6.jar
+createaddition-runtime = { module = "curse.maven:createaddition-439890", version = "6306951" } # createaddition-1.20.1-1.3.1.jar
+curios-runtime = { module = "curse.maven:curios-309927", version = "5843594" } # curios-forge-5.11.0+1.20.1.jar
+cyclops-core-runtime = { module = "curse.maven:cyclops-core-232758", version = "5583765" } # CyclopsCore-1.20.1-1.19.5.jar
+difficulty-lock-runtime = { module = "curse.maven:difficulty-lock-390886", version = "5572725" } # difficultylock-1.20.1-4.6.jar
+domestication-innovation-runtime = { module = "curse.maven:domestication-innovation-591149", version = "4911955" } # domesticationinnovation-1.7.1-1.20.1.jar
+domum-ornamentum = { module = "curse.maven:domum-ornamentum-527361", version = "5764067" } # domum_ornamentum-1.20.1-1.0.282-snapshot-universal.jar
+easy-villagers-runtime = { module = "curse.maven:easy-villagers-400514", version = "5724570" } # easy-villagers-forge-1.20.1-1.1.23.jar
+ender-io-runtime = { module = "curse.maven:ender-io-64578", version = "6274905" } # EnderIO-1.20.1-6.2.11-beta-all.jar
+entity-model-features-runtime = { module = "curse.maven:entity-model-features-844662", version = "6922712" }
+entity-texture-features-runtime = { module = "curse.maven:entity-texture-features-fabric-568563", version = "6954759" }
+ferritecore = { module = "curse.maven:ferritecore-429235", version = "4810975" }
+findme-runtime = { module = "curse.maven:findme-291936", version = "5074609" } # findme-3.2.1-forge.jar
+forbidden-arcanus-runtime = { module = "curse.maven:forbidden-arcanus-309858", version = "5198323" } # forbidden_arcanus-1.20.1-2.2.6.jar
+ftb-library-runtime = { module = "curse.maven:ftb-library-forge-404465", version = "5567591" } # ftb-library-forge-2001.2.4.jar
+fzzy-config = { module = "curse.maven:fzzy-config-1005914", version = "5908784" } # fzzy_config-0.5.7+1.20.1+forge.jar
+geckolib-runtime = { module = "software.bernie.geckolib:geckolib-forge-1.20.1", version = "4.8.2" }
+glitchcore = { module = "curse.maven:glitchcore-955399", version = "5787839" } # GlitchCore-forge-1.20.1-0.0.1.1.jar
+gtceu-runtime = { module = "curse.maven:gregtechceu-modern-890405", version = "6792524" } # gtceu-1.20.1-1.6.4.jar
+iceberg-runtime = { module = "curse.maven:iceberg-520110", version = "5838149" } # Iceberg-1.20.1-forge-1.1.25.jar
+immersive-ui = { module = "curse.maven:immersive-ui-1021685", version = "6023593" }
+irons-spellbooks-runtime = { module = "curse.maven:irons-spells-n-spellbooks-855414", version = "7402504" } # irons_spellbooks-1.20.1-3.4.0.4.jar
+journeymap-runtime = { module = "curse.maven:journeymap-32274", version = "5789363" } # journeymap-1.20.1-5.10.3-forge.jar
+just-enough-archaeology-runtime = { module = "curse.maven:just-enough-archaeology-890755", version = "5324518" } # jearchaeology-1.20.1-1.0.4.jar
+kotlin-for-forge = { module = "curse.maven:kotlin-for-forge-351264", version = "5402061" } # kotlinforforge-4.11.0-all.jar
+libx = { module = "curse.maven:libx-412525", version = "5207625" } # LibX-1.20.1-5.0.14.jar
+minecolonies-runtime = { module = "curse.maven:minecolonies-245506", version = "5874253" } # minecolonies-1.20.1-1.1.716-snapshot.jar
+modernfix-runtime = { module = "curse.maven:modernfix-790626", version = "6837713" }
+modonomicon = { module = "curse.maven:modonomicon-538392", version = "5786081" } # modonomicon-1.20.1-forge-1.77.3.jar
+moonlight-runtime = { module = "curse.maven:selene-499980", version = "6740431" } # moonlight-1.20-2.14.13-forge.jar
+mowzies-mobs-runtime = { module = "curse.maven:mowzies-mobs-250498", version = "6224182" } # mowziesmobs-1.7.1.jar
+multi-piston = { module = "curse.maven:multi-piston-303278", version = "5204918" } # multipiston-1.20-1.2.43-RELEASE.jar
+nuclearcraft-runtime = { module = "curse.maven:nuclearcraft-neoteric-840010", version = "5916571" } # NuclearCraft-1.20.1-1.1.0-rc.3.jar
+occultism-runtime = { module = "curse.maven:occultism-361026", version = "5844288" } # occultism-1.20.1-1.140.1.jar
+patchouli = { module = "curse.maven:patchouli-306770", version = "4966125" } # Patchouli-1.20.1-84-FORGE.jar
+perception = { module = "curse.maven:perception-1112793", version = "6451454" }
+phosphophyllite-runtime = { module = "curse.maven:phosphophyllite-412551", version = "6085275" } # phosphophyllite-1.20.1-0.7.0-alpha.0.2.jar
+playeranimator = { module = "curse.maven:playeranimator-658587", version = "4587214" } # player-animation-lib-forge-1.0.2-rc1+1.20.jar
+pneumaticcraft-runtime = { module = "curse.maven:pneumaticcraft-repressurized-281849", version = "6142963" } # pneumaticcraft-repressurized-6.0.20+mc1.20.1.jar
+railcraft-reborn-runtime = { module = "curse.maven:railcraft-reborn-901491", version = "5650737" } # railcraft-reborn-1.20.1-1.1.7.jar
+refined-storage = { module = "curse.maven:refined-storage-243076", version = "4844585" } # refinedstorage-1.12.4.jar
+relics = { module = "curse.maven:relics-mod-445274", version = "6976293" }
+small-ships = { module = "curse.maven:small-ships-450659", version = "5566900" } # smallships-forge-1.20.1-2.0.0-b1.4.jar
+smartbrainlib = { module = "curse.maven:smartbrainlib-661293", version = "5654964" } # SmartBrainLib-forge-1.20.1-1.15.jar
+structurize = { module = "curse.maven:structurize-298744", version = "5782214" } # structurize-1.20.1-1.0.760-snapshot.jar
+supplementaries = { module = "curse.maven:supplementaries-412082", version = "6749363" } # supplementaries-1.20-3.1.36.jar
+tool-belt-runtime = { module = "curse.maven:tool-belt-260262", version = "5393183" } # ToolBelt-1.20.1-1.20.01.jar
+towntalk = { module = "curse.maven:towntalk-900364", version = "5355511" } # towntalk-1.20.1-1.1.0.jar
+travelers-backpack-runtime = { module = "curse.maven:travelers-backpack-321117", version = "6370600" } # travelersbackpack-forge-1.20.1-9.1.34.jar
+valhelsia-core = { module = "curse.maven:valhelsia-core-416935", version = "5189548" } # valhelsia_core-forge-1.20.1-1.1.2.jar
+zeta-runtime = { module = "curse.maven:zeta-968868", version = "6432578" } # Zeta-1.0-30.jar
+
+[bundles]
+# Everything our mixins and fixes compile against
+compile = [
+    "create",
+    "createaddition",
+    "citadel",
+    "ae2",
+    "ae2-wireless-terminals",
+    "jei",
+    "railcraft-reborn",
+    "curios",
+    "tfc-volcanoes",
+    "architectury-api",
+    "irons-spellbooks",
+    "aether",
+    "geckolib",
+    "mclib",
+    "occultism",
+    "travelers-backpack",
+    "ars-nouveau",
+    "forbidden-arcanus",
+    "tool-belt",
+    "just-enough-archaeology",
+    "betterf3",
+    "ldlib",
+    "gtceu",
+    "ftb-library",
+    "easy-villagers",
+    "journeymap",
+    "blue-skies",
+    "just-enough-resources",
+    "minecolonies",
+    "pneumaticcraft",
+    "twilight-forest",
+    "mouse-tweaks",
+    "athena",
+    "evilcraft",
+    "mythicbotany",
+    "cyclops-core",
+    "structure-gel-api",
+    "iceberg",
+    "emi",
+    "nuclearcraft",
+    "difficulty-lock",
+    "corpse",
+    "emi-loot",
+    "findme",
+    "badpackets",
+    "alexs-mobs",
+    "mowzies-mobs",
+    "serene-seasons",
+    "entity-texture-features",
+    "entity-model-features",
+    "beans-backpacks",
+    "phosphophyllite",
+    "domestication-innovation",
+    "moonlight",
+    "mana-and-artifice",
+    "zeta",
+    "kubejs",
+    "immersive-engineering",
+    "ender-io",
+    "alchemylib",
+    "stargate-journey",
+    "productivebees",
+    "blood-magic",
+    "cofh-core",
+    "ars-elemental",
+    "potion-blender",
+    "draconic-evolution",
+    "theurgy",
+    "mekanism",
+    "enigmatic-legacy",
+    "integrated-tunnels",
+    "super-factory-manager",
+    "i-wanna-skate",
+    "what-are-they-up-to",
+    "xaeros-minimap",
+    "botania",
+    "shulkerboxtooltip",
+    "fire-spread-tweaks",
+    "crash-utilities",
+    "forgified-fabric-api",
+    "create-mobile-packages",
+    "easy-piglins",
+    "spark",
+    "clientsort",
+    "octolib",
+    "immersive-vehicles",
+    "endfield-industry",
+    "touhou-little-maid",
+    "powah",
+    "jei-runtime",
+    "modernfix",
+    "terrafirmacraft",
+]
+# Loaded by the dev runs. Left out on purpose:
+#   tfc-volcanoes: its @Overwrite mixins break the run
+#   mana-and-artifice: makes the logs WARN only
+runtime = [
+    "create-runtime",
+    "createaddition-runtime",
+    "citadel-runtime",
+    "ae2-runtime",
+    "ae2-wireless-terminals-runtime",
+    "jei-runtime",
+    "railcraft-reborn-runtime",
+    "curios-runtime",
+    "architectury-api-runtime",
+    "irons-spellbooks-runtime",
+    "aether-runtime",
+    "geckolib-runtime",
+    "occultism-runtime",
+    "travelers-backpack-runtime",
+    "ars-nouveau-runtime",
+    "tool-belt-runtime",
+    "just-enough-archaeology-runtime",
+    "supplementaries",
+    "betterf3-runtime",
+    "spark",
+    "ftb-library-runtime",
+    "easy-villagers-runtime",
+    "journeymap-runtime",
+    "blue-skies",
+    "just-enough-resources",
+    "minecolonies-runtime",
+    "pneumaticcraft-runtime",
+    "athena-runtime",
+    "evilcraft",
+    "twilight-forest",
+    "mouse-tweaks",
+    "mythicbotany",
+    "refined-storage",
+    "small-ships",
+    "modernfix-runtime",
+    "iceberg-runtime",
+    "nuclearcraft-runtime",
+    "difficulty-lock-runtime",
+    "corpse-runtime",
+    "findme-runtime",
+    "badpackets-runtime",
+    "alexs-mobs-runtime",
+    "mowzies-mobs-runtime",
+    "serene-seasons",
+    "beans-backpacks",
+    "phosphophyllite-runtime",
+    "domestication-innovation-runtime",
+    "clientsort",
+    "octolib",
+    "relics",
+    "immersive-ui",
+    "gtceu-runtime",
+    "ender-io-runtime",
+    "i-wanna-skate",
+    "what-are-they-up-to",
+    "xaeros-minimap",
+    "shulkerboxtooltip",
+    "fire-spread-tweaks",
+    "crash-utilities",
+]
+# Client only mods, they crash the server
+runtime-client = [
+    "perception",
+    "entity-texture-features-runtime",
+    "entity-model-features-runtime",
+]
+# Needed by the mods above
+runtime-libraries = [
+    "ferritecore",
+    "cloth-config",
+    "patchouli",
+    "caelus",
+    "playeranimator",
+    "modonomicon",
+    "smartbrainlib",
+    "forbidden-arcanus-runtime",
+    "valhelsia-core",
+    "moonlight-runtime",
+    "structure-gel-api",
+    "structurize",
+    "towntalk",
+    "multi-piston",
+    "domum-ornamentum",
+    "blockui",
+    "cyclops-core-runtime",
+    "libx",
+    "botania",
+    "collective",
+    "fzzy-config",
+    "kotlin-for-forge",
+    "glitchcore",
+    "zeta-runtime",
+    "coroutil",
+]

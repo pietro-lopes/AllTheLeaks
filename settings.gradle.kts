@@ -16,6 +16,9 @@ plugins {
 rootProject.name = "AllTheLeaks"
 dependencyResolutionManagement {
     versionCatalogs {
+        create("mods1201") {
+            from(files("gradle/mods-1.20.1.toml"))
+        }
         create("mods1211") {
             from(files("gradle/mods-1.21.1.toml"))
         }
