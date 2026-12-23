@@ -23,7 +23,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraftforge.common.world.ForgeChunkManager;
-import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.BufferedOutputStream;
@@ -53,12 +52,12 @@ import java.util.zip.ZipOutputStream;
 @Issue(modId = "minecraft", issueId = "Backup save with loaded chunks only", versionRange = "1.20.1")
 public class SaveWithLoadedChunks {
     private static final MethodHandle GET_CHUNKS = ReflectionHelper.getMethodFromClass(ChunkMap.class,
-            FMLEnvironment.production ? "m_140416_" : "getChunks", MethodType.methodType(Iterable.class), false);
+            ReflectionHelper.SRG_NAMES ? "m_140416_" : "getChunks", MethodType.methodType(Iterable.class), false);
     private static final MethodHandle CHECK_LOCK = ReflectionHelper.getMethodFromClass(
-            LevelStorageSource.LevelStorageAccess.class, FMLEnvironment.production ? "m_78313_" : "checkLock",
+            LevelStorageSource.LevelStorageAccess.class, ReflectionHelper.SRG_NAMES ? "m_78313_" : "checkLock",
             MethodType.methodType(void.class), false);
     private static final VarHandle STORAGE_SOURCE = ReflectionHelper.getFieldFromClass(MinecraftServer.class,
-            FMLEnvironment.production ? "f_129744_" : "storageSource", LevelStorageSource.LevelStorageAccess.class,
+            ReflectionHelper.SRG_NAMES ? "f_129744_" : "storageSource", LevelStorageSource.LevelStorageAccess.class,
             false);
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("uuuu-MM-dd_HH-mm-ss", Locale.ROOT);
     private static final UUID CHUNK_OWNER = UUID.fromString("fe2efb68-0207-4255-b2dd-02d197309304");

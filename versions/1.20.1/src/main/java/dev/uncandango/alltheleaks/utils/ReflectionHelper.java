@@ -2,6 +2,7 @@ package dev.uncandango.alltheleaks.utils;
 
 import com.google.common.collect.Maps;
 import dev.uncandango.alltheleaks.AllTheLeaks;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.tree.ClassNode;
@@ -21,6 +22,10 @@ import java.util.List;
 import java.util.Map;
 
 public class ReflectionHelper {
+    // Whether Minecraft members have obfuscated names. FMLEnvironment.production is not enough, the dev runs with
+    // -Dproduction still use the readable names
+    public static final boolean SRG_NAMES = "srg".equals(FMLEnvironment.naming);
+
     public static final MethodHandles.Lookup LOOKUP = MethodHandles.lookup();
     public static final Map<Class<?>, MethodHandles.Lookup> PRIVATE_LOOKUP = Maps.newHashMap();
 
