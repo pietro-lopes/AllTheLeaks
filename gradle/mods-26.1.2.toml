@@ -78,6 +78,7 @@ xycraft = { module = "curse.maven:xycraft-653786", version = "8201469" } # xycra
 # Everything our mixins and fixes compile against
 compile = [
     "badpackets",
+    "jei",
     "reliquary",
     "serene-seasons",
     "the-bumblezone",

@@ -193,14 +193,12 @@ dependencies {
         implementation(it)
     }
 
-    compileOnly("mezz.jei:jei-26.1.2-neoforge:29.54.0.123")
-    add(localRuntime.name, "mezz.jei:jei-26.1.2-neoforge:29.54.0.123")
-
     // Mod versions are in gradle/mods-26.1.2.toml
     compileOnly(mods2612.bundles.compile)
     implementation(mods2612.ferritecore)
     implementation(mods2612.modernfix)
     implementation(mods2612.spark)
+    add(localRuntime.name, mods2612.jei)
 
     // Mods loaded by the client and server runs, see devMods above
     instanceMods.values.forEach { add(instanceRuntimeOnly.name, it) }
