@@ -3,6 +3,7 @@ package dev.uncandango.alltheleaks.leaks.client.mods.mts;
 import dev.uncandango.alltheleaks.annotation.Issue;
 import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
+import mcinterface1201.InterfaceEventsEntityRendering;
 import mcinterface1201.WrapperPlayer;
 import mcinterface1201.WrapperWorld;
 import minecrafttransportsimulator.baseclasses.EntityManager;
@@ -21,6 +22,7 @@ public class UntrackedIssue001 {
     private static final VarHandle WORLD;
     private static final VarHandle WORLD_WRAPPERS;
     private static final VarHandle PLAYER_CLIENT_WRAPPERS;
+    private static final VarHandle CAMERA_PLAYER;
 
     public UntrackedIssue001() {
         var gameBus = MinecraftForge.EVENT_BUS;
@@ -32,6 +34,8 @@ public class UntrackedIssue001 {
         ((List<EntityManager>) MANAGERS.get()).removeIf(m -> ((Level) WORLD.get(m.getWorld())).isClientSide());
         var map = ((Map<Level, WrapperWorld>) WORLD_WRAPPERS.get());
         map.keySet().removeIf(Level::isClientSide);
+        ((Map<Player, Object>) PLAYER_CLIENT_WRAPPERS.get()).keySet().removeIf(p -> p.level() != event.getLevel());
+        CAMERA_PLAYER.set((Player) null);
     }
 
     private void onPlayerClone(ClientPlayerNetworkEvent.Clone event) {
@@ -44,6 +48,8 @@ public class UntrackedIssue001 {
         WORLD_WRAPPERS = ReflectionHelper.getFieldFromClass(WrapperWorld.class, "worldWrappers", Map.class, true);
         PLAYER_CLIENT_WRAPPERS = ReflectionHelper.getFieldFromClass(WrapperPlayer.class, "playerClientWrappers",
                 Map.class, true);
+        CAMERA_PLAYER = ReflectionHelper.getFieldFromClass(InterfaceEventsEntityRendering.class, "mcPlayer",
+                Player.class, true);
     }
 
 }
