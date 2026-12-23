@@ -1,6 +1,6 @@
 # Mods used by the 26.1.2 project, available there as mods2612.<name>.
 # CurseForge entries are "curse.maven:<slug>-<project id>" with the file id as version.
-# These are the mods of gradle/mods-1.21.1.toml that have a NeoForge file for 26.1.2.
+# These are the mods of gradle/mods-1.21.1.toml that have a NeoForge file for 26.1.2, plus mods only fixed on 26.1.2.
 # The dev runs load the versions of versions/26.1.2/minecraftinstance.json, which also has the libraries they need.
 
 [libraries]
@@ -66,6 +66,7 @@ sophisticated-core = { module = "curse.maven:sophisticated-core-618298", version
 spark = { module = "curse.maven:spark-361579", version = "10143618" } # spark-1.10.199-neoforge.jar
 super-factory-manager = { module = "curse.maven:super-factory-manager-306935", version = "8370242" } # Super Factory Manager (SFM)-MC26.1.2-4.34.0.jar
 supplementaries = { module = "curse.maven:supplementaries-412082", version = "10136754" } # supplementaries-26.1.2-4.0.4-neoforge.jar
+the-bumblezone = { module = "curse.maven:the-bumblezone-forge-362479", version = "9947135" } # the_bumblezone-7.19.9-26.1.2-neoforge.jar
 theurgy-kubejs = { module = "curse.maven:theurgy-kubejs-963206", version = "8838096" } # theurgy_kubejs-26.1.2-neoforge-1.6.0.jar
 titanium = { module = "curse.maven:titanium-287342", version = "10306885" } # titanium-26.1.2-4.0.19.jar
 transfer-labels = { module = "curse.maven:transfer-labels-1184406", version = "9816236" } # transfer_labels-0.2.0.jar
@@ -79,4 +80,5 @@ compile = [
     "badpackets",
     "reliquary",
     "serene-seasons",
+    "the-bumblezone",
 ]
