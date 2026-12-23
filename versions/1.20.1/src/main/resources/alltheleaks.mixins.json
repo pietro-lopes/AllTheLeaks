@@ -30,6 +30,7 @@
     "main.DelegatingDynamicItemAndBlockModelMixin",
     "main.DummyWorldMixin",
     "main.ElementSearchMixin",
+    "main.EmiLootEmiClientPluginMixin",
     "main.EmiLootEntityEmiStackMixin",
     "main.EnderDragonRendererMixin",
     "main.EntityHelperMixin",
