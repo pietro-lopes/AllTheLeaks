@@ -22,6 +22,9 @@ dependencyResolutionManagement {
         create("mods1211") {
             from(files("gradle/mods-1.21.1.toml"))
         }
+        create("mods2612") {
+            from(files("gradle/mods-26.1.2.toml"))
+        }
     }
 }
 stonecutter {

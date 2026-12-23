@@ -12,5 +12,6 @@ repo/
 minecraftinstance.json
 !versions/1.20.1/minecraftinstance.json
 !versions/1.21.1/minecraftinstance.json
+!versions/26.1.2/minecraftinstance.json
 **/src/generated/**/.cache/
 versions/*/libs/

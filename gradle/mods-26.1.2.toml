@@ -1,0 +1,74 @@
+# Mods used by the 26.1.2 project, available there as mods2612.<name>.
+# CurseForge entries are "curse.maven:<slug>-<project id>" with the file id as version.
+# These are the mods of gradle/mods-1.21.1.toml that have a NeoForge file for 26.1.2.
+# The dev runs load the versions of versions/26.1.2/minecraftinstance.json, which also has the libraries they need.
+
+[libraries]
+all-the-tweaks = { module = "curse.maven:all-the-tweaks-364120", version = "10151909" } # allthetweaks-26.1.2-3.2.0.jar
+ambientsounds = { module = "curse.maven:ambientsounds-254284", version = "7976888" } # AmbientSounds_NEOFORGE_v6.3.6_mc26.1.2.jar
+apotheosis = { module = "curse.maven:apotheosis-313970", version = "10479740" } # Apotheosis-26.1.2-9.2.0.jar
+athena = { module = "curse.maven:athena-841890", version = "7970442" } # athena-4.7.3.jar
+badpackets = { module = "curse.maven:badpackets-615134", version = "7878544" } # badpackets-neo-0.12.2.jar
+better-compatibility-checker = { module = "curse.maven:better-compatibility-checker-551894", version = "7905240" } # better-compatability-checker-neoforge-26.1.2.1.jar
+building-gadgets = { module = "curse.maven:building-gadgets-298187", version = "9964568" } # buildinggadgets2-26.1.2.4.jar
+cb-multipart = { module = "curse.maven:cb-multipart-258426", version = "10542234" } # CBMultipart-26.1.2-3.7.0.174.jar
+codechicken-lib = { module = "curse.maven:codechicken-lib-1-8-242818", version = "10542224" } # CodeChickenLib-26.1.2-4.8.0.541.jar
+connectivity = { module = "curse.maven:connectivity-470193", version = "9008905" } # connectivity-26.1-7.7.jar
+cooking-for-blockheads = { module = "curse.maven:cooking-for-blockheads-231484", version = "10031593" } # cookingforblockheads-neoforge-26.1.2-26.1.2.8.jar
+corail-tombstone = { module = "curse.maven:corail-tombstone-243707", version = "9068458" } # tombstone-neoforge-26.1.2-9.8.5.jar
+crafting-tweaks = { module = "curse.maven:crafting-tweaks-233071", version = "9423830" } # craftingtweaks-neoforge-26.1.2-26.1.2.4.jar
+creativecore = { module = "curse.maven:creativecore-257814", version = "8127306" } # CreativeCore_NEOFORGE_v2.14.16_mc26.1.2.jar
+curios = { module = "curse.maven:curios-309927", version = "10293228" } # curios-neoforge-15.0.1-26.1.2.jar
+dummmmmmy = { module = "curse.maven:mmmmmmmmmmmm-225738", version = "8786904" } # dummmmmmy-26.1.2-3.0.1-neoforge.jar
+easy-villagers = { module = "curse.maven:easy-villagers-400514", version = "9289507" } # easy-villagers-neoforge-1.1.49+26.1.2.jar
+ender-storage = { module = "curse.maven:ender-storage-1-8-245174", version = "10542228" } # EnderStorage-26.1.2-2.15.0.197.jar
+entity-model-features = { module = "curse.maven:entity-model-features-844662", version = "10460902" } # entity_model_features-3.3.17-26.1-neoforge.jar
+entity-texture-features = { module = "curse.maven:entity-texture-features-fabric-568563", version = "10460502" } # entity_texture_features-7.2.11-26.1-neoforge.jar
+entityculling = { module = "curse.maven:entityculling-448233", version = "10144425" } # entityculling-neoforge-1.12.3-mc26.1.2.jar
+evilcraft = { module = "curse.maven:evilcraft-74610", version = "10554913" } # evilcraft-26.1.2-neoforge-1.2.114-1289.jar
+ferritecore = { module = "curse.maven:ferritecore-429235", version = "7806039" } # ferritecore-9.0.0-neoforge.jar
+findme = { module = "curse.maven:findme-291936", version = "8282363" } # findme-4.0.0-neoforge.jar
+ftb-chunks = { module = "curse.maven:ftb-chunks-forge-314906", version = "9572524" } # ftb-chunks-neoforge-26.1.2.11.jar
+ftb-library = { module = "curse.maven:ftb-library-forge-404465", version = "10385223" } # ftb-library-neoforge-26.1.2.13.jar
+ftb-quests = { module = "curse.maven:ftb-quests-forge-289412", version = "9456215" } # ftb-quests-neoforge-26.1.2.10.jar
+geckolib = { module = "curse.maven:geckolib-388172", version = "9770647" } # geckolib-neoforge-26.1.2-5.5.3.jar
+genetics-resequenced = { module = "curse.maven:genetics-resequenced-1040563", version = "8899473" } # genetics-resequenced-26.1.2-1.14.2-build.6.jar
+guideme = { module = "curse.maven:guideme-1173950", version = "9366331" } # guideme-26.1.17-beta.jar
+iceberg = { module = "curse.maven:iceberg-520110", version = "8954869" } # Iceberg-26.1.2-neoforge-1.4.1.2.jar
+industrial-foregoing = { module = "curse.maven:industrial-foregoing-266515", version = "10412926" } # industrialforegoing-26.1.2-3.7.5.jar
+inventory-tweaks-refoxed = { module = "curse.maven:inventory-tweaks-refoxed-976858", version = "9833230" } # invtweaks-26.1.2-1.4.0.jar
+jade = { module = "curse.maven:jade-324717", version = "9156414" } # Jade-mc26.1-NeoForge-26.1.12.jar
+jei = { module = "curse.maven:jei-238222", version = "9751901" } # jei-26.1.2-neoforge-29.54.0.123.jar
+jonns-trophies = { module = "curse.maven:jonns-trophies-510170", version = "9734886" } # trophymanager-26.1.2-3.1.0.jar
+journeymap = { module = "curse.maven:journeymap-32274", version = "10140873" } # journeymap-neoforge-26.1.2-6.0.12.jar
+just-dire-things = { module = "curse.maven:just-dire-things-1002348", version = "8251776" } # justdirethings-1.6.11.jar
+just-enough-professions = { module = "curse.maven:just-enough-professions-jep-417645", version = "7966706" } # JustEnoughProfessions-neoforge-26.1.2-11.0.2.jar
+lootr = { module = "curse.maven:lootr-361276", version = "8977039" } # lootr-neoforge-26.1.2-1.23.38.123.jar
+mahou-tsukai = { module = "curse.maven:mahou-tsukai-342543", version = "10126557" } # mahoutsukai-26.1.2-v1.36.38.jar
+mffs = { module = "curse.maven:mffs-238546", version = "8886302" } # mffs-5.8.39.jar
+modernfix = { module = "curse.maven:modernfix-790626", version = "9467433" } # modernfix-neoforge-5.27.27-mc26.1.2.jar
+moonlight = { module = "curse.maven:selene-499980", version = "10258815" } # moonlight-26.1.2-4.4.5-neoforge.jar
+mouse-tweaks = { module = "curse.maven:mouse-tweaks-60089", version = "7840778" } # MouseTweaks-neoforge-mc26.1-2.31.jar
+occultism = { module = "curse.maven:occultism-361026", version = "10302953" } # occultism-26.1.2-neoforge-1.268.1.jar
+octolib = { module = "curse.maven:shatterbyte-lib-916747", version = "10054109" } # shatterlib-neoforge-0.7.0.2-26.1.2.jar
+oritech = { module = "curse.maven:oritech-1030830", version = "10168071" } # oritech-2.0.0-exp17.jar
+patchouli = { module = "curse.maven:patchouli-306770", version = "8404543" } # patchouli-neoforge-26.1-94.jar
+primal-magick = { module = "curse.maven:primal-magick-545271", version = "10308405" } # primalmagick-neoforge-26.1.2-7.0.0-beta.jar
+productivebees = { module = "curse.maven:productivebees-377897", version = "9851867" } # productivebees-26.1.2-15.6.0.jar
+railcraft-reborn = { module = "curse.maven:railcraft-reborn-901491", version = "10306839" } # railcraft-reborn-26.1.2-1.4.15.jar
+reliquary = { module = "curse.maven:reliquary-reincarnations-241319", version = "10466947" } # reliquary-26.1.2-2.0.103.1620.jar
+replication = { module = "curse.maven:replication-638351", version = "9627792" } # Replication-26.1.2-1.2.9.jar
+replication-ae2-bridge = { module = "curse.maven:replication-ae2-bridge-1264781", version = "10378407" } # rep_ae2_bridge-3.2.0.4.2-neoforge-26.1.2.jar
+security-craft = { module = "curse.maven:security-craft-64760", version = "8336505" } # [26.1.2] SecurityCraft v1.10.2.1.jar
+serene-seasons = { module = "curse.maven:serene-seasons-291874", version = "8351061" } # SereneSeasons-neoforge-26.1.2-26.1.2.0.4.jar
+smithing-template-viewer = { module = "curse.maven:smithing-template-viewer-1133580", version = "8405334" } # smithingtemplateviewer-1.1.0.jar
+sophisticated-core = { module = "curse.maven:sophisticated-core-618298", version = "10466899" } # sophisticatedcore-26.1.2-1.5.53.2545.jar
+spark = { module = "curse.maven:spark-361579", version = "10143618" } # spark-1.10.199-neoforge.jar
+super-factory-manager = { module = "curse.maven:super-factory-manager-306935", version = "8370242" } # Super Factory Manager (SFM)-MC26.1.2-4.34.0.jar
+supplementaries = { module = "curse.maven:supplementaries-412082", version = "10136754" } # supplementaries-26.1.2-4.0.4-neoforge.jar
+theurgy-kubejs = { module = "curse.maven:theurgy-kubejs-963206", version = "8838096" } # theurgy_kubejs-26.1.2-neoforge-1.6.0.jar
+titanium = { module = "curse.maven:titanium-287342", version = "10306885" } # titanium-26.1.2-4.0.19.jar
+transfer-labels = { module = "curse.maven:transfer-labels-1184406", version = "9816236" } # transfer_labels-0.2.0.jar
+travelers-backpack = { module = "curse.maven:travelers-backpack-321117", version = "10344755" } # travelersbackpack-neoforge-26.1.2-11.2.14.jar
+twilight-forest = { module = "curse.maven:the-twilight-forest-227639", version = "10174958" } # twilightforest-26.1.2-4.9.4068-universal.jar
+xycraft = { module = "curse.maven:xycraft-653786", version = "8201469" } # xycraft-core-0.9.2.jar

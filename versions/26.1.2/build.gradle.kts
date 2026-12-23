@@ -1,3 +1,6 @@
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonObject
+
 plugins {
     id("dev.kikugie.stonecutter")
     id("java-library")
@@ -25,6 +28,12 @@ sourceSets.named("main") {
         srcDir("src/generated/resources")
         exclude("src/generated/**/.cache")
     }
+}
+
+// Used by the client and server runs, so the mods of minecraftinstance.json stay out of the data and game test runs
+val instanceSourceSet = sourceSets.create("instance") {
+    compileClasspath += sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().output
 }
 
 repositories {
@@ -72,15 +81,18 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
     version = neoVersion
+    addModdingDependenciesTo(instanceSourceSet)
 
     runs {
         register("client") {
             client()
+            sourceSet = instanceSourceSet
             systemProperty("neoforge.enabledGameTestNamespaces", modId)
         }
 
         register("server") {
             server()
+            sourceSet = instanceSourceSet
             gameDirectory = file("runs/server")
             programArgument("--nogui")
             systemProperty("neoforge.enabledGameTestNamespaces", modId)
@@ -137,6 +149,41 @@ configurations.runtimeClasspath {
     extendsFrom(localRuntime)
 }
 
+// Which mods the client and server runs load, set with -PdevMods=<mode> or in gradle.properties:
+//   minimal  - only this mod, JEI and the mods it is built with
+//   instance - the mods of minecraftinstance.json
+val devMods = findProperty("devMods") as String? ?: "instance"
+require(devMods in listOf("minimal", "instance")) { "Unknown devMods \"$devMods\", use minimal or instance" }
+
+// CurseForge slugs of instance mods that are not loaded
+val excludedMods = setOf(
+    "security-craft", // its OldMinecartBehaviorMixin crashes with the one of Railcraft Reborn
+)
+
+// CurseForge slug to dependency
+val instanceMods: Map<String, String> = if (devMods != "instance") emptyMap() else {
+    val mods = file("minecraftinstance.json").reader()
+        .use { GsonBuilder().create().fromJson(it, JsonObject::class.java) }
+        .getAsJsonArray("installedAddons")
+        .map { it.asJsonObject }
+        .associate { addon ->
+            val projectId = addon.get("addonID").asString
+            val slug = addon.get("webSiteURL").asString.split("/").last()
+            val fileId = addon.getAsJsonObject("installedFile").get("id").asString
+            slug to "curse.maven:$slug-$projectId:$fileId"
+        }
+    // A renamed slug would silently turn off its filter
+    val unknown = excludedMods - mods.keys
+    if (unknown.isNotEmpty()) logger.warn("Not in minecraftinstance.json, add them or update excludedMods: $unknown")
+    mods - excludedMods
+}
+
+val instanceRuntimeOnly: Configuration = configurations.getByName("instanceRuntimeOnly") {
+    extendsFrom(configurations.implementation.get(), configurations.runtimeOnly.get())
+    // The instance has its own JEI
+    if (devMods == "minimal") extendsFrom(localRuntime)
+}
+
 dependencies {
     val mixinSquaredCommon = "com.github.bawnorton.mixinsquared:mixinsquared-common:0.3.9"
     annotationProcessor(mixinSquaredCommon)
@@ -148,9 +195,12 @@ dependencies {
     compileOnly("mezz.jei:jei-26.1.2-neoforge:29.54.0.123")
     add(localRuntime.name, "mezz.jei:jei-26.1.2-neoforge:29.54.0.123")
 
-    implementation("curse.maven:ferritecore-429235:7806039")
-    implementation("curse.maven:modernfix-790626:9467433")
-    implementation("curse.maven:spark-361579:10143618")
+    implementation(mods2612.ferritecore)
+    implementation(mods2612.modernfix)
+    implementation(mods2612.spark)
+
+    // Mods loaded by the client and server runs, see devMods above
+    instanceMods.values.forEach { add(instanceRuntimeOnly.name, it) }
 }
 
 val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
