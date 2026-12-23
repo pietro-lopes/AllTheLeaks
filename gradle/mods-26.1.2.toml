@@ -72,3 +72,11 @@ transfer-labels = { module = "curse.maven:transfer-labels-1184406", version = "9
 travelers-backpack = { module = "curse.maven:travelers-backpack-321117", version = "10344755" } # travelersbackpack-neoforge-26.1.2-11.2.14.jar
 twilight-forest = { module = "curse.maven:the-twilight-forest-227639", version = "10174958" } # twilightforest-26.1.2-4.9.4068-universal.jar
 xycraft = { module = "curse.maven:xycraft-653786", version = "8201469" } # xycraft-core-0.9.2.jar
+
+[bundles]
+# Everything our mixins and fixes compile against
+compile = [
+    "badpackets",
+    "reliquary",
+    "serene-seasons",
+]
