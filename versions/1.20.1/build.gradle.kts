@@ -1,3 +1,5 @@
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonObject
 import org.gradle.jvm.tasks.Jar
 import java.time.Instant
 import java.time.format.DateTimeFormatter
@@ -234,10 +236,35 @@ afterEvaluate {
 
 // Which mods the dev runs load, set with -PdevMods=<mode> or in gradle.properties:
 //   minimal  - only this mod and the libraries it needs
-//   standard - the runtime lists of gradle/mods-1.20.1.toml
-val devMods = findProperty("devMods") as String? ?: "standard"
-require(devMods in listOf("minimal", "standard")) {
-    "Unknown devMods \"$devMods\", use minimal or standard"
+//   instance - the mods of minecraftinstance.json
+val devMods = findProperty("devMods") as String? ?: "instance"
+require(devMods in listOf("minimal", "instance")) { "Unknown devMods \"$devMods\", use minimal or instance" }
+
+// CurseForge slugs of instance mods that are not loaded:
+//   tfc-volcanoes     - its @Overwrite mixins break the run
+//   mana-and-artifice - makes the logs WARN only
+//   terrafirmacraft   - crashes with serene-seasons, both redirect the same call in Biome
+val excludedMods = setOf("tfc-volcanoes", "mana-and-artifice", "terrafirmacraft")
+
+// CurseForge slugs of instance mods that are only loaded by the client runs, they crash the server
+val clientOnlyMods = setOf("perception", "entity-model-features", "entity-texture-features-fabric")
+
+// CurseForge slug to dependency
+val instanceMods: Map<String, String> = if (devMods != "instance") emptyMap() else {
+    val mods = file("minecraftinstance.json").reader()
+        .use { GsonBuilder().create().fromJson(it, JsonObject::class.java) }
+        .getAsJsonArray("installedAddons")
+        .map { it.asJsonObject }
+        .associate { addon ->
+            val projectId = addon.get("addonID").asString
+            val slug = addon.get("webSiteURL").asString.split("/").last()
+            val fileId = addon.getAsJsonObject("installedFile").get("id").asString
+            slug to "curse.maven:$slug-$projectId:$fileId"
+        }
+    // A renamed slug would silently turn off its filter
+    val unknown = excludedMods + clientOnlyMods - mods.keys
+    require(unknown.isEmpty()) { "Not in minecraftinstance.json, update excludedMods or clientOnlyMods: $unknown" }
+    mods - excludedMods
 }
 
 // Mods added here are remapped like the ones in modRuntimeOnly
@@ -288,10 +315,8 @@ dependencies {
     modCompileOnly("blank:fabric-networking-api-v1:1.3.11+503a202477")
 
     // Mods loaded by the dev runs, see devMods above
-    if (devMods != "minimal") {
-        modRuntimeOnly(mods1201.bundles.runtime)
-        modRuntimeOnly(mods1201.bundles.runtime.libraries)
-        modClientRuntimeOnly(mods1201.bundles.runtime.client)
+    instanceMods.forEach { (slug, mod) ->
+        if (slug in clientOnlyMods) modClientRuntimeOnly(mod) else modRuntimeOnly(mod)
     }
 
     // LeakDiagTool

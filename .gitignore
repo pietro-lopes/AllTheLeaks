@@ -10,5 +10,6 @@ repo/
 *.bak
 *~
 minecraftinstance.json
+!versions/1.20.1/minecraftinstance.json
 **/src/generated/**/.cache/
 versions/*/libs/
