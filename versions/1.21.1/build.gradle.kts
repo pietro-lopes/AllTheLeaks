@@ -10,7 +10,7 @@ plugins {
     idea
     `maven-publish`
     id("net.neoforged.moddev")
-    id("com.diffplug.spotless") version "6.25.0"
+    id("com.diffplug.spotless") version "8.12.0"
 }
 
 val minecraftVersion = property("minecraftVersion") as String
@@ -96,16 +96,10 @@ spotless {
 
         removeUnusedImports()
         endWithNewline()
-        indentWithSpaces()
+        leadingTabsToSpaces()
         toggleOffOn()
-        eclipse().configFile(rootProject.file("codeformat/codeformat.xml"))
-        custom("noWildcardImports", {
-            if (it.contains("*;\n")) {
-                throw Error("No Wildcard import allowed!")
-            }
-            it
-        })
-        bumpThisNumberIfACustomStepChanges(1)
+        eclipse("4.29").configFile(rootProject.file("codeformat/codeformat.xml"))
+        forbidWildcardImports()
     }
 }
 
