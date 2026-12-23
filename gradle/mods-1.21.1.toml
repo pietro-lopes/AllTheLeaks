@@ -4,7 +4,7 @@
 # Jars from the "libs" folder stay in versions/1.21.1/build.gradle.kts.
 
 [libraries]
-# Compiled against
+# Usually the oldest version we support, the dev runs load the versions of versions/1.21.1/minecraftinstance.json
 accessories = { module = "curse.maven:accessories-938917", version = "5848473" }
 accessories-cc-layer = { module = "curse.maven:accessories-cc-layer-1005683", version = "5610040" } # accessories_cclayer-9.0.5-beta.6+1.21.jar
 accessories-compat-layer = { module = "maven.modrinth:accessories-compat-layer", version = "6ocwvkgG" } # accessories_compat_layer-neoforge-0.1.10+1.21.1.jar
@@ -111,36 +111,6 @@ travelers-backpack = { module = "curse.maven:travelers-backpack-321117", version
 twilight-forest = { module = "curse.maven:the-twilight-forest-227639", version = "7398100" }
 what-are-they-up-to = { module = "curse.maven:what-are-they-up-to-945479", version = "6418577" }
 xycraft = { module = "curse.maven:xycraft-653786", version = "5601037" }
-
-
-# Only loaded by the dev runs, usually a newer file than the one compiled against
-ae2 = { module = "curse.maven:applied-energistics-2-223794", version = "7027323" }
-architectury = { module = "curse.maven:architectury-api-419699", version = "9608861" } # architectury-13.0.12-neoforge.jar
-blockui = { module = "curse.maven:blockui-522992", version = "7041877" }
-crash-utilities = { module = "curse.maven:crash-utilities-371813", version = "5993450" }
-curios-runtime = { module = "curse.maven:curios-309927", version = "9806453" } # curios-neoforge-9.6.1-1.21.1.jar
-domum-ornamentum = { module = "curse.maven:domum-ornamentum-527361", version = "9394376" } # domum-ornamentum-1.0.237-snapshot-main.jar
-emi-loot-runtime = { module = "curse.maven:emi-loot-681783", version = "9429011" } # emi_loot-0.7.10-1.21-neoforge.jar
-emi-runtime = { module = "curse.maven:emi-580555", version = "8081408" } # emi-1.1.24+1.21.1+neoforge.jar
-ender-io = { module = "curse.maven:ender-io-64578", version = "7036575" }
-entity-model-features-runtime = { module = "curse.maven:entity-model-features-844662", version = "7245797" } # entity_model_features_1.21-neoforge-3.0.6.jar
-entity-texture-features-runtime = { module = "curse.maven:entity-texture-features-fabric-568563", version = "7249555" } # entity_texture_features_1.21-neoforge-7.0.6.jar
-entityculling-runtime = { module = "maven.modrinth:entityculling", version = "RpWp3udp" } # entityculling-neoforge-1.7.0-mc1.21.jar
-eternal-starlight-runtime = { module = "curse.maven:eternal-starlight-1080592", version = "8931080" }
-extreme-reactors = { module = "curse.maven:extreme-reactors-250277", version = "7093773" }
-ftb-jei-extras-runtime = { module = "curse.maven:ftb-jei-extras-1103259", version = "5907752" } # ftbjeiextras-21.1.3.jar
-fzzy-config = { module = "curse.maven:fzzy-config-1005914", version = "9326327" } # fzzy_config-0.7.7+fix1+1.21+neoforge.jar, needed by EMI Loot
-guideme-runtime = { module = "curse.maven:guideme-1173950", version = "9366366" } # guideme-21.1.22.jar
-jei-runtime = { module = "curse.maven:jei-238222", version = "9882346" } # jei-1.21.1-neoforge-19.76.1.484.jar
-kotlin-for-forge = { module = "curse.maven:kotlin-for-forge-351264", version = "9641139" } # kotlinforforge-5.13.0-all.jar, needed by EMI Loot
-mezz-config = { module = "curse.maven:mezzconfig-1689768", version = "10459378" } # mezz_config-1.21.1-neoforge-0.7.6-standalone.jar, needed by JEI
-minecolonies-runtime = { module = "curse.maven:minecolonies-245506", version = "7110495" }
-octolib-runtime = { module = "curse.maven:shatterbyte-lib-916747", version = "9809320" } # OctoLib-NEOFORGE-0.6.3.3-1.21.jar
-potionsmaster = { module = "curse.maven:potionsmaster-356801", version = "6826199" }
-relics-runtime = { module = "curse.maven:relics-mod-445274", version = "8158315" }
-structurize = { module = "curse.maven:structurize-298744", version = "10458531" } # structurize-1.0.840-1.21.1.jar
-zerocore = { module = "curse.maven:zerocore-247921", version = "7092612" }
-
 
 [bundles]
 # Everything our mixins and fixes compile against
@@ -251,57 +221,4 @@ compile = [
     "corail-tombstone",
     "entityculling",
     "irregular-implements",
-]
-# Loaded by every run, together with one of the lists below. Must start without minecraftinstance.json
-runtime = [
-    "ae2",
-    "guideme-runtime",
-    "zerocore",
-    "extreme-reactors",
-    "potionsmaster",
-    "minecolonies-runtime",
-    "structurize",
-    "domum-ornamentum",
-    "blockui",
-    "ender-io",
-    "crash-utilities",
-    "relics-runtime",
-    "curios-runtime",
-    "octolib-runtime",
-    "eternal-starlight-runtime",
-    "perception",
-    "architectury",
-    "entityculling-runtime",
-]
-# JEI runs
-jei-client = [
-    "jei-runtime",
-    "mezz-config",
-    "just-enough-professions",
-    "ftb-jei-extras-runtime",
-    "entity-texture-features-runtime",
-    "entity-model-features-runtime",
-]
-jei-server = [
-    "jei-runtime",
-    "mezz-config",
-]
-# EMI runs, with JEI so EMI can show what JEI plugins add
-emi-client = [
-    "emi-runtime",
-    "emi-loot-runtime",
-    "fzzy-config",
-    "kotlin-for-forge",
-    "jei-runtime",
-    "mezz-config",
-    "entity-texture-features-runtime",
-    "entity-model-features-runtime",
-]
-emi-server = [
-    "emi-runtime",
-    "emi-loot-runtime",
-    "fzzy-config",
-    "kotlin-for-forge",
-    "jei-runtime",
-    "mezz-config",
 ]

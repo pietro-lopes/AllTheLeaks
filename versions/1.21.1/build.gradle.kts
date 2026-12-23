@@ -2,7 +2,6 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import org.gradle.api.artifacts.ExternalModuleDependencyBundle
 
 plugins {
     id("dev.kikugie.stonecutter")
@@ -214,34 +213,39 @@ val emiServerRuntimeOnly: Configuration = configurations.getByName("emiServerRun
 
 // Which mods the dev runs load, set with -PdevMods=<mode> or in gradle.properties:
 //   minimal  - only this mod and the libraries it needs
-//   standard - the runtime lists of gradle/mods-1.21.1.toml
-//   instance - the same lists plus every mod of minecraftinstance.json, whose versions win
-val instanceFile = file("minecraftinstance.json")
-val devMods = findProperty("devMods") as String? ?: if (instanceFile.isFile) "instance" else "standard"
-require(devMods in listOf("minimal", "standard", "instance")) {
-    "Unknown devMods \"$devMods\", use minimal, standard or instance"
-}
+//   instance - the mods of minecraftinstance.json
+val devMods = findProperty("devMods") as String? ?: "instance"
+require(devMods in listOf("minimal", "instance")) { "Unknown devMods \"$devMods\", use minimal or instance" }
 
-// CurseForge project id to dependency
+// CurseForge slugs of instance mods that are not loaded
+val excludedMods = setOf("accessories", "corail-tombstone")
+
+// CurseForge slugs of instance mods that are only loaded by some of the runs, the others are loaded by all of them
+val runOnlyMods = mapOf(
+    "just-enough-professions-jep" to listOf(jeiRuntimeOnly),
+    "ftb-jei-extras" to listOf(jeiRuntimeOnly),
+    "emi" to listOf(emiRuntimeOnly, emiServerRuntimeOnly),
+    "emi-loot" to listOf(emiRuntimeOnly, emiServerRuntimeOnly),
+    "entity-model-features" to listOf(jeiRuntimeOnly, emiRuntimeOnly),
+    "entity-texture-features-fabric" to listOf(jeiRuntimeOnly, emiRuntimeOnly),
+)
+
+// CurseForge slug to dependency
 val instanceMods: Map<String, String> = if (devMods != "instance") emptyMap() else {
-    require(instanceFile.isFile) { "devMods=instance needs $instanceFile" }
-    instanceFile.reader().use { GsonBuilder().create().fromJson(it, JsonObject::class.java) }
+    val mods = file("minecraftinstance.json").reader()
+        .use { GsonBuilder().create().fromJson(it, JsonObject::class.java) }
         .getAsJsonArray("installedAddons")
         .map { it.asJsonObject }
         .associate { addon ->
             val projectId = addon.get("addonID").asString
             val slug = addon.get("webSiteURL").asString.split("/").last()
             val fileId = addon.getAsJsonObject("installedFile").get("id").asString
-            projectId to "curse.maven:$slug-$projectId:$fileId"
+            slug to "curse.maven:$slug-$projectId:$fileId"
         }
-        .filterValues { "accessories" !in it && "corail" !in it }
-}
-
-// Skips mods the instance already has, so each mod is loaded once
-fun addDevMods(configuration: Configuration, mods: Provider<ExternalModuleDependencyBundle>) {
-    mods.get()
-        .filter { it.group != "curse.maven" || it.name.substringAfterLast("-") !in instanceMods }
-        .forEach { project.dependencies.add(configuration.name, it) }
+    // A renamed slug would silently turn off its filter
+    val unknown = excludedMods + runOnlyMods.keys - mods.keys
+    if (unknown.isNotEmpty()) logger.warn("Not in minecraftinstance.json, add them or update excludedMods or runOnlyMods: $unknown")
+    mods - excludedMods
 }
 
 // Jars that are only published inside another mod. Missing ones are copied to the "libs" folder when Gradle syncs
@@ -296,13 +300,9 @@ dependencies {
     compileOnly("blank:Ponder-NeoForge:1.21.1:1.0.46")
 
     // Mods loaded by the dev runs, see devMods above
-    if (devMods != "minimal") {
-        instanceMods.values.forEach { runtimeOnly(it) }
-        addDevMods(configurations.runtimeOnly.get(), mods1211.bundles.runtime)
-        addDevMods(jeiRuntimeOnly, mods1211.bundles.jei.client)
-        addDevMods(jeiServerRuntimeOnly, mods1211.bundles.jei.server)
-        addDevMods(emiRuntimeOnly, mods1211.bundles.emi.client)
-        addDevMods(emiServerRuntimeOnly, mods1211.bundles.emi.server)
+    instanceMods.forEach { (slug, mod) ->
+        val configurations = runOnlyMods[slug] ?: listOf(configurations.runtimeOnly.get())
+        configurations.forEach { add(it.name, mod) }
     }
 }
 
