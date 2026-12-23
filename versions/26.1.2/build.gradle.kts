@@ -158,6 +158,7 @@ require(devMods in listOf("minimal", "instance")) { "Unknown devMods \"$devMods\
 // CurseForge slugs of instance mods that are not loaded
 val excludedMods = setOf(
     "security-craft", // its OldMinecartBehaviorMixin crashes with the one of Railcraft Reborn
+    "transfer-labels", // can crash when rejoining a world: https://github.com/Buuz135/Transfer-Labels/issues/12
 )
 
 // CurseForge slug to dependency
