@@ -259,10 +259,10 @@ dependencies {
     }
     annotationProcessor("org.spongepowered:mixin:0.8.5:processor")
 
-    annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:0.3.6-beta.1")?.let {
+    annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:0.3.9")?.let {
         compileOnly(it)
     }
-    jarJar("com.github.bawnorton.mixinsquared:mixinsquared-forge:0.3.6-beta.1")?.let {
+    jarJar("com.github.bawnorton.mixinsquared:mixinsquared-forge:0.3.9")?.let {
         implementation(it)
     }
 
