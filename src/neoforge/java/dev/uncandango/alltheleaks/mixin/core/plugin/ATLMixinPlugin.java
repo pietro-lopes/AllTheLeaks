@@ -26,6 +26,14 @@ public class ATLMixinPlugin implements IMixinConfigPlugin {
 		return false;
 	}
 
+	private static boolean classExists(String className) {
+		try {
+			return MixinService.getService().getBytecodeProvider().getClassNode(className) != null;
+		} catch (ClassNotFoundException | IOException e) {
+			return false;
+		}
+	}
+
 	@Override
 	public void onLoad(String mixinPackage) {
 		MixinCancellerRegistrar.register(new ATLMixinCanceller());
@@ -42,6 +50,10 @@ public class ATLMixinPlugin implements IMixinConfigPlugin {
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
 		AtomicBoolean result = new AtomicBoolean(IssueManager.getAllowedMixins().contains(mixinClassName.replace("dev.uncandango.alltheleaks.mixin.core.", "")));
 		if (result.get()) {
+			// OctoLib renamed its packages, the mixin targets both names but only one of them exists
+			if (targetClassName.startsWith("it.hurts.octostudios.octolib.") && targetClassName.endsWith(".OctoRenderManager")) {
+				return classExists(targetClassName);
+			}
 			if (targetClassName.equals("top.theillusivec4.curios.common.event.CuriosEventHandler")) {
 				try {
 					var classNode = MixinService.getService().getBytecodeProvider().getClassNode("top.theillusivec4.curios.common.event.CuriosEventHandler");

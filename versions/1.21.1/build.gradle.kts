@@ -483,6 +483,7 @@ dependencies {
 
     runtimeOnly("curse.maven:relics-mod-445274:8158315")
     runtimeOnly("curse.maven:eternal-starlight-1080592:8931080")
+    runtimeOnly("curse.maven:perception-1112793:7761238")
 }
 
 tasks {
