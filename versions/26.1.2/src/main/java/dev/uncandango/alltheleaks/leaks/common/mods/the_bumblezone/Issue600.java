@@ -9,7 +9,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(issueId = "#600", modId = "the_bumblezone", versionRange = "[7.19.9,)", description = "Clears `BlockEntityCombOre#CACHED_CHUNKS_ALL_WORLDS` on server stopped")
+@Issue(issueId = "#600", modId = "the_bumblezone", versionRange = "[7.19.9+26.1.2-neoforge]", description = "Clears `BlockEntityCombOre#CACHED_CHUNKS_ALL_WORLDS` on server stopped")
 public class Issue600 {
     public static final VarHandle CACHED_CHUNKS;
 
