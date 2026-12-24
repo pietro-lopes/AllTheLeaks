@@ -36,7 +36,7 @@ import java.util.concurrent.atomic.AtomicReference;
 /**
  * Finds what holds leaked objects in an HPROF heap dump, without loading the reference graph in memory.
  *
- * index: pass 1 finds every object, pass 2 writes the strong references to disk ordered by the object they point to.
+ * index: pass 1 finds every object, pass 2 writes the strong and soft references to disk ordered by the object they point to.
  * query: walks backwards from the leaked objects to every gc root that reaches them, with the shortest path of each.
  * A root that holds the leaked objects in more than one way is only listed with one of them.
  *
@@ -56,7 +56,7 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public class HeapLeaks {
     static final String TRACKER_SET = "dev.uncandango.alltheleaks.mixin.Trackable$2";
-    static final int SAMPLE = 6, MAGIC = 0x41544C34;
+    static final int SAMPLE = 6, MAGIC = 0x41544C35;
 
     // ---- files ----
     // They are not memory mapped: the pages of a mapped dump pile up in the working set, and Windows takes the memory of the
@@ -403,11 +403,18 @@ public class HeapLeaks {
         for (var k : classes.values()) {
             int[] f = new int[16];
             int c = 0, p = 25;
+            boolean keeps = false;
             for (var s = k; s != null; s = classes.get(s.sup)) {
-                // referent, queue, next and discovered of references are not strong
+                String name = string(classNames.get(s.id));
+                keeps |= name.equals("java/lang/ref/SoftReference") || name.equals("java/lang/ref/FinalReference");
+            }
+            for (var s = k; s != null; s = classes.get(s.sup)) {
+                // queue, next and discovered of references are not strong. The referent is only kept by soft references, until
+                // memory runs out, and by those of objects that wait for their finalizer
                 boolean ref = classNames.get(s.id) == referenceName;
-                for (byte t : s.types) {
-                    if (t == 2 && !ref) { if (c == f.length) f = Arrays.copyOf(f, c * 2); f[c++] = p; }
+                for (int j = 0; j < s.types.length; j++) {
+                    byte t = s.types[j];
+                    if (t == 2 && (!ref || keeps && string(s.fields[j]).equals("referent"))) { if (c == f.length) f = Arrays.copyOf(f, c * 2); f[c++] = p; }
                     p += size(t);
                 }
             }
