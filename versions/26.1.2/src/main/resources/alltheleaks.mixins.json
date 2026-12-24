@@ -41,6 +41,7 @@
   },
   "client": [
     "main.MinecraftMixin",
-    "main.NativeImageMixin"
+    "main.NativeImageMixin",
+    "main.TrophyBlockItemRendererMixin"
   ]
 }

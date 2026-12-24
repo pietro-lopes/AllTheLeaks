@@ -38,6 +38,7 @@ fusion = { module = "curse.maven:fusion-connected-textures-854949", version = "1
 geckolib = { module = "curse.maven:geckolib-388172", version = "9770647" } # geckolib-neoforge-26.1.2-5.5.3.jar
 genetics-resequenced = { module = "curse.maven:genetics-resequenced-1040563", version = "8899473" } # genetics-resequenced-26.1.2-1.14.2-build.6.jar
 guideme = { module = "curse.maven:guideme-1173950", version = "9366331" } # guideme-26.1.17-beta.jar
+iceandfire-ce = { module = "curse.maven:iceandfire-ce-1040076", version = "10405587" } # IceAndFireCE-26.1.2-neoforge-2.2.3.jar
 iceberg = { module = "curse.maven:iceberg-520110", version = "8954869" } # Iceberg-26.1.2-neoforge-1.4.1.2.jar
 industrial-foregoing = { module = "curse.maven:industrial-foregoing-266515", version = "10412926" } # industrialforegoing-26.1.2-3.7.5.jar
 inventory-tweaks-refoxed = { module = "curse.maven:inventory-tweaks-refoxed-976858", version = "9833230" } # invtweaks-26.1.2-1.4.0.jar
@@ -96,9 +97,12 @@ compile = [
     "collective",
     "dimstorage",
     "easy-npc",
+    "easy-villagers",
     "fusion",
+    "iceandfire-ce",
     "jade",
     "jei",
+    "jonns-trophies",
     "kubejs",
     "logistics-networks",
     "mutant-monsters",
