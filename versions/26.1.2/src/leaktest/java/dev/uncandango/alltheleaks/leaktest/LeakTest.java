@@ -57,8 +57,7 @@ public class LeakTest {
             tp minecraft:the_nether
             wait 600
             """;
-    // The player leaves and joins again before the search, what is replaced by then is not a leak
-    private static final String FULL_RUN = """
+    private static final String SETUP = """
             leave
             wait 100
             world
@@ -70,6 +69,8 @@ public class LeakTest {
             inventory
             wait 40
             close
+            """;
+    private static final String PASSES = """
             tour
             tp minecraft:overworld
             platform
@@ -79,7 +80,11 @@ public class LeakTest {
             platform
             wait 40
             blocks
-            """ + REJOIN + "c atl find_leaks delete_dump\n";
+            """;
+    private static final String SCOUT_PASSES = PASSES.replace("tour", "scout tour").replace("entities",
+            "scout entities").replace("blocks", "scout blocks") + "scouted\n";
+    // The player leaves and joins again before the search, what is replaced by then is not a leak
+    private static final String SEARCH = REJOIN + "c atl find_leaks delete_dump\n";
 
     private static final ArrayDeque<String> STEPS = new ArrayDeque<>();
     private static int ticks;
@@ -91,6 +96,10 @@ public class LeakTest {
     private static String targetDimension;
     private static String bypassAnswer = "";
     private static boolean creating;
+    private static boolean started;
+    // The scouting began in an earlier start of the game
+    private static boolean resumed;
+    private static boolean resetOverworld;
     private static ItemPass pass;
     // A leak on purpose, to test find_leaks itself
     private static Object held;
@@ -104,6 +113,10 @@ public class LeakTest {
 
     public static void log(String message) {
         LOGGER.info(message);
+    }
+
+    static void logError(String message, Throwable error) {
+        LOGGER.error(message, error);
     }
 
     /** True only in the world that has the marker file, which is written when this mod creates the world */
@@ -138,7 +151,7 @@ public class LeakTest {
 
     private static void endPass() {
         if (pass != null)
-            ItemPass.forgetCurrent();
+            Progress.forgetCurrent();
         pass = null;
     }
 
@@ -155,7 +168,17 @@ public class LeakTest {
         })));
     }
 
+    private static void addFirst(String steps) {
+        steps.lines().toList().reversed().forEach(STEPS::addFirst);
+    }
+
     private static void readStepsFile() throws IOException {
+        if (!started) {
+            started = true;
+            // Goes on by itself after a crash
+            if (Progress.interrupted() && !Files.exists(STEPS_FILE))
+                STEPS.add("run");
+        }
         if (!Files.exists(STEPS_FILE))
             return;
         var lines = Files.readAllLines(STEPS_FILE).stream().map(String::trim).filter(line -> !line.isEmpty()).toList();
@@ -184,7 +207,13 @@ public class LeakTest {
             minecraft.options.pauseOnLostFocus = false;
             boolean joined = minecraft.player != null && minecraft.level != null;
             if (!joined) {
-                endPass();
+                if (pass != null) {
+                    // Kicked out of the world by what was tested
+                    log("LEFT THE WORLD during a test");
+                    pass = null;
+                    STEPS.clear();
+                    STEPS.add("run");
+                }
                 targetDimension = null;
                 if (minecraft.getOverlay() != null)
                     return;
@@ -228,28 +257,55 @@ public class LeakTest {
                 run(minecraft, joined, STEPS.poll());
         } catch (Throwable e) {
             LOGGER.error("Step failed", e);
+            // The server can be crashing right now, so what is tested is not forgotten
+            pass = null;
             stop("because of an error");
         }
     }
 
     private static void run(Minecraft minecraft, boolean joined, String line) throws IOException {
+        // The scout variant of a step leaves out what passed before, and writes down what passes
+        boolean scouting = line.startsWith("scout ");
+        if (scouting)
+            line = line.substring("scout ".length());
         var parts = line.split(" ", 2);
         var step = parts[0];
         var argument = parts.length > 1 ? parts[1] : "";
         if (!ANYWHERE.contains(step) && !inTestWorld()) {
             throw new IllegalStateException("\"" + line + "\" only runs in the test world");
         }
-        if (!step.equals("joined") && !step.equals("create") && !step.equals("bypassed"))
-            log("step " + line);
+        if (!step.equals("passed") && !step.equals("joined") && !step.equals("create") && !step.equals("bypassed"))
+            log("step " + (scouting ? "scout " : "") + line);
         switch (step) {
-            case "run" -> FULL_RUN.lines().toList().reversed().forEach(STEPS::addFirst);
+            // Scouts the pack first when that was not done yet
+            case "run" -> {
+                if (Progress.interrupted()) {
+                    Progress.skipCulprit();
+                    resetOverworld = true;
+                }
+                resumed = !Progress.passed().isEmpty();
+                addFirst(SETUP + (Progress.scouted() ? PASSES : SCOUT_PASSES) + SEARCH);
+            }
+            // When nothing crashed, everything was tested since the game started and there is nothing to repeat
+            case "scouted" -> {
+                Progress.scoutingDone();
+                log("SCOUTING DONE" + (resumed ? ", now everything in one go" : ""));
+                if (resumed)
+                    addFirst(PASSES);
+            }
             case "wait" -> pause = Integer.parseInt(argument);
             // Opens the test world, creates it when there is none
             case "world" -> {
                 var folder = minecraft.gameDirectory.toPath().resolve("saves").resolve(WORLD);
                 if (joined) {
                     throw new IllegalStateException("leave the world first");
+                } else if (minecraft.getSingleplayerServer() != null) {
+                    // Still saving
+                    STEPS.addFirst(line);
+                    pause = 20;
                 } else if (Files.exists(folder.resolve(MARKER))) {
+                    if (resetOverworld)
+                        resetOverworld(folder);
                     minecraft.createWorldOpenFlows().openWorld(WORLD, () -> log("open cancelled"));
                 } else if (Files.exists(folder)) {
                     throw new IllegalStateException(folder + " was not created by this mod");
@@ -296,11 +352,25 @@ public class LeakTest {
             }
             // Every dimension once
             case "tour" -> {
+                var skipped = Progress.skipped("");
+                var passed = scouting ? Progress.passed() : Set.of();
                 var dimensions = new TreeSet<String>();
+                STEPS.addFirst("toured");
                 minecraft.getSingleplayerServer().levelKeys().forEach(
                         key -> dimensions.add(key.identifier().toString()));
-                dimensions.forEach(dimension -> STEPS.addFirst("tp " + dimension));
+                dimensions.stream().map(dimension -> "dimension " + dimension).filter(
+                        key -> !skipped.test(key) && !passed.contains(key)).forEach(
+                                key -> STEPS.addFirst((scouting ? "scout " : "") + key));
             }
+            case "dimension" -> {
+                Progress.started(line);
+                serverCommand("execute in " + argument + " run tp @a 8 120 8");
+                waitForDimension(argument);
+                if (scouting)
+                    STEPS.addFirst("passed " + line);
+            }
+            case "passed" -> Progress.addPassed(argument);
+            case "toured" -> Progress.forgetCurrent();
             // FTB Chunks protects the spawn. The command is a toggle, so it is sent again when it turned the bypass off
             case "bypass" -> {
                 if (ModList.get().isLoaded("ftbchunks")) {
@@ -323,12 +393,28 @@ public class LeakTest {
                 minecraft.player.closeContainer();
                 minecraft.setScreen(null);
             }
-            case "blocks", "entities" -> pass = new ItemPass(minecraft, step.equals("blocks"), argument);
+            case "blocks", "entities" -> pass = new ItemPass(minecraft, step.equals("blocks"), scouting,
+                    argument);
             case "hold" -> held = minecraft.level;
             case "release" -> held = null;
             case "stop" -> minecraft.stop();
             default -> throw new IllegalArgumentException("unknown step " + line);
         }
+    }
+
+    // What crashed can be saved in the chunks and would crash the game again
+    private static void resetOverworld(Path world) throws IOException {
+        log("reset the overworld of the test world");
+        for (var name : List.of("region", "entities", "poi")) {
+            var folder = world.resolve("dimensions/minecraft/overworld").resolve(name);
+            if (!Files.isDirectory(folder))
+                continue;
+            try (var files = Files.list(folder)) {
+                for (var file : files.toList())
+                    Files.delete(file);
+            }
+        }
+        resetOverworld = false;
     }
 
     private static void readBypassAnswer(ClientChatReceivedEvent event) {

@@ -12,9 +12,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -27,16 +24,11 @@ import java.util.regex.Pattern;
  * {@code [from-to] [regex of ids to skip]}.
  */
 class ItemPass {
-    // They crash, hang or send the player away when a command places them
-    private static final String ALWAYS_SKIPPED = "ae2:debug_.*|evilcraft:display_stand|rftoolsbase:information_screen"
-            + "|industrialforegoing:(infinity_backpack_block|mycelial_.*)|minecraft:.*(portal|gateway).*";
-    // One regex for each line. An id is added when the game ended while it was tested
-    private static final Path SKIP_FILE = Path.of("atltest-skip.txt");
-    private static final Path CURRENT_FILE = Path.of("atltest-current.txt");
     private static final String KILL = "kill @e[type=!minecraft:player]";
     private static final int GIVE_UP_TICKS = 200;
 
     private final boolean blocks;
+    private final boolean scouting;
     private final List<String> items;
     private final Set<String> retried = new HashSet<>();
     private final BlockPos pos;
@@ -52,8 +44,9 @@ class ItemPass {
     private boolean opened;
     private volatile boolean serverSynced;
 
-    ItemPass(Minecraft minecraft, boolean blocks, String argument) throws IOException {
+    ItemPass(Minecraft minecraft, boolean blocks, boolean scouting, String argument) throws IOException {
         this.blocks = blocks;
+        this.scouting = scouting;
         home = minecraft.player.position();
         pos = minecraft.player.blockPosition().offset(2, 0, 0);
         dimension = minecraft.level.dimension().identifier().toString();
@@ -66,24 +59,15 @@ class ItemPass {
             to = Integer.parseInt(range.group(2));
             argument = range.group(3);
         }
-        var skipped = new ArrayList<>(List.of(ALWAYS_SKIPPED));
-        if (!argument.isEmpty())
-            skipped.add(argument);
-        if (Files.exists(CURRENT_FILE)) {
-            var culprit = Files.readString(CURRENT_FILE).trim();
-            LeakTest.log("SKIPPING " + culprit + " from now on, the game ended while it was tested. See " + SKIP_FILE);
-            Files.writeString(SKIP_FILE, Pattern.quote(culprit) + "\n", StandardOpenOption.CREATE,
-                    StandardOpenOption.APPEND);
-            Files.delete(CURRENT_FILE);
-        }
-        if (Files.exists(SKIP_FILE)) {
-            Files.readAllLines(SKIP_FILE).stream().filter(line -> !line.isBlank()).forEach(skipped::add);
-        }
-
         var all = blocks ? blocksToTest() : entitiesToTest();
-        all.removeIf(id -> skipped.stream().anyMatch(id::matches));
+        all.removeIf(Progress.skipped(argument));
+        if (scouting) {
+            var passed = Progress.passed();
+            all.removeIf(id -> passed.contains(key(id)));
+        }
         items = new ArrayList<>(all.subList(Math.min(from, all.size()), Math.min(to, all.size())));
-        LeakTest.log((blocks ? "blocks " : "entities ") + items.size() + " of " + all.size() + " from " + from);
+        LeakTest.log((scouting ? "scout " : "") + (blocks ? "blocks " : "entities ") + items.size() + " of "
+                + all.size() + " from " + from);
 
         inDimension(
                 "fill " + coordinates(pos.offset(-3, -1, -3)) + " " + coordinates(pos.offset(3, -1, 3)) + " bedrock");
@@ -111,24 +95,31 @@ class ItemPass {
         return ids;
     }
 
-    /** The game is fine, so the item that is tested right now is not the culprit of anything */
-    static void forgetCurrent() {
-        try {
-            Files.deleteIfExists(CURRENT_FILE);
-        } catch (IOException e) {
-            LeakTest.log("could not delete " + CURRENT_FILE + ": " + e);
-        }
-    }
-
     /** @return true when the pass is over */
     boolean tick(Minecraft minecraft) throws IOException {
         if (index >= items.size()) {
             LeakTest.log((blocks ? "blocks" : "entities") + " done " + index + ", menus or screens opened: " + menus);
             LeakTest.serverCommand(KILL);
-            forgetCurrent();
+            Progress.forgetCurrent();
             return true;
         }
         var id = items.get(index);
+        try {
+            test(minecraft, id);
+        } catch (RuntimeException e) {
+            // An error on the client, such as one in the click handler of the block, does not end the game
+            LeakTest.logError("FAILED " + id, e);
+            // The click was not sent, so the server never confirms it and the client would not update this position
+            // again
+            minecraft.level.handleBlockChangedAck(Integer.MAX_VALUE);
+            closeMenu(minecraft);
+            clear();
+            pass(id);
+        }
+        return false;
+    }
+
+    private void test(Minecraft minecraft, String id) throws IOException {
         // A block or an entity can send the player to another dimension
         var current = minecraft.level.dimension().identifier().toString();
         if (!current.equals(dimension)) {
@@ -137,14 +128,14 @@ class ItemPass {
             clear();
             goHome();
             LeakTest.waitForDimension(dimension);
-            next();
-            return false;
+            pass(id);
+            return;
         }
         // The server can be behind. A click before the block is there would open the menu of the previous one
         if (blocks && step == 3 && !id.equals(clientBlock(minecraft))) {
             if (++slowTicks >= GIVE_UP_TICKS)
                 missed(minecraft, id);
-            return false;
+            return;
         }
 
         int now = step++;
@@ -159,7 +150,7 @@ class ItemPass {
             waitForServer(minecraft);
         }
         if (now < 3)
-            return false;
+            return;
 
         boolean menuOpen = minecraft.player.containerMenu != minecraft.player.inventoryMenu;
         if (!opened && (menuOpen || minecraft.screen != null)) {
@@ -176,14 +167,13 @@ class ItemPass {
         if (opened ? openTicks >= 3 && syncedTicks >= 3 : now >= 7 && syncedTicks >= 4) {
             closeMenu(minecraft);
             clear();
-            next();
+            pass(id);
         }
-        return false;
     }
 
     private void start(Minecraft minecraft, String id) throws IOException {
         LeakTest.log("item " + id);
-        Files.writeString(CURRENT_FILE, id);
+        Progress.started(id);
         opened = false;
         openTicks = 0;
         if (blocks)
@@ -202,19 +192,43 @@ class ItemPass {
         }
         if (minecraft.player.position().distanceTo(home) > 0.7)
             goHome();
+        // Entities leave blocks behind, a falling block becomes sand right where the next entity is summoned
+        var corner = pos.offset(-1, 0, -1);
+        var oppositeCorner = pos.offset(1, 2, 1);
+        if (!blocks && BlockPos.betweenClosedStream(corner, oppositeCorner).anyMatch(
+                near -> !minecraft.level.getBlockState(near).isAir())) {
+            LeakTest.log("CLEARED blocks left before " + id);
+            inDimension("fill " + coordinates(corner) + " " + coordinates(oppositeCorner) + " air");
+        }
         inDimension(blocks ? "setblock " + coordinates(pos) + " " + id : "summon " + id + " " + coordinates(pos));
     }
 
-    private void missed(Minecraft minecraft, String id) {
+    private void missed(Minecraft minecraft, String id) throws IOException {
         LeakTest.log("NEVER PLACED " + id + ", the client sees " + clientBlock(minecraft));
         closeMenu(minecraft);
         clear();
-        if (retried.add(id))
+        if (retried.add(id)) {
             items.add(id);
-        next();
+            missedInRow++;
+            next();
+        } else {
+            // It removes itself or can't be placed there
+            Progress.skip(id);
+            pass(id);
+        }
         LeakTest.pause(60);
-        if (++missedInRow >= 8)
+        if (missedInRow >= 8)
             LeakTest.stop("because " + missedInRow + " blocks in a row never appeared");
+    }
+
+    private String key(String id) {
+        return (blocks ? "block " : "entity ") + id;
+    }
+
+    private void pass(String id) throws IOException {
+        if (scouting)
+            Progress.addPassed(key(id));
+        next();
     }
 
     private void next() {
