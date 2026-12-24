@@ -1,0 +1,920 @@
+import java.io.*;
+import java.lang.management.ManagementFactory;
+import java.lang.management.MemoryType;
+import java.nio.*;
+import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+import java.util.concurrent.atomic.*;
+
+/**
+ * Finds what holds leaked objects in an HPROF heap dump, without loading the reference graph in memory.
+ *
+ * index: pass 1 finds every object, pass 2 writes the strong references to disk ordered by the object they point to.
+ * query: walks backwards from the leaked objects to every gc root that reaches them, with the shortest path of each.
+ * A root that holds the leaked objects in more than one way is only listed with one of them.
+ *
+ * java HeapLeaks.java index dump.hprof indexDir
+ * java HeapLeaks.java query dump.hprof indexDir [--class full.Name] [--ignore reference]... [--fix-list]
+ *     [--max-nodes N] [--max-roots N]
+ *
+ * --ignore leaves a reference out of the search, to see what else holds the leaked objects. It can be repeated:
+ *   Class.field     static or instance field, in every object of the class. The package is optional
+ *   @address.field  field of one object, or @address[3] for the slot of one array
+ * --fix-list repeats that by itself: it blames one reference of the shortest path, ignores it and searches again until
+ * nothing holds the leaked objects. Which reference of a path to blame is a guess, --ignore overrides it.
+ *
+ * Without --class the leaked objects are the live weak references in the sets of AllTheLeaks' Trackable.
+ */
+public class HeapLeaks {
+    static final String TRACKER_SET = "dev.uncandango.alltheleaks.mixin.Trackable$2";
+    static final int SAMPLE = 6, MAGIC = 0x41544C33;
+
+    // ---- mapped files ----
+    static final class Mapped {
+        static final int SH = 30;
+        static final long MASK = (1L << SH) - 1;
+        final MappedByteBuffer[] m;
+        final long size;
+
+        Mapped(Path p, long createSize) throws IOException {
+            boolean rw = createSize >= 0;
+            try (var ch = rw ? FileChannel.open(p, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING,
+                    StandardOpenOption.READ, StandardOpenOption.WRITE) : FileChannel.open(p)) {
+                size = rw ? createSize : ch.size();
+                m = new MappedByteBuffer[(int) ((size + MASK) >> SH)];
+                for (int i = 0; i < m.length; i++)
+                    m[i] = ch.map(rw ? FileChannel.MapMode.READ_WRITE : FileChannel.MapMode.READ_ONLY, (long) i << SH,
+                            Math.min(1L << SH, size - ((long) i << SH)));
+            }
+        }
+
+        int u1(long p) { return m[(int) (p >> SH)].get((int) (p & MASK)) & 255; }
+        int u2(long p) { return u1(p) << 8 | u1(p + 1); }
+        int i4(long p) {
+            int o = (int) (p & MASK);
+            return o <= (1 << SH) - 4 ? m[(int) (p >> SH)].getInt(o) : u2(p) << 16 | u2(p + 2);
+        }
+        long i8(long p) {
+            int o = (int) (p & MASK);
+            return o <= (1 << SH) - 8 ? m[(int) (p >> SH)].getLong(o) : (long) i4(p) << 32 | i4(p + 4) & 0xffffffffL;
+        }
+        // only for files written with aligned values
+        void put4(long p, int v) { m[(int) (p >> SH)].putInt((int) (p & MASK), v); }
+        void put8(long p, long v) { m[(int) (p >> SH)].putLong((int) (p & MASK), v); }
+
+        void close() {
+            try {
+                var f = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe");
+                f.setAccessible(true);
+                var clean = f.getType().getMethod("invokeCleaner", ByteBuffer.class);
+                for (var b : m) clean.invoke(f.get(null), b);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+    }
+
+    /** long to long hash map, 0 is not a valid key */
+    static final class Longs {
+        long[] k = new long[1 << 12], v = new long[1 << 12];
+        int n;
+
+        static int h(long x, int len) { x *= 0x9E3779B97F4A7C15L; return (int) (x ^ x >>> 32) & len - 1; }
+        void put(long x, long y) {
+            if (x == 0) return;
+            if (n * 2 > k.length) {
+                long[] ok = k, ov = v;
+                k = new long[ok.length * 2]; v = new long[k.length]; n = 0;
+                for (int i = 0; i < ok.length; i++) if (ok[i] != 0) put(ok[i], ov[i]);
+            }
+            int i = h(x, k.length);
+            while (k[i] != 0 && k[i] != x) i = i + 1 & k.length - 1;
+            if (k[i] == 0) { k[i] = x; n++; }
+            v[i] = y;
+        }
+        long get(long x) {
+            if (x == 0) return -1;
+            for (int i = h(x, k.length); k[i] != 0; i = i + 1 & k.length - 1) if (k[i] == x) return v[i];
+            return -1;
+        }
+    }
+
+    static final class LongList {
+        long[] a = new long[1024];
+        int n;
+        void add(long x) { if (n == a.length) a = Arrays.copyOf(a, n * 2); a[n++] = x; }
+        long[] trim() { return Arrays.copyOf(a, n); }
+    }
+
+    static final class Cls {
+        long id, sup;
+        long[] fields; // name ids
+        byte[] types;
+        int[] refs; // offsets of the strong object fields in an instance record, super classes included
+        boolean tracker;
+        int num; // position in classList
+    }
+
+    static int size(int type) {
+        return switch (type) {
+            case 2, 7, 11 -> 8;
+            case 4, 8 -> 1;
+            case 5, 9 -> 2;
+            case 6, 10 -> 4;
+            default -> throw new IllegalStateException("type " + type);
+        };
+    }
+
+    final Path dir;
+    final Mapped d;
+    int n;
+    // one bit for each possible object address, in pages of 32 MB of heap. The object number is the rank of its bit
+    final HashMap<Long, long[]> pageMap = new HashMap<>();
+    long lastPage = -1;
+    long[] lastBits;
+    long[] pageKey;
+    long[][] pageBits;
+    int[][] pageRank;
+    long firstKey;
+    int[] pageOf;
+    boolean ascending = true;
+    long[] segStart, segEnd, sample; // sample: position of every 64th object in dump order
+    final Longs strings = new Longs(), classNames = new Longs();
+    final HashMap<Long, Cls> classes = new HashMap<>();
+    final ArrayList<Cls> classList = new ArrayList<>();
+    LongList classPos = new LongList();
+    // roots: object id, then class id and field name for statics, or 0 and the root type
+    LongList rootObj = new LongList(), rootA = new LongList(), rootB = new LongList();
+    int[] trackers = new int[0];
+    Mapped offs, edges, starts, kinds; // kinds: class number of every object, -1 for primitive arrays
+    long[] bucketBase;
+    int bucketShift;
+
+    HeapLeaks(Path dump, Path dir) throws IOException {
+        this.dir = dir;
+        d = new Mapped(dump, -1);
+    }
+
+    String string(long id) {
+        long p = strings.get(id);
+        if (p < 0) return "?";
+        byte[] b = new byte[d.i4(p + 5) - 8];
+        for (int i = 0; i < b.length; i++) b[i] = (byte) d.u1(p + 17 + i);
+        return new String(b, StandardCharsets.UTF_8);
+    }
+    String className(long id) { return string(classNames.get(id)).replace('/', '.'); }
+
+    // ---- pass 1 ----
+    void scan() {
+        long p = 0;
+        while (d.u1(p) != 0) p++;
+        if (d.i4(p + 1) != 8) throw new IllegalStateException("only dumps with 8 byte ids are supported");
+        p += 13;
+        LongList ss = new LongList(), se = new LongList(), sm = new LongList();
+        long prev = 0;
+        while (p < d.size) {
+            int tag = d.u1(p);
+            long len = d.i4(p + 5) & 0xffffffffL, q = p + 9, e = q + len;
+            if (tag == 1) strings.put(d.i8(q), p);
+            else if (tag == 2) classNames.put(d.i8(q + 4), d.i8(q + 16));
+            else if (tag == 0x0C || tag == 0x1C) {
+                ss.add(q); se.add(e);
+                while (q < e) {
+                    int t = d.u1(q);
+                    if (t >= 0x21 && t <= 0x23) {
+                        long id = d.i8(q + 1);
+                        if ((n & (1 << SAMPLE) - 1) == 0) sm.add(q);
+                        if (Long.compareUnsigned(id, prev) < 0) ascending = false;
+                        prev = id;
+                        mark(id);
+                        n++;
+                    } else if (t == 0x20) classPos.add(q);
+                    else root(t, q);
+                    q += recordSize(t, q);
+                }
+                if (q != e) throw new IllegalStateException("broken segment at " + p);
+            }
+            p = e;
+        }
+        segStart = ss.trim(); segEnd = se.trim(); sample = sm.trim();
+    }
+
+    void root(int t, long q) {
+        rootObj.add(d.i8(q + 1)); rootA.add(0); rootB.add(t);
+    }
+
+    long recordSize(int t, long q) {
+        switch (t) {
+            case 0x21: return 25 + (d.i4(q + 21) & 0xffffffffL);
+            case 0x22: return 25 + 8L * d.i4(q + 13);
+            case 0x23: return 18 + (long) d.i4(q + 13) * size(d.u1(q + 17));
+            case 0xFF, 5, 7: return 9;
+            case 1, 2, 3, 8: return 17;
+            case 4, 6: return 13;
+            case 0x20: {
+                long r = q + 65;
+                int c = d.u2(r);
+                r += 2;
+                for (int i = 0; i < c; i++) r += 3 + size(d.u1(r + 2));
+                c = d.u2(r);
+                r += 2;
+                for (int i = 0; i < c; i++) r += 9 + size(d.u1(r + 8));
+                return r + 2 + 9L * d.u2(r) - q;
+            }
+            default: throw new IllegalStateException("unknown record " + t + " at " + q);
+        }
+    }
+
+    void mark(long id) {
+        if ((id & 7) != 0 || id == 0) throw new IllegalStateException("unaligned object " + id);
+        long pg = id >>> 25;
+        if (pg != lastPage) { lastPage = pg; lastBits = pageMap.computeIfAbsent(pg, z -> new long[1 << 16]); }
+        int w = (int) (id >>> 9) & 0xffff;
+        long bit = 1L << (id >>> 3);
+        if ((lastBits[w] & bit) != 0) throw new IllegalStateException("duplicate object " + id);
+        lastBits[w] |= bit;
+    }
+
+    void rank() {
+        pageKey = pageMap.keySet().stream().mapToLong(z -> z).sorted().toArray();
+        pageBits = new long[pageKey.length][];
+        pageRank = new int[pageKey.length][1 << 13];
+        int r = 0;
+        for (int i = 0; i < pageKey.length; i++) {
+            long[] b = pageBits[i] = pageMap.get(pageKey[i]);
+            for (int w = 0; w < b.length; w++) {
+                if ((w & 7) == 0) pageRank[i][w >> 3] = r;
+                r += Long.bitCount(b[w]);
+            }
+        }
+        if (r != n) throw new IllegalStateException("found " + n + " objects but " + r + " addresses");
+        pageMap.clear();
+        lastBits = null;
+        firstKey = pageKey[0];
+        long span = pageKey[pageKey.length - 1] - firstKey + 1;
+        if (span > 1 << 24) throw new IllegalStateException("heap addresses too far apart");
+        pageOf = new int[(int) span];
+        Arrays.fill(pageOf, -1);
+        for (int i = 0; i < pageKey.length; i++) pageOf[(int) (pageKey[i] - firstKey)] = i;
+    }
+
+    /** number of the object at an address, -1 when there is none (null or a class) */
+    int ix(long id) {
+        long k = (id >>> 25) - firstKey;
+        if (id == 0 || k < 0 || k >= pageOf.length || (id & 7) != 0) return -1;
+        int pg = pageOf[(int) k];
+        if (pg < 0) return -1;
+        long[] b = pageBits[pg];
+        int w = (int) (id >>> 9) & 0xffff;
+        long bit = 1L << (id >>> 3);
+        if ((b[w] & bit) == 0) return -1;
+        int r = pageRank[pg][w >> 3] + Long.bitCount(b[w] & bit - 1);
+        for (int i = w & ~7; i < w; i++) r += Long.bitCount(b[i]);
+        return r;
+    }
+
+    void readClasses(boolean statics) {
+        for (int c = 0; c < classPos.n; c++) {
+            long q = classPos.a[c];
+            var k = new Cls();
+            k.id = d.i8(q + 1);
+            k.sup = d.i8(q + 13);
+            long r = q + 65;
+            int z = d.u2(r);
+            r += 2;
+            for (int i = 0; i < z; i++) r += 3 + size(d.u1(r + 2));
+            z = d.u2(r);
+            r += 2;
+            for (int i = 0; i < z; i++) {
+                int t = d.u1(r + 8);
+                if (statics && t == 2 && d.i8(r + 9) != 0) { rootObj.add(d.i8(r + 9)); rootA.add(k.id); rootB.add(d.i8(r)); }
+                r += 9 + size(t);
+            }
+            z = d.u2(r);
+            r += 2;
+            k.fields = new long[z];
+            k.types = new byte[z];
+            for (int i = 0; i < z; i++, r += 9) { k.fields[i] = d.i8(r); k.types[i] = (byte) d.u1(r + 8); }
+            k.num = c;
+            classList.add(k);
+            classes.put(k.id, k);
+        }
+        for (var k : classes.values()) {
+            int[] f = new int[16];
+            int c = 0, p = 25;
+            for (var s = k; s != null; s = classes.get(s.sup)) {
+                // referent, queue, next and discovered of references are not strong
+                boolean ref = className(s.id).equals("java.lang.ref.Reference");
+                for (byte t : s.types) {
+                    if (t == 2 && !ref) { if (c == f.length) f = Arrays.copyOf(f, c * 2); f[c++] = p; }
+                    p += size(t);
+                }
+            }
+            k.refs = Arrays.copyOf(f, c);
+            k.tracker = className(k.id).equals(TRACKER_SET);
+        }
+    }
+
+    // ---- walking object records from a sample ----
+    final class Walker {
+        long p;
+        int seg;
+
+        Walker(long start) {
+            p = start;
+            int i = Arrays.binarySearch(segStart, start);
+            seg = i >= 0 ? i : -i - 2;
+        }
+        /** moves to the object record at p or after it */
+        long object() {
+            while (true) {
+                if (p >= segEnd[seg]) { p = segStart[++seg]; continue; }
+                int t = d.u1(p);
+                if (t >= 0x21 && t <= 0x23) return p;
+                p += recordSize(t, p);
+            }
+        }
+        void skip() { p += recordSize(d.u1(p), p); }
+    }
+
+    long offset(int i) {
+        if (!ascending) return offs.i8(8L * i);
+        var w = new Walker(sample[i >>> SAMPLE]);
+        for (int j = i & (1 << SAMPLE) - 1; j > 0; j--) { w.object(); w.skip(); }
+        return w.object();
+    }
+
+    interface Block { void run(int thread, int block) throws Exception; }
+
+    static void parallel(int threads, int blocks, Block b) throws Exception {
+        var next = new AtomicInteger();
+        var error = new AtomicReference<Throwable>();
+        var ts = new Thread[threads];
+        for (int t = 0; t < threads; t++) {
+            int me = t;
+            ts[t] = new Thread(() -> {
+                try {
+                    for (int i; error.get() == null && (i = next.getAndIncrement()) < blocks;) b.run(me, i);
+                } catch (Throwable e) { error.compareAndSet(null, e); }
+            });
+            ts[t].start();
+        }
+        for (var t : ts) t.join();
+        if (error.get() != null) throw new IllegalStateException(error.get());
+    }
+
+    // ---- pass 2 ----
+    static final int BUF = 1 << 16;
+    int bucketOf(int target) { return target >>> bucketShift; }
+    static long mix(int s, int t) { long x = ((long) s << 32 | t) * 0x9E3779B97F4A7C15L; return x ^ x >>> 29; }
+
+    void index(int threads) throws Exception {
+        Files.createDirectories(dir);
+        scan();
+        phase("1 scan: find every object");
+        rank();
+        readClasses(true);
+        if (!ascending) {
+            offs = new Mapped(dir.resolve("offsets"), 8L * n);
+            parallel(threads, sample.length, (t, b) -> {
+                var w = new Walker(sample[b]);
+                for (int i = Math.min(1 << SAMPLE, n - (b << SAMPLE)); i > 0; i--) { long o = w.object(); offs.put8(8L * ix(d.i8(o + 1)), o); w.skip(); }
+            });
+        }
+        phase("  address index and classes");
+
+        bucketShift = Math.max(0, 32 - Integer.numberOfLeadingZeros(Math.max(1, n - 1)) - 8);
+        int buckets = bucketOf(n - 1) + 1;
+        kinds = new Mapped(dir.resolve("kinds"), 4L * n);
+        var tmp = dir.resolve("edges.tmp");
+        var blocks = new ArrayList<LongList>();
+        var lens = new ArrayList<LongList>();
+        for (int i = 0; i < buckets; i++) { blocks.add(new LongList()); lens.add(new LongList()); }
+        var end = new AtomicLong();
+        var sumOut = new AtomicLong();
+        var found = new TreeSet<Integer>();
+        int per = 1 << 12, jobs = (sample.length + per - 1) / per;
+        try (var ch = FileChannel.open(tmp, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
+            var bufs = new ByteBuffer[threads][buckets];
+            class Out {
+                void flush(int t, int b) throws IOException {
+                    var o = bufs[t][b];
+                    if (o == null || o.position() == 0) return;
+                    o.flip();
+                    int len = o.limit();
+                    long at = end.getAndAdd(len);
+                    synchronized (blocks.get(b)) { blocks.get(b).add(at); lens.get(b).add(len); }
+                    while (o.hasRemaining()) at += ch.write(o, at);
+                    o.clear();
+                }
+                long edge(int t, int s, int target) throws IOException {
+                    int b = bucketOf(target);
+                    var o = bufs[t][b];
+                    if (o == null) o = bufs[t][b] = ByteBuffer.allocateDirect(BUF);
+                    o.putInt(target).putInt(s);
+                    if (!o.hasRemaining()) flush(t, b);
+                    return mix(s, target);
+                }
+            }
+            var out = new Out();
+            parallel(threads, jobs, (t, job) -> {
+                int from = job * per;
+                long left = Math.min((long) per << SAMPLE, n - ((long) from << SAMPLE)), sum = 0;
+                var w = new Walker(sample[from]);
+                for (; left > 0; left--, w.skip()) {
+                    long o = w.object();
+                    int tag = d.u1(o);
+                    int me = ix(d.i8(o + 1));
+                    var k = tag == 0x23 ? null : classes.get(d.i8(o + (tag == 0x22 ? 17 : 13)));
+                    kinds.put4(4L * me, k == null ? -1 : k.num);
+                    if (tag == 0x23) continue;
+                    if (tag == 0x22) {
+                        int c = d.i4(o + 13);
+                        for (int j = 0; j < c; j++) { int x = ix(d.i8(o + 25 + 8L * j)); if (x >= 0) sum += out.edge(t, me, x); }
+                    } else {
+                        if (k.tracker) synchronized (found) { found.add(me); }
+                        for (int f : k.refs) { int x = ix(d.i8(o + f)); if (x >= 0) sum += out.edge(t, me, x); }
+                    }
+                }
+                sumOut.addAndGet(sum);
+            });
+            for (int t = 0; t < threads; t++) for (int b = 0; b < buckets; b++) out.flush(t, b);
+        }
+        trackers = found.stream().mapToInt(z -> z).toArray();
+        phase("2 write references");
+
+        long total = end.get() / 8;
+        bucketBase = new long[buckets + 1];
+        for (int b = 0; b < buckets; b++) { long s = 0; for (int i = 0; i < lens.get(b).n; i++) s += lens.get(b).a[i]; bucketBase[b + 1] = bucketBase[b] + s / 8; }
+        edges = new Mapped(dir.resolve("edges"), 4 * total);
+        starts = new Mapped(dir.resolve("starts"), 4L * n);
+        var in = new Mapped(tmp, -1);
+        var sumIn = new AtomicLong();
+        parallel(threads, buckets, (t, b) -> {
+            int lo = b << bucketShift, cnt = Math.min(1 << bucketShift, n - lo);
+            if (bucketBase[b + 1] - bucketBase[b] > Integer.MAX_VALUE) throw new IllegalStateException("bucket too large");
+            int[] pos = new int[cnt + 1];
+            LongList at = blocks.get(b), ln = lens.get(b);
+            for (int i = 0; i < at.n; i++) for (long p = at.a[i], e = p + ln.a[i]; p < e; p += 8) pos[in.i4(p) - lo + 1]++;
+            for (int i = 0; i < cnt; i++) { pos[i + 1] += pos[i]; starts.put4(4L * (lo + i), pos[i]); }
+            long sum = 0;
+            for (int i = 0; i < at.n; i++) for (long p = at.a[i], e = p + ln.a[i]; p < e; p += 8) {
+                int x = in.i4(p), s = in.i4(p + 4);
+                edges.put4(4 * (bucketBase[b] + pos[x - lo]++), s);
+                sum += mix(s, x);
+            }
+            sumIn.addAndGet(sum);
+        });
+        in.close();
+        Files.delete(tmp);
+        if (sumIn.get() != sumOut.get()) throw new IllegalStateException("references changed while sorting");
+        save();
+        phase("3 sort references by target");
+        System.out.printf("INDEX objects %d, references %d, roots %d, classes %d, ascending %s, files %.2f GB, temporary %.2f GB%n", n, total,
+                rootObj.n, classes.size(), ascending, (4 * total + 8L * n + (ascending ? 0 : 8L * n) + Files.size(dir.resolve("meta"))) / 1e9, end.get() / 1e9);
+    }
+
+    static void longs(DataOutputStream o, long[] a, int n) throws IOException {
+        o.writeInt(n);
+        var b = ByteBuffer.allocate(8 * 8192);
+        for (int i = 0; i < n; i++) { b.putLong(a[i]); if (!b.hasRemaining() || i == n - 1) { o.write(b.array(), 0, b.position()); b.clear(); } }
+    }
+    static long[] longs(DataInputStream in) throws IOException {
+        long[] a = new long[in.readInt()];
+        byte[] b = new byte[8 * 8192];
+        for (int i = 0; i < a.length;) {
+            int c = Math.min(8192, a.length - i);
+            in.readFully(b, 0, c * 8);
+            ByteBuffer.wrap(b, 0, c * 8).asLongBuffer().get(a, i, c);
+            i += c;
+        }
+        return a;
+    }
+
+    void save() throws IOException {
+        try (var o = new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(dir.resolve("meta")), 1 << 20))) {
+            o.writeInt(MAGIC); o.writeLong(d.size); o.writeInt(n); o.writeBoolean(ascending); o.writeInt(bucketShift);
+            for (var a : List.of(segStart, segEnd, sample, bucketBase, strings.k, strings.v, classNames.k, classNames.v, pageKey)) longs(o, a, a.length);
+            for (var l : List.of(classPos, rootObj, rootA, rootB)) longs(o, l.a, l.n);
+            longs(o, Arrays.stream(trackers).asLongStream().toArray(), trackers.length);
+            for (var b : pageBits) longs(o, b, b.length);
+        }
+    }
+
+    static LongList list(long[] a) { var l = new LongList(); l.a = a; l.n = a.length; return l; }
+
+    void load() throws IOException {
+        try (var in = new DataInputStream(new BufferedInputStream(Files.newInputStream(dir.resolve("meta")), 1 << 20))) {
+            if (in.readInt() != MAGIC || in.readLong() != d.size) throw new IllegalStateException("the index belongs to another dump");
+            n = in.readInt(); ascending = in.readBoolean(); bucketShift = in.readInt();
+            segStart = longs(in); segEnd = longs(in); sample = longs(in); bucketBase = longs(in);
+            strings.k = longs(in); strings.v = longs(in); classNames.k = longs(in); classNames.v = longs(in);
+            long[] keys = longs(in);
+            classPos = list(longs(in)); rootObj = list(longs(in)); rootA = list(longs(in)); rootB = list(longs(in));
+            trackers = Arrays.stream(longs(in)).mapToInt(z -> (int) z).toArray();
+            for (long k : keys) pageMap.put(k, longs(in));
+        }
+        rank();
+        readClasses(false);
+        edges = new Mapped(dir.resolve("edges"), -1);
+        starts = new Mapped(dir.resolve("starts"), -1);
+        kinds = new Mapped(dir.resolve("kinds"), -1);
+        if (!ascending) offs = new Mapped(dir.resolve("offsets"), -1);
+    }
+
+    // ---- query ----
+    long first(int i) { return bucketBase[bucketOf(i)] + starts.i4(4L * i); }
+    long last(int i) { return i + 1 < n && bucketOf(i + 1) == bucketOf(i) ? first(i + 1) : bucketBase[bucketOf(i) + 1]; }
+
+    String name(int i) {
+        int k = kinds.i4(4L * i);
+        return k < 0 ? "primitive[]" : className(classList.get(k).id);
+    }
+    static String simple(String s) { return s.substring(s.lastIndexOf('.') + 1);  }
+
+    /** a field or array slot of holder, declared is null for a slot. A static has no holder */
+    record Ref(int holder, Cls declared, long nameId, int slot) { }
+
+    String text(Ref r) { return r.declared == null ? "[" + r.slot + "]" : "." + string(r.nameId); }
+    String full(Ref r) { return r.holder < 0 ? className(r.declared.id) + text(r) : name(r.holder) + text(r); }
+    String exact(Ref r) { return "@" + Long.toHexString(d.i8(offset(r.holder) + 1)) + text(r); }
+
+    // ---- ignored references ----
+    final HashMap<Integer, Set<Long>> ignoredFields = new HashMap<>(); // class number to declaring class number and name
+    final HashMap<Integer, Set<String>> ignoredExact = new HashMap<>(); // object to its fields and slots
+    final Set<String> ignoredRoots = new HashSet<>(); // names given by rootName, with the object when it is not a static
+    final HashMap<String, Long> fieldNumbers = new HashMap<>();
+
+    long fieldKey(Cls declared, long nameId) { return (long) declared.num << 32 | fieldNumbers.computeIfAbsent(string(nameId), z -> (long) fieldNumbers.size()); }
+
+    boolean isIgnored(Ref r, Set<Long> fields, Set<String> exact) {
+        return exact != null && exact.contains(text(r)) || fields != null && r.declared != null && fields.contains(fieldKey(r.declared, r.nameId));
+    }
+
+    /** the first reference from holder to target that is not ignored, or null. Checked in the dump itself */
+    Ref ref(int holder, int target) {
+        var fields = ignoredFields.get(kinds.i4(4L * holder));
+        var exact = ignoredExact.get(holder);
+        long o = offset(holder), id = d.i8(offset(target) + 1);
+        boolean any = false;
+        if (d.u1(o) == 0x22) {
+            for (int j = 0, c = d.i4(o + 13); j < c; j++) if (d.i8(o + 25 + 8L * j) == id) {
+                any = true;
+                var r = new Ref(holder, null, 0, j);
+                if (!isIgnored(r, fields, exact)) return r;
+            }
+        } else {
+            long p = o + 25;
+            for (var s = classes.get(d.i8(o + 13)); s != null; s = classes.get(s.sup))
+                for (int j = 0; j < s.types.length; j++) {
+                    if (s.types[j] == 2 && d.i8(p) == id) {
+                        any = true;
+                        var r = new Ref(holder, s, s.fields[j], -1);
+                        if (!isIgnored(r, fields, exact)) return r;
+                    }
+                    p += size(s.types[j]);
+                }
+        }
+        if (!any) throw new IllegalStateException("wrong index: " + name(holder) + " does not point to " + name(target));
+        return null;
+    }
+
+    boolean blocked(int holder, int target) {
+        if (ignoredFields.isEmpty() && ignoredExact.isEmpty()) return false;
+        return (ignoredExact.containsKey(holder) || ignoredFields.containsKey(kinds.i4(4L * holder))) && ref(holder, target) == null;
+    }
+
+    boolean extendsFrom(Cls c, Cls base) {
+        for (; c != null; c = classes.get(c.sup)) if (c == base) return true;
+        return false;
+    }
+
+    void ignore(String s) {
+        int cutAt = Math.max(s.lastIndexOf('.'), s.startsWith("@") ? s.indexOf('[') : -1);
+        if (cutAt < 1) throw new IllegalArgumentException("not a reference: " + s);
+        String owner = s.substring(0, cutAt), field = s.substring(s.charAt(cutAt) == '.' ? cutAt + 1 : cutAt);
+        if (s.startsWith("@")) {
+            int i = ix(Long.parseLong(owner.substring(1), 16));
+            if (i < 0) throw new IllegalArgumentException("no object at " + owner);
+            ignoredExact.computeIfAbsent(i, z -> new HashSet<>()).add(s.substring(cutAt));
+            return;
+        }
+        boolean any = false;
+        for (var c : classList) {
+            var cn = className(c.id);
+            if (!cn.equals(owner) && !simple(cn).equals(owner)) continue;
+            for (int r = 0; r < rootObj.n; r++) if (rootA.a[r] == c.id && string(rootB.a[r]).equals(field)) { ignoredRoots.add(rootName(r)); any = true; }
+            for (var dc = c; dc != null; dc = classes.get(dc.sup))
+                for (int j = 0; j < dc.fields.length; j++) if (dc.types[j] == 2 && string(dc.fields[j]).equals(field)) { ignoreField(c, dc, dc.fields[j]); any = true; }
+        }
+        if (!any) throw new IllegalArgumentException("no class has a set reference " + s);
+    }
+
+    void ignoreField(Cls c, Cls declared, long nameId) {
+        for (var k : classList) if (extendsFrom(k, c)) ignoredFields.computeIfAbsent(k.num, z -> new HashSet<>()).add(fieldKey(declared, nameId));
+    }
+
+    long value(int i, String field) {
+        long o = offset(i), p = o + 25;
+        for (var s = classes.get(d.i8(o + 13)); s != null; s = classes.get(s.sup))
+            for (int j = 0; j < s.types.length; j++) { if (s.types[j] == 2 && string(s.fields[j]).equals(field)) return d.i8(p); p += size(s.types[j]); }
+        throw new IllegalStateException("no field " + field + " in " + name(i));
+    }
+
+    Set<Integer> tracked() {
+        var r = new TreeSet<Integer>();
+        for (int s : trackers) {
+            int a = ix(value(s, "key"));
+            if (a < 0) continue;
+            long o = offset(a);
+            for (int j = 0, c = d.i4(o + 13); j < c; j++) {
+                int w = ix(d.i8(o + 25 + 8L * j));
+                int x = w < 0 ? -1 : ix(value(w, "referent"));
+                if (x >= 0) r.add(x);
+            }
+        }
+        return r;
+    }
+
+    Set<Integer> ofClass(String cls) throws Exception {
+        long id = 0;
+        for (var k : classes.values()) if (className(k.id).equals(cls)) id = k.id;
+        if (id == 0) throw new IllegalStateException("no class " + cls);
+        int want = classes.get(id).num;
+        var r = new TreeSet<Integer>();
+        for (int i = 0; i < n; i++) if (kinds.i4(4L * i) == want) r.add(i);
+        return r;
+    }
+
+    static final String[] ROOTS = { "?", "JNI global", "JNI local", "stack", "native stack", "system class", "thread block", "monitor", "thread" };
+
+    String rootName(int r) {
+        long t = rootB.a[r];
+        return rootA.a[r] != 0 ? "STATIC " + className(rootA.a[r]) + "." + string(t) : "ROOT " + (t < ROOTS.length ? ROOTS[(int) t] : "unknown");
+    }
+
+    Longs rootsOf; // object to its last root, prevRoot links the others
+    int[] prevRoot;
+
+    void query(String cls, List<String> ignored, boolean fixList, int maxNodes, int maxRoots) throws Exception {
+        load();
+        ignored.forEach(this::ignore);
+        phase("load index");
+        var leaked = cls == null ? tracked() : ofClass(cls);
+        phase("find leaked objects");
+        var count = new TreeMap<String, Integer>();
+        for (int i : leaked) count.merge(name(i), 1, Integer::sum);
+        System.out.println("LEAKED " + leaked.size() + " objects" + (cls == null ? " in " + trackers.length + " tracker sets" : ""));
+        count.forEach((k, v) -> System.out.println("  " + v + " " + k));
+        rootsOf = new Longs();
+        prevRoot = new int[rootObj.n];
+        for (int r = 0; r < rootObj.n; r++) {
+            int x = ix(rootObj.a[r]);
+            if (x < 0) continue;
+            long old = rootsOf.get(x + 1L);
+            prevRoot[r] = (int) old;
+            rootsOf.put(x + 1L, r);
+        }
+        if (fixList) { fixList(leaked, maxNodes); return; }
+        // breadth first and backwards, so the first path found to a root is the shortest one
+        var seen = new Longs(); // object to its position in the queue
+        int[] q = new int[1 << 12], next = new int[1 << 12]; // next: queue position one step closer to the leaked object
+        int h = 0, t = 0;
+        for (int i : leaked) {
+            if (t == q.length) { q = Arrays.copyOf(q, t * 2); next = Arrays.copyOf(next, t * 2); }
+            seen.put(i + 1L, t); next[t] = -1; q[t++] = i;
+        }
+        var direct = new HashSet<Integer>();
+        var found = new LinkedHashMap<String, Integer>();
+        // Roots that only get there through an object another root holds directly, such as the Minecraft instance
+        var also = new TreeMap<Integer, Set<String>>();
+        var names = new HashSet<String>();
+        boolean cut = false;
+        search:
+        while (h < t) {
+            int i = q[h];
+            int via = -1;
+            if (rootsOf.get(i + 1L) >= 0) for (int c = next[h]; c >= 0; c = next[c]) if (rootsOf.get(q[c] + 1L) >= 0) via = c;
+            for (int r = (int) rootsOf.get(i + 1L); r >= 0; r = prevRoot[r]) {
+                var root = rootName(r) + (rootA.a[r] == 0 ? " " + name(i) : "");
+                if (ignoredRoots.contains(root) || !names.add(root)) continue;
+                if (via < 0 && !found.containsValue(h)) found.put(root, h);
+                else also.computeIfAbsent(via < 0 ? h : via, z -> new LinkedHashSet<>()).add(root);
+            }
+            if (found.size() >= maxRoots || names.size() >= 10 * maxRoots) { cut = true; break; }
+            for (long e = first(i), z = last(i); e < z; e++) {
+                int s = edges.i4(4 * e);
+                if (h < leaked.size() && !leaked.contains(s)) direct.add(s);
+                if (seen.get(s + 1L) >= 0 || blocked(s, i)) continue;
+                if (t >= maxNodes) { cut = true; break search; }
+                if (t == q.length) { q = Arrays.copyOf(q, t * 2); next = Arrays.copyOf(next, t * 2); }
+                seen.put(s + 1L, t); next[t] = h; q[t++] = s;
+            }
+            h++;
+        }
+        phase("walk back to the roots");
+        for (var f : found.entrySet()) {
+            var sb = new StringBuilder();
+            int steps = 0;
+            for (int c = f.getValue(); c >= 0; c = next[c], steps++) {
+                sb.append(steps == 0 ? "" : " -> ").append(simple(name(q[c])));
+                if (next[c] >= 0) sb.append(text(ref(q[c], q[next[c]])));
+            }
+            System.out.println("HOLDER " + f.getKey() + "\n     " + sb);
+            var more = also.getOrDefault(f.getValue(), Set.of());
+            if (!more.isEmpty()) System.out.println("     also held by " + more.size() + " more: " + String.join(", ", more.stream().limit(5).toList()) + (more.size() > 5 ? ", ..." : ""));
+        }
+        phase("print paths");
+        System.out.printf("QUERY holders %d, roots %d, direct holders %d, objects visited %d, %s%n", found.size(), names.size(), direct.size(), t,
+                cut ? "STOPPED at a limit, there are more holders" : "complete: every root was found");
+        if (System.getProperty("direct") != null) {
+            var ids = new TreeSet<Long>();
+            for (int i : direct) ids.add(d.i8(offset(i) + 1));
+            Files.write(Path.of(System.getProperty("direct")), ids.stream().map(Long::toHexString).toList());
+        }
+    }
+
+    // ---- fix list ----
+    /** the shortest path from a root to a leaked object */
+    record Path1(int root, int[] objects) { }
+
+    boolean cut;
+
+    /** null when no root reaches the leaked objects, or when the search was cut */
+    Path1 shortest(Set<Integer> leaked, int maxNodes) {
+        cut = false;
+        var seen = new Longs();
+        int[] q = new int[1 << 12], next = new int[1 << 12];
+        int t = 0;
+        for (int i : leaked) {
+            if (t == q.length) { q = Arrays.copyOf(q, t * 2); next = Arrays.copyOf(next, t * 2); }
+            seen.put(i + 1L, t); next[t] = -1; q[t++] = i;
+        }
+        for (int h = 0; h < t; h++) {
+            int i = q[h];
+            for (int r = (int) rootsOf.get(i + 1L); r >= 0; r = prevRoot[r]) {
+                if (ignoredRoots.contains(rootName(r) + (rootA.a[r] == 0 ? " " + name(i) : ""))) continue;
+                int len = 0;
+                for (int c = h; c >= 0; c = next[c]) len++;
+                int[] path = new int[len];
+                len = 0;
+                for (int c = h; c >= 0; c = next[c]) path[len++] = q[c];
+                return new Path1(r, path);
+            }
+            for (long e = first(i), z = last(i); e < z; e++) {
+                int s = edges.i4(4 * e);
+                if (seen.get(s + 1L) >= 0 || blocked(s, i)) continue;
+                if (t >= maxNodes) { cut = true; return null; }
+                if (t == q.length) { q = Arrays.copyOf(q, t * 2); next = Arrays.copyOf(next, t * 2); }
+                seen.put(s + 1L, t); next[t] = h; q[t++] = s;
+            }
+        }
+        return null;
+    }
+
+    static final String[] LIBRARIES = { "java.", "javax.", "jdk.", "sun.", "com.sun.", "com.google.", "it.unimi.", "org.apache.", "org.joml.", "org.lwjgl.",
+            "org.slf4j.", "org.spongepowered.", "com.llamalad7.", "io.netty.", "kotlin.", "kotlinx.", "scala.", "com.github.benmanes." };
+    static final String[] GAME = { "net.minecraft.", "com.mojang.", "net.minecraftforge.", "net.neoforged.", "cpw.mods.", "net.fabricmc." };
+
+    static boolean in(String s, String[] list) { for (var l : list) if (s.startsWith(l)) return true; return s.indexOf('.') < 0; }
+
+    /** 2: the field belongs to a mod, also when a mixin added it to a game class. 1: to the game. 0: to a library or an array */
+    int owner(Ref r) {
+        if (r.declared == null) return 0;
+        String c = className(r.declared.id), f = string(r.nameId);
+        if (in(c, LIBRARIES)) return 0;
+        if (!in(c, GAME)) return 2;
+        return f.indexOf('$') > 0 && !f.startsWith("this$") && !f.startsWith("val$") && !f.startsWith("arg$") ? 2 : 1;
+    }
+
+    /** objects that are meant to live as long as the game, so the reference to them is not the mistake */
+    boolean service(int i, int[] instances) {
+        int k = kinds.i4(4L * i);
+        if (k < 0) return false;
+        var c = className(classList.get(k).id);
+        if (!in(c, LIBRARIES) && !in(c, GAME) && !c.endsWith("[]") && !c.startsWith("[") && instances[k] == 1) return true;
+        for (int r = (int) rootsOf.get(i + 1L); r >= 0; r = prevRoot[r])
+            if (rootA.a[r] != 0 && extendsFrom(classList.get(k), classes.get(rootA.a[r]))) return true;
+        return false;
+    }
+
+    /** The reference of a path to fix, nearest to the root. Prefers fields of mods that do not point to a service */
+    int blame(List<Ref> refs, int[] targets, int[] instances) {
+        for (int want = 2; want > 0; want--) {
+            int last = -1;
+            for (int i = 0; i < refs.size(); i++) {
+                if (refs.get(i) == null || owner(refs.get(i)) != want) continue;
+                last = i;
+                if (i == refs.size() - 1 || !service(targets[i], instances)) return i;
+            }
+            if (last >= 0) return last;
+        }
+        return refs.size() - 1;
+    }
+
+    record Fix(String text, String path, Runnable apply) { }
+
+    Fix fix(Path1 p, int[] instances) {
+        // refs.get(0) is the static, or null for other roots. refs.get(i) points to objects[i]
+        var refs = new ArrayList<Ref>();
+        refs.add(rootA.a[p.root] == 0 ? null : new Ref(-1, classes.get(rootA.a[p.root]), rootB.a[p.root], -1));
+        for (int i = 1; i < p.objects.length; i++) refs.add(ref(p.objects[i - 1], p.objects[i]));
+        int b = blame(refs, p.objects, instances);
+        String root = rootName(p.root) + (rootA.a[p.root] == 0 ? " " + name(p.objects[0]) : "");
+        var sb = new StringBuilder(b == 0 ? "**" + root + "**" : root);
+        for (int i = 1; i < p.objects.length; i++) sb.append(i == b ? " -> **" : " -> ").append(simple(name(p.objects[i - 1]))).append(text(refs.get(i))).append(i == b ? "**" : "");
+        sb.append(" -> ").append(simple(name(p.objects[p.objects.length - 1])));
+        var r = refs.get(b);
+        if (r == null || r.holder < 0) return new Fix(root, sb.toString(), () -> ignoredRoots.add(root));
+        if (owner(r) == 0) return new Fix(full(r) + "  only in " + exact(r), sb.toString(), () -> ignoredExact.computeIfAbsent(r.holder, z -> new HashSet<>()).add(text(r)));
+        return new Fix(className(r.declared.id) + text(r), sb.toString(), () -> ignoreField(r.declared, r.declared, r.nameId));
+    }
+
+    void fixList(Set<Integer> leaked, int maxNodes) {
+        int[] instances = new int[classList.size()];
+        for (int i = 0; i < n; i++) { int k = kinds.i4(4L * i); if (k >= 0) instances[k]++; }
+        phase("count instances");
+        var fields = copy(ignoredFields);
+        var exact = copy(ignoredExact);
+        var roots = Set.copyOf(ignoredRoots);
+        var fixes = new ArrayList<Fix>();
+        int searches = 0;
+        boolean stopped = false;
+        while (true) {
+            var p = shortest(leaked, maxNodes);
+            searches++;
+            if (p == null) { stopped = cut; break; }
+            if (fixes.size() == 200) { stopped = true; break; }
+            var f = fix(p, instances);
+            fixes.add(f);
+            f.apply.run();
+        }
+        phase("search and ignore, " + searches + " times");
+        // a later fix can make an earlier one unnecessary: leave each out and see if something still gets through
+        if (!stopped) for (int i = fixes.size() - 1; i >= 0 && fixes.size() > 1; i--) {
+            var f = fixes.remove(i);
+            reset(fields, exact, roots, fixes);
+            if (shortest(leaked, maxNodes) != null || cut) fixes.add(i, f);
+        }
+        reset(fields, exact, roots, fixes);
+        boolean free = !stopped && shortest(leaked, maxNodes) == null && !cut;
+        phase("leave out what is not needed");
+        int c = 0;
+        System.out.println("The paths are real, but which reference to blame (between **) is a GUESS. From the second one on, each is only what");
+        System.out.println("is left if the guesses before it are right. Use --ignore to try another reference.");
+        for (var f : fixes) System.out.println("FIX " + ++c + (c == 1 ? " (guess) " : " (guess, if the ones before are fixed) ") + f.text + "\n     " + f.path);
+        System.out.println("FIXLIST " + fixes.size() + " guessed references, " + (free ? "checked in this dump: with all of them ignored nothing holds the leaked objects"
+                : "INCOMPLETE: stopped at a limit, something can still hold the leaked objects"));
+    }
+
+    static <K, V> HashMap<K, Set<V>> copy(Map<K, Set<V>> m) {
+        var r = new HashMap<K, Set<V>>();
+        m.forEach((k, v) -> r.put(k, new HashSet<>(v)));
+        return r;
+    }
+
+    void reset(Map<Integer, Set<Long>> fields, Map<Integer, Set<String>> exact, Set<String> roots, List<Fix> fixes) {
+        ignoredFields.clear(); ignoredFields.putAll(copy(fields));
+        ignoredExact.clear(); ignoredExact.putAll(copy(exact));
+        ignoredRoots.clear(); ignoredRoots.addAll(roots);
+        for (var f : fixes) f.apply.run();
+    }
+
+    // ---- metrics ----
+    static final long T0 = System.nanoTime();
+    static long last = T0;
+
+    static long peak() {
+        long s = 0;
+        for (var p : ManagementFactory.getMemoryPoolMXBeans()) if (p.getType() == MemoryType.HEAP) s += p.getPeakUsage().getUsed();
+        return s >> 20;
+    }
+    static void phase(String s) {
+        long t = System.nanoTime();
+        System.out.printf("PHASE %-32s %7.1fs  peak heap %5d MB%n", s, (t - last) / 1e9, peak());
+        last = t;
+    }
+
+    public static void main(String[] a) throws Exception {
+        if (a.length < 3) { System.err.println("index|query dump.hprof indexDir [--class full.Name] [--ignore reference]... [--fix-list] [--max-nodes N] [--max-roots N]"); System.exit(2); }
+        String cls = null;
+        int nodes = 1_500_000, roots = 60;
+        var ignored = new ArrayList<String>();
+        boolean fixList = false;
+        for (int i = 3; i < a.length; i++) switch (a[i]) {
+            case "--class" -> cls = a[++i];
+            case "--ignore" -> ignored.add(a[++i]);
+            case "--fix-list" -> fixList = true;
+            case "--max-nodes" -> nodes = Integer.parseInt(a[++i]);
+            case "--max-roots" -> roots = Integer.parseInt(a[++i]);
+            default -> throw new IllegalArgumentException(a[i]);
+        }
+        var x = new HeapLeaks(Path.of(a[1]), Path.of(a[2]));
+        if (a[0].equals("index")) x.index(Math.min(4, Runtime.getRuntime().availableProcessors()));
+        else if (a[0].equals("query")) x.query(cls, ignored, fixList, nodes, roots);
+        else throw new IllegalArgumentException(a[0]);
+        System.out.printf("TOTAL %.1fs, max heap allowed %d MB%n", (System.nanoTime() - T0) / 1e9, Runtime.getRuntime().maxMemory() >> 20);
+    }
+}
