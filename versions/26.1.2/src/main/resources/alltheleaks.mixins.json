@@ -15,8 +15,11 @@
     "debug.accessor.ChunkMapAccessor",
     "debug.accessor.ChunkMapDistanceManagerAccessor",
     "debug.accessor.LevelAccessor",
+    "main.AbstractMultiblockMixin",
     "main.ChunkAccessMixin",
+    "main.ChunkGeneratorHeightCacheMixin",
     "main.EntityTickListMixin",
+    "main.KubeJSContextFactoryMixin",
     "main.LevelMixin",
     "main.MinecraftServerMixin",
     "main.ModernFixSparkPluginMixin",
@@ -24,6 +27,7 @@
     "main.PlayerMixin",
     "main.SavedDataMixin",
     "main.ServerPlayerMixin",
+    "main.accessor.ContextFactoryAccessor",
     "main.accessor.PlayerAdvancementsAccessor"
   ],
   "injectors": {
