@@ -306,6 +306,10 @@ legacyForge.runs.configureEach {
 val modClientRuntimeOnly: Configuration = obfuscation.createRemappingConfiguration(configurations.getByName("clientRuntimeOnly"))
 
 dependencies {
+    // The heap dump analyzer of /atl find_leaks
+    jarJar(project(":heapleaks"))
+    implementation(project(":heapleaks"))
+
     // the f?
     compileOnly("org.jetbrains:annotations:24.1.0")
     // Lombok for Greg

@@ -14,6 +14,7 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 rootProject.name = "AllTheLeaks"
+include(":heapleaks")
 dependencyResolutionManagement {
     versionCatalogs {
         create("mods1201") {

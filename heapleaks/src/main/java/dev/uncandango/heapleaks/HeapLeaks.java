@@ -1,12 +1,37 @@
-import java.io.*;
+package dev.uncandango.heapleaks;
+
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.io.UncheckedIOException;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
 import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryType;
-import java.nio.*;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.*;
-import java.util.*;
-import java.util.concurrent.atomic.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Finds what holds leaked objects in an HPROF heap dump, without loading the reference graph in memory.
@@ -15,8 +40,10 @@ import java.util.concurrent.atomic.*;
  * query: walks backwards from the leaked objects to every gc root that reaches them, with the shortest path of each.
  * A root that holds the leaked objects in more than one way is only listed with one of them.
  *
- * java HeapLeaks.java index dump.hprof indexDir
- * java HeapLeaks.java query dump.hprof indexDir [--class full.Name] [--ignore reference]... [--fix-list]
+ * Only uses the JDK, because /atl find_leaks of AllTheLeaks runs it in its own process. It also works by itself:
+ * java -jar heapleaks.jar report dump.hprof indexDir report.txt [--threads N] [--delete]
+ * java -jar heapleaks.jar index dump.hprof indexDir
+ * java -jar heapleaks.jar query dump.hprof indexDir [--class full.Name] [--ignore reference]... [--fix-list]
  *     [--max-nodes N] [--max-roots N]
  *
  * --ignore leaves a reference out of the search, to see what else holds the leaked objects. It can be repeated:
@@ -29,51 +56,110 @@ import java.util.concurrent.atomic.*;
  */
 public class HeapLeaks {
     static final String TRACKER_SET = "dev.uncandango.alltheleaks.mixin.Trackable$2";
-    static final int SAMPLE = 6, MAGIC = 0x41544C33;
+    static final int SAMPLE = 6, MAGIC = 0x41544C34;
 
-    // ---- mapped files ----
-    static final class Mapped {
-        static final int SH = 30;
-        static final long MASK = (1L << SH) - 1;
-        final MappedByteBuffer[] m;
+    // ---- files ----
+    // They are not memory mapped: the pages of a mapped dump pile up in the working set, and Windows takes the memory of the
+    // game away to make room for them
+
+    /** reads big endian values through a few pages of the file. For one thread */
+    static final class Reader {
+        static final VarHandle I4 = MethodHandles.byteArrayViewVarHandle(int[].class, ByteOrder.BIG_ENDIAN),
+                I8 = MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.BIG_ENDIAN);
+        final FileChannel ch;
         final long size;
+        final int shift, mask;
+        final byte[][] pages;
+        final long[] numbers;
+        byte[] page;
+        long number = -1;
 
-        Mapped(Path p, long createSize) throws IOException {
-            boolean rw = createSize >= 0;
-            try (var ch = rw ? FileChannel.open(p, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING,
-                    StandardOpenOption.READ, StandardOpenOption.WRITE) : FileChannel.open(p)) {
-                size = rw ? createSize : ch.size();
-                m = new MappedByteBuffer[(int) ((size + MASK) >> SH)];
-                for (int i = 0; i < m.length; i++)
-                    m[i] = ch.map(rw ? FileChannel.MapMode.READ_WRITE : FileChannel.MapMode.READ_ONLY, (long) i << SH,
-                            Math.min(1L << SH, size - ((long) i << SH)));
+        private Reader(Path p, int shift, int count) throws IOException {
+            ch = FileChannel.open(p);
+            size = ch.size();
+            this.shift = shift;
+            mask = (1 << shift) - 1;
+            pages = new byte[count][];
+            numbers = new long[count];
+            Arrays.fill(numbers, -1);
+        }
+        /** for reading all over the file, keeps up to 32 MB */
+        static Reader random(Path p) throws IOException { return new Reader(p, 14, 1 << 11); }
+        /** for reading forwards */
+        static Reader forward(Path p) throws IOException { return new Reader(p, 20, 1); }
+
+        byte[] page(long p) {
+            long want = p >> shift;
+            if (want == number) return page;
+            int i = (int) want & pages.length - 1;
+            if (numbers[i] != want) {
+                if (p < 0 || p >= size) throw new IndexOutOfBoundsException(p + " of " + size);
+                if (pages[i] == null) pages[i] = new byte[mask + 1];
+                numbers[i] = -1;
+                long at = want << shift;
+                try {
+                    read(at, ByteBuffer.wrap(pages[i], 0, (int) Math.min(mask + 1, size - at)));
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                }
+                numbers[i] = want;
+            }
+            number = want;
+            return page = pages[i];
+        }
+        void read(long at, ByteBuffer b) throws IOException {
+            while (b.hasRemaining()) {
+                int c = ch.read(b, at);
+                if (c < 0) throw new IOException("the file ends at " + at);
+                at += c;
             }
         }
 
-        int u1(long p) { return m[(int) (p >> SH)].get((int) (p & MASK)) & 255; }
+        int u1(long p) { return page(p)[(int) p & mask] & 255; }
         int u2(long p) { return u1(p) << 8 | u1(p + 1); }
         int i4(long p) {
-            int o = (int) (p & MASK);
-            return o <= (1 << SH) - 4 ? m[(int) (p >> SH)].getInt(o) : u2(p) << 16 | u2(p + 2);
+            int o = (int) p & mask;
+            return o <= mask - 3 ? (int) I4.get(page(p), o) : u2(p) << 16 | u2(p + 2);
         }
         long i8(long p) {
-            int o = (int) (p & MASK);
-            return o <= (1 << SH) - 8 ? m[(int) (p >> SH)].getLong(o) : (long) i4(p) << 32 | i4(p + 4) & 0xffffffffL;
+            int o = (int) p & mask;
+            return o <= mask - 7 ? (long) I8.get(page(p), o) : (long) i4(p) << 32 | i4(p + 4) & 0xffffffffL;
         }
-        // only for files written with aligned values
-        void put4(long p, int v) { m[(int) (p >> SH)].putInt((int) (p & MASK), v); }
-        void put8(long p, long v) { m[(int) (p >> SH)].putLong((int) (p & MASK), v); }
+        void close() throws IOException { ch.close(); }
+    }
 
-        void close() {
-            try {
-                var f = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe");
-                f.setAccessible(true);
-                var clean = f.getType().getMethod("invokeCleaner", ByteBuffer.class);
-                for (var b : m) clean.invoke(f.get(null), b);
-            } catch (ReflectiveOperationException e) {
-                throw new IllegalStateException(e);
-            }
+    /** collects values that follow each other in the file, any other position starts a new write. For one thread */
+    static final class Writer {
+        final FileChannel ch;
+        final ByteBuffer b = ByteBuffer.allocateDirect(1 << 18);
+        long start;
+
+        Writer(Path p) throws IOException { ch = FileChannel.open(p, StandardOpenOption.CREATE, StandardOpenOption.WRITE); }
+
+        void at(long p) throws IOException {
+            if (p != start + b.position() || b.remaining() < 8) { flush(); start = p; }
         }
+        void put4(long p, int v) throws IOException { at(p); b.putInt(v); }
+        void put8(long p, long v) throws IOException { at(p); b.putLong(v); }
+        void flush() throws IOException {
+            b.flip();
+            for (long p = start; b.hasRemaining();) p += ch.write(b, p);
+            start += b.limit();
+            b.clear();
+        }
+        void close() throws IOException { flush(); ch.close(); }
+    }
+
+    static Reader[] readers(Path p, int threads) throws IOException {
+        var all = new Reader[threads];
+        for (int i = 0; i < threads; i++) all[i] = Reader.forward(p);
+        return all;
+    }
+    static Writer[] writers(Path p, int threads) throws IOException {
+        Files.deleteIfExists(p);
+        var all = new Writer[threads];
+        for (int i = 0; i < threads; i++) all[i] = new Writer(p);
+        return all;
     }
 
     /** long to long hash map, 0 is not a valid key */
@@ -128,7 +214,9 @@ public class HeapLeaks {
     }
 
     final Path dir;
-    final Mapped d;
+    final Path dump;
+    final Reader d; // for the main thread, the others have their own
+    long referenceName, trackerName; // string ids
     int n;
     // one bit for each possible object address, in pages of 32 MB of heap. The object number is the rank of its bit
     final HashMap<Long, long[]> pageMap = new HashMap<>();
@@ -148,13 +236,14 @@ public class HeapLeaks {
     // roots: object id, then class id and field name for statics, or 0 and the root type
     LongList rootObj = new LongList(), rootA = new LongList(), rootB = new LongList();
     int[] trackers = new int[0];
-    Mapped offs, edges, starts, kinds; // kinds: class number of every object, -1 for primitive arrays
+    Reader offs, edges, starts, kinds; // kinds: class number of every object, -1 for primitive arrays
     long[] bucketBase;
     int bucketShift;
 
     HeapLeaks(Path dump, Path dir) throws IOException {
         this.dir = dir;
-        d = new Mapped(dump, -1);
+        this.dump = dump;
+        d = Reader.random(dump);
     }
 
     String string(long id) {
@@ -167,7 +256,13 @@ public class HeapLeaks {
     String className(long id) { return string(classNames.get(id)).replace('/', '.'); }
 
     // ---- pass 1 ----
-    void scan() {
+    static boolean is(Reader d, long p, String s) {
+        if (d.i4(p + 5) - 8 != s.length()) return false;
+        for (int i = 0; i < s.length(); i++) if (d.u1(p + 17 + i) != s.charAt(i)) return false;
+        return true;
+    }
+
+    void scan(Reader d) {
         long p = 0;
         while (d.u1(p) != 0) p++;
         if (d.i4(p + 1) != 8) throw new IllegalStateException("only dumps with 8 byte ids are supported");
@@ -177,7 +272,11 @@ public class HeapLeaks {
         while (p < d.size) {
             int tag = d.u1(p);
             long len = d.i4(p + 5) & 0xffffffffL, q = p + 9, e = q + len;
-            if (tag == 1) strings.put(d.i8(q), p);
+            if (tag == 1) {
+                strings.put(d.i8(q), p);
+                if (is(d, p, "java/lang/ref/Reference")) referenceName = d.i8(q);
+                else if (is(d, p, TRACKER_SET.replace('.', '/'))) trackerName = d.i8(q);
+            }
             else if (tag == 2) classNames.put(d.i8(q + 4), d.i8(q + 16));
             else if (tag == 0x0C || tag == 0x1C) {
                 ss.add(q); se.add(e);
@@ -191,8 +290,8 @@ public class HeapLeaks {
                         mark(id);
                         n++;
                     } else if (t == 0x20) classPos.add(q);
-                    else root(t, q);
-                    q += recordSize(t, q);
+                    else root(d, t, q);
+                    q += recordSize(d, t, q);
                 }
                 if (q != e) throw new IllegalStateException("broken segment at " + p);
             }
@@ -201,11 +300,11 @@ public class HeapLeaks {
         segStart = ss.trim(); segEnd = se.trim(); sample = sm.trim();
     }
 
-    void root(int t, long q) {
+    void root(Reader d, int t, long q) {
         rootObj.add(d.i8(q + 1)); rootA.add(0); rootB.add(t);
     }
 
-    long recordSize(int t, long q) {
+    long recordSize(Reader d, int t, long q) {
         switch (t) {
             case 0x21: return 25 + (d.i4(q + 21) & 0xffffffffL);
             case 0x22: return 25 + 8L * d.i4(q + 13);
@@ -306,23 +405,25 @@ public class HeapLeaks {
             int c = 0, p = 25;
             for (var s = k; s != null; s = classes.get(s.sup)) {
                 // referent, queue, next and discovered of references are not strong
-                boolean ref = className(s.id).equals("java.lang.ref.Reference");
+                boolean ref = classNames.get(s.id) == referenceName;
                 for (byte t : s.types) {
                     if (t == 2 && !ref) { if (c == f.length) f = Arrays.copyOf(f, c * 2); f[c++] = p; }
                     p += size(t);
                 }
             }
             k.refs = Arrays.copyOf(f, c);
-            k.tracker = className(k.id).equals(TRACKER_SET);
+            k.tracker = classNames.get(k.id) == trackerName;
         }
     }
 
     // ---- walking object records from a sample ----
     final class Walker {
+        final Reader d;
         long p;
         int seg;
 
-        Walker(long start) {
+        Walker(Reader d, long start) {
+            this.d = d;
             p = start;
             int i = Arrays.binarySearch(segStart, start);
             seg = i >= 0 ? i : -i - 2;
@@ -333,15 +434,15 @@ public class HeapLeaks {
                 if (p >= segEnd[seg]) { p = segStart[++seg]; continue; }
                 int t = d.u1(p);
                 if (t >= 0x21 && t <= 0x23) return p;
-                p += recordSize(t, p);
+                p += recordSize(d, t, p);
             }
         }
-        void skip() { p += recordSize(d.u1(p), p); }
+        void skip() { p += recordSize(d, d.u1(p), p); }
     }
 
     long offset(int i) {
         if (!ascending) return offs.i8(8L * i);
-        var w = new Walker(sample[i >>> SAMPLE]);
+        var w = new Walker(d, sample[i >>> SAMPLE]);
         for (int j = i & (1 << SAMPLE) - 1; j > 0; j--) { w.object(); w.skip(); }
         return w.object();
     }
@@ -366,28 +467,67 @@ public class HeapLeaks {
     }
 
     // ---- pass 2 ----
-    static final int BUF = 1 << 16;
+    /** collects references by the bucket of their target, in blocks of one shared file */
+    final class Out {
+        final FileChannel ch;
+        final ByteBuffer[][] bufs;
+        final List<LongList> blocks, lens;
+        final AtomicLong end;
+
+        Out(FileChannel ch, int threads, int buckets, List<LongList> blocks, List<LongList> lens, AtomicLong end) {
+            this.ch = ch;
+            this.blocks = blocks;
+            this.lens = lens;
+            this.end = end;
+            bufs = new ByteBuffer[threads][buckets];
+        }
+
+        void flush(int t, int b) throws IOException {
+            var o = bufs[t][b];
+            if (o == null || o.position() == 0) return;
+            o.flip();
+            int len = o.limit();
+            long at = end.getAndAdd(len);
+            synchronized (blocks.get(b)) { blocks.get(b).add(at); lens.get(b).add(len); }
+            while (o.hasRemaining()) at += ch.write(o, at);
+            o.clear();
+        }
+
+        long edge(int t, int s, int target) throws IOException {
+            int b = bucketOf(target);
+            var o = bufs[t][b];
+            if (o == null) o = bufs[t][b] = ByteBuffer.allocateDirect(BUF);
+            o.putInt(target).putInt(s);
+            if (!o.hasRemaining()) flush(t, b);
+            return mix(s, target);
+        }
+    }
+
+    static final int BUF = 1 << 16, PART = Integer.getInteger("part", 1 << 23);
     int bucketOf(int target) { return target >>> bucketShift; }
     static long mix(int s, int t) { long x = ((long) s << 32 | t) * 0x9E3779B97F4A7C15L; return x ^ x >>> 29; }
 
     void index(int threads) throws Exception {
         Files.createDirectories(dir);
-        scan();
+        var ds = readers(dump, threads);
+        scan(ds[0]);
         phase("1 scan: find every object");
         rank();
         readClasses(true);
         if (!ascending) {
-            offs = new Mapped(dir.resolve("offsets"), 8L * n);
+            var os = writers(dir.resolve("offsets"), threads);
             parallel(threads, sample.length, (t, b) -> {
-                var w = new Walker(sample[b]);
-                for (int i = Math.min(1 << SAMPLE, n - (b << SAMPLE)); i > 0; i--) { long o = w.object(); offs.put8(8L * ix(d.i8(o + 1)), o); w.skip(); }
+                var w = new Walker(ds[t], sample[b]);
+                for (int i = Math.min(1 << SAMPLE, n - (b << SAMPLE)); i > 0; i--) { long o = w.object(); os[t].put8(8L * ix(ds[t].i8(o + 1)), o); w.skip(); }
             });
+            for (var o : os) o.close();
+            offs = Reader.random(dir.resolve("offsets"));
         }
         phase("  address index and classes");
 
         bucketShift = Math.max(0, 32 - Integer.numberOfLeadingZeros(Math.max(1, n - 1)) - 8);
         int buckets = bucketOf(n - 1) + 1;
-        kinds = new Mapped(dir.resolve("kinds"), 4L * n);
+        var ks = writers(dir.resolve("kinds"), threads);
         var tmp = dir.resolve("edges.tmp");
         var blocks = new ArrayList<LongList>();
         var lens = new ArrayList<LongList>();
@@ -397,38 +537,18 @@ public class HeapLeaks {
         var found = new TreeSet<Integer>();
         int per = 1 << 12, jobs = (sample.length + per - 1) / per;
         try (var ch = FileChannel.open(tmp, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
-            var bufs = new ByteBuffer[threads][buckets];
-            class Out {
-                void flush(int t, int b) throws IOException {
-                    var o = bufs[t][b];
-                    if (o == null || o.position() == 0) return;
-                    o.flip();
-                    int len = o.limit();
-                    long at = end.getAndAdd(len);
-                    synchronized (blocks.get(b)) { blocks.get(b).add(at); lens.get(b).add(len); }
-                    while (o.hasRemaining()) at += ch.write(o, at);
-                    o.clear();
-                }
-                long edge(int t, int s, int target) throws IOException {
-                    int b = bucketOf(target);
-                    var o = bufs[t][b];
-                    if (o == null) o = bufs[t][b] = ByteBuffer.allocateDirect(BUF);
-                    o.putInt(target).putInt(s);
-                    if (!o.hasRemaining()) flush(t, b);
-                    return mix(s, target);
-                }
-            }
-            var out = new Out();
+            var out = new Out(ch, threads, buckets, blocks, lens, end);
             parallel(threads, jobs, (t, job) -> {
                 int from = job * per;
                 long left = Math.min((long) per << SAMPLE, n - ((long) from << SAMPLE)), sum = 0;
-                var w = new Walker(sample[from]);
+                var d = ds[t];
+                var w = new Walker(d, sample[from]);
                 for (; left > 0; left--, w.skip()) {
                     long o = w.object();
                     int tag = d.u1(o);
                     int me = ix(d.i8(o + 1));
                     var k = tag == 0x23 ? null : classes.get(d.i8(o + (tag == 0x22 ? 17 : 13)));
-                    kinds.put4(4L * me, k == null ? -1 : k.num);
+                    ks[t].put4(4L * me, k == null ? -1 : k.num);
                     if (tag == 0x23) continue;
                     if (tag == 0x22) {
                         int c = d.i4(o + 13);
@@ -442,32 +562,53 @@ public class HeapLeaks {
             });
             for (int t = 0; t < threads; t++) for (int b = 0; b < buckets; b++) out.flush(t, b);
         }
+        for (var k : ks) k.close();
+        for (var x : ds) x.close();
+        kinds = Reader.random(dir.resolve("kinds"));
         trackers = found.stream().mapToInt(z -> z).toArray();
         phase("2 write references");
 
         long total = end.get() / 8;
         bucketBase = new long[buckets + 1];
         for (int b = 0; b < buckets; b++) { long s = 0; for (int i = 0; i < lens.get(b).n; i++) s += lens.get(b).a[i]; bucketBase[b + 1] = bucketBase[b] + s / 8; }
-        edges = new Mapped(dir.resolve("edges"), 4 * total);
-        starts = new Mapped(dir.resolve("starts"), 4L * n);
-        var in = new Mapped(tmp, -1);
+        var es = writers(dir.resolve("edges"), threads);
+        var ss = writers(dir.resolve("starts"), threads);
+        var in = readers(tmp, threads);
         var sumIn = new AtomicLong();
         parallel(threads, buckets, (t, b) -> {
             int lo = b << bucketShift, cnt = Math.min(1 << bucketShift, n - lo);
-            if (bucketBase[b + 1] - bucketBase[b] > Integer.MAX_VALUE) throw new IllegalStateException("bucket too large");
-            int[] pos = new int[cnt + 1];
+            long all = bucketBase[b + 1] - bucketBase[b], sum = 0;
+            if (all > Integer.MAX_VALUE) throw new IllegalStateException("bucket too large");
+            int[] first = new int[cnt + 1];
             LongList at = blocks.get(b), ln = lens.get(b);
-            for (int i = 0; i < at.n; i++) for (long p = at.a[i], e = p + ln.a[i]; p < e; p += 8) pos[in.i4(p) - lo + 1]++;
-            for (int i = 0; i < cnt; i++) { pos[i + 1] += pos[i]; starts.put4(4L * (lo + i), pos[i]); }
-            long sum = 0;
-            for (int i = 0; i < at.n; i++) for (long p = at.a[i], e = p + ln.a[i]; p < e; p += 8) {
-                int x = in.i4(p), s = in.i4(p + 4);
-                edges.put4(4 * (bucketBase[b] + pos[x - lo]++), s);
-                sum += mix(s, x);
+            var block = ByteBuffer.allocate(BUF);
+            for (int i = 0; i < at.n; i++) {
+                in[t].read(at.a[i], block.clear().limit((int) ln.a[i]));
+                for (block.flip(); block.hasRemaining(); block.getInt()) first[block.getInt() - lo + 1]++;
+            }
+            for (int i = 0; i < cnt; i++) { first[i + 1] += first[i]; ss[t].put4(4L * (lo + i), first[i]); }
+            // a bucket with very popular objects is sorted in parts, reading all of it for each one
+            int[] part = new int[(int) Math.min(all, PART)];
+            for (long from = 0; from < all; from += PART) {
+                int len = (int) Math.min(all - from, PART);
+                int[] pos = first.clone();
+                for (int i = 0; i < at.n; i++) {
+                    in[t].read(at.a[i], block.clear().limit((int) ln.a[i]));
+                    for (block.flip(); block.hasRemaining();) {
+                        int x = block.getInt(), s = block.getInt();
+                        long to = pos[x - lo]++ - from;
+                        if (to < 0 || to >= len) continue;
+                        part[(int) to] = s;
+                        sum += mix(s, x);
+                    }
+                }
+                for (int i = 0; i < len; i++) es[t].put4(4 * (bucketBase[b] + from + i), part[i]);
             }
             sumIn.addAndGet(sum);
         });
-        in.close();
+        for (int t = 0; t < threads; t++) { in[t].close(); es[t].close(); ss[t].close(); }
+        edges = Reader.random(dir.resolve("edges"));
+        starts = Reader.random(dir.resolve("starts"));
         Files.delete(tmp);
         if (sumIn.get() != sumOut.get()) throw new IllegalStateException("references changed while sorting");
         save();
@@ -493,9 +634,19 @@ public class HeapLeaks {
         return a;
     }
 
+    void close() throws IOException {
+        for (var m : new Reader[] { d, offs, edges, starts, kinds }) if (m != null) m.close();
+    }
+
+    public static void delete(Path dir) throws IOException {
+        if (!Files.exists(dir)) return;
+        try (var files = Files.list(dir)) { for (var f : files.toList()) Files.delete(f); }
+        Files.delete(dir);
+    }
+
     void save() throws IOException {
         try (var o = new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(dir.resolve("meta")), 1 << 20))) {
-            o.writeInt(MAGIC); o.writeLong(d.size); o.writeInt(n); o.writeBoolean(ascending); o.writeInt(bucketShift);
+            o.writeInt(MAGIC); o.writeLong(d.size); o.writeLong(referenceName); o.writeLong(trackerName); o.writeInt(n); o.writeBoolean(ascending); o.writeInt(bucketShift);
             for (var a : List.of(segStart, segEnd, sample, bucketBase, strings.k, strings.v, classNames.k, classNames.v, pageKey)) longs(o, a, a.length);
             for (var l : List.of(classPos, rootObj, rootA, rootB)) longs(o, l.a, l.n);
             longs(o, Arrays.stream(trackers).asLongStream().toArray(), trackers.length);
@@ -508,6 +659,7 @@ public class HeapLeaks {
     void load() throws IOException {
         try (var in = new DataInputStream(new BufferedInputStream(Files.newInputStream(dir.resolve("meta")), 1 << 20))) {
             if (in.readInt() != MAGIC || in.readLong() != d.size) throw new IllegalStateException("the index belongs to another dump");
+            referenceName = in.readLong(); trackerName = in.readLong();
             n = in.readInt(); ascending = in.readBoolean(); bucketShift = in.readInt();
             segStart = longs(in); segEnd = longs(in); sample = longs(in); bucketBase = longs(in);
             strings.k = longs(in); strings.v = longs(in); classNames.k = longs(in); classNames.v = longs(in);
@@ -518,10 +670,10 @@ public class HeapLeaks {
         }
         rank();
         readClasses(false);
-        edges = new Mapped(dir.resolve("edges"), -1);
-        starts = new Mapped(dir.resolve("starts"), -1);
-        kinds = new Mapped(dir.resolve("kinds"), -1);
-        if (!ascending) offs = new Mapped(dir.resolve("offsets"), -1);
+        edges = Reader.random(dir.resolve("edges"));
+        starts = Reader.random(dir.resolve("starts"));
+        kinds = Reader.random(dir.resolve("kinds"));
+        if (!ascending) offs = Reader.random(dir.resolve("offsets"));
     }
 
     // ---- query ----
@@ -659,7 +811,7 @@ public class HeapLeaks {
     int[] prevRoot;
 
     void query(String cls, List<String> ignored, boolean fixList, int maxNodes, int maxRoots) throws Exception {
-        load();
+        if (edges == null) load();
         ignored.forEach(this::ignore);
         phase("load index");
         var leaked = cls == null ? tracked() : ofClass(cls);
@@ -729,11 +881,6 @@ public class HeapLeaks {
         phase("print paths");
         System.out.printf("QUERY holders %d, roots %d, direct holders %d, objects visited %d, %s%n", found.size(), names.size(), direct.size(), t,
                 cut ? "STOPPED at a limit, there are more holders" : "complete: every root was found");
-        if (System.getProperty("direct") != null) {
-            var ids = new TreeSet<Long>();
-            for (int i : direct) ids.add(d.i8(offset(i) + 1));
-            Files.write(Path.of(System.getProperty("direct")), ids.stream().map(Long::toHexString).toList());
-        }
     }
 
     // ---- fix list ----
@@ -860,6 +1007,7 @@ public class HeapLeaks {
         }
         reset(fields, exact, roots, fixes);
         boolean free = !stopped && shortest(leaked, maxNodes) == null && !cut;
+        reset(fields, exact, roots, List.of()); // the holders listed after this are all of them
         phase("leave out what is not needed");
         int c = 0;
         System.out.println("The paths are real, but which reference to blame (between **) is a GUESS. From the second one on, each is only what");
@@ -897,8 +1045,38 @@ public class HeapLeaks {
         last = t;
     }
 
+    /** index, fix list and holders in one go, written to a file */
+    static void report(String[] a) throws Exception {
+        Path dump = Path.of(a[1]), dir = Path.of(a[2]);
+        int threads = Math.min(4, Runtime.getRuntime().availableProcessors());
+        boolean delete = false;
+        for (int i = 4; i < a.length; i++) {
+            if (a[i].equals("--threads")) threads = Integer.parseInt(a[++i]);
+            else if (a[i].equals("--delete")) delete = true;
+            else throw new IllegalArgumentException(a[i]);
+        }
+        HeapLeaks x = null;
+        try (var out = new PrintStream(Files.newOutputStream(Path.of(a[3])), true, StandardCharsets.UTF_8)) {
+            System.setOut(out);
+            try {
+                x = new HeapLeaks(dump, dir);
+                x.index(threads);
+                x.query(null, List.of(), true, 1_500_000, 60);
+                x.query(null, List.of(), false, 1_500_000, 60);
+                System.out.printf("DONE in %.1fs%n", (System.nanoTime() - T0) / 1e9);
+            } catch (Throwable e) {
+                e.printStackTrace(out);
+                throw e;
+            }
+        } finally {
+            if (x != null) x.close();
+            if (delete) { delete(dir); Files.deleteIfExists(dump); }
+        }
+    }
+
     public static void main(String[] a) throws Exception {
         if (a.length < 3) { System.err.println("index|query dump.hprof indexDir [--class full.Name] [--ignore reference]... [--fix-list] [--max-nodes N] [--max-roots N]"); System.exit(2); }
+        if (a[0].equals("report")) { report(a); return; }
         String cls = null;
         int nodes = 1_500_000, roots = 60;
         var ignored = new ArrayList<String>();

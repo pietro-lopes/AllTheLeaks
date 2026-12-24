@@ -186,6 +186,10 @@ val instanceRuntimeOnly: Configuration = configurations.getByName("instanceRunti
 }
 
 dependencies {
+    // The heap dump analyzer of /atl find_leaks
+    jarJar(project(":heapleaks"))
+    implementation(project(":heapleaks"))
+
     val mixinSquaredCommon = "com.github.bawnorton.mixinsquared:mixinsquared-common:0.3.9"
     annotationProcessor(mixinSquaredCommon)
     compileOnly(mixinSquaredCommon)

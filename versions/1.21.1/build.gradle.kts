@@ -269,6 +269,10 @@ mapOf(
 copyToLibs("com.enderio.endercore-8.0.4-alpha.jar") { file("libs/com.enderio.enderio-base-8.0.4-alpha.jar") }
 
 dependencies {
+    // The heap dump analyzer of /atl find_leaks
+    jarJar(project(":heapleaks"))
+    implementation(project(":heapleaks"))
+
     annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:0.3.9")?.let {
         compileOnly(it)
     }

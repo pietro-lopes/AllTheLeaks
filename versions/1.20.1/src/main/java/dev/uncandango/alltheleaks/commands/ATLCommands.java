@@ -15,11 +15,13 @@ import dev.uncandango.alltheleaks.config.ATLProperties;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.ClearLeakedLevelChunks;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.SaveWithLoadedChunks;
+import dev.uncandango.alltheleaks.heap.FindLeaks;
 import dev.uncandango.alltheleaks.mixin.Trackable;
 import dev.uncandango.alltheleaks.mixin.core.main.IngredientMixin;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -30,6 +32,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -66,6 +69,11 @@ public final class ATLCommands {
                         .then(
                                 Commands.literal("force_refresh")
                                         .executes(cmd -> checkLeaking(cmd.getSource(), true)))
+                        .then(
+                                Commands.literal("find_leaks")
+                                        .executes(cmd -> findLeaksOnClient(cmd.getSource(), false))
+                                        .then(Commands.literal("keep_dump")
+                                                .executes(cmd -> findLeaksOnClient(cmd.getSource(), true))))
                         .then(
                                 Commands.literal("reset_statistics")
                                         .executes(cmd -> resetStatistics(cmd.getSource())))
@@ -119,6 +127,12 @@ public final class ATLCommands {
                                 Commands.literal("force_refresh")
                                         .executes(cmd -> checkLeaking(cmd.getSource(), true)))
                         .then(
+                                Commands.literal("find_leaks")
+                                        .requires(source -> source.hasPermission(2))
+                                        .executes(cmd -> findLeaksOnServer(cmd.getSource(), false))
+                                        .then(Commands.literal("keep_dump")
+                                                .executes(cmd -> findLeaksOnServer(cmd.getSource(), true))))
+                        .then(
                                 Commands.literal("reset_statistics")
                                         .executes(cmd -> resetStatistics(cmd.getSource())))
                         .then(
@@ -155,6 +169,21 @@ public final class ATLCommands {
         });
 
         return 0;
+    }
+
+    private static int findLeaksOnClient(CommandSourceStack source, boolean keepDump) {
+        if (checkLeaking(source, true) == 0)
+            return 0;
+        return FindLeaks.run(source, Minecraft.getInstance(), 0, keepDump);
+    }
+
+    private static int findLeaksOnServer(CommandSourceStack source, boolean keepDump) {
+        if (checkLeaking(source, true) == 0)
+            return 0;
+        var server = source.getServer();
+        return FindLeaks.run(source, server,
+                server instanceof DedicatedServer dedicated ? dedicated.getMaxTickLength() : 0,
+                keepDump);
     }
 
     public static int checkLeaking(CommandSourceStack source, boolean shouldRunGc) {
