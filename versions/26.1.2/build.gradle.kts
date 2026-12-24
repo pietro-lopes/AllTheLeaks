@@ -36,6 +36,13 @@ val instanceSourceSet = sourceSets.create("instance") {
     runtimeClasspath += sourceSets.main.get().output
 }
 
+// A separate dev-only mod that plays through a test world for /atl find_leaks, see src/leaktest/README.md.
+// It is not part of the released jar. Build it with :26.1.2:leaktestJar, or add -PleakTest to a client run
+val leaktestSourceSet = sourceSets.create("leaktest") {
+    compileClasspath += sourceSets.main.get().output
+}
+val leakTest = hasProperty("leakTest")
+
 repositories {
     mavenLocal()
     exclusiveContent {
@@ -82,6 +89,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 neoForge {
     version = neoVersion
     addModdingDependenciesTo(instanceSourceSet)
+    addModdingDependenciesTo(leaktestSourceSet)
 
     runs {
         register("client") {
@@ -140,6 +148,11 @@ neoForge {
     mods {
         register(modId) {
             sourceSet(sourceSets.main.get())
+        }
+        if (leakTest) {
+            register("atlleaktest") {
+                sourceSet(leaktestSourceSet)
+            }
         }
     }
 }
@@ -203,6 +216,7 @@ dependencies {
     implementation(mods2612.modernfix)
     implementation(mods2612.spark)
     add(localRuntime.name, mods2612.jei)
+    add(localRuntime.name, mods2612.mezz.config)
 
     // Mods loaded by the client and server runs, see devMods above
     instanceMods.values.forEach { add(instanceRuntimeOnly.name, it) }
@@ -227,6 +241,12 @@ sourceSets.named("main") {
     resources.srcDir(generateModMetadata)
 }
 neoForge.ideSyncTask(generateModMetadata)
+
+tasks.register<Jar>("leaktestJar") {
+    archiveBaseName = "atlleaktest"
+    destinationDirectory = layout.buildDirectory.dir("leaktest")
+    from(leaktestSourceSet.output)
+}
 
 publishing {
     publications {

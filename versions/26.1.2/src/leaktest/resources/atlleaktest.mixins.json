@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "dev.uncandango.alltheleaks.leaktest.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ClientPayloadHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

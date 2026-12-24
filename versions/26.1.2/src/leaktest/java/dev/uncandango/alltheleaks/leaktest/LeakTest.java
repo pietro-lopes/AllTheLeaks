@@ -1,0 +1,377 @@
+package dev.uncandango.alltheleaks.leaktest;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.storage.LevelResource;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+
+/**
+ * Goes through a list of steps, one after the other. They come from {@code /atltest run} or from the lines of
+ * {@code atltest.txt} in the game directory, which also works from the title screen. The steps are in {@link #run}.
+ * <p>
+ * It only touches the world it created itself, see {@link #inTestWorld}.
+ */
+@Mod(value = "atlleaktest", dist = Dist.CLIENT)
+public class LeakTest {
+    private static final Logger LOGGER = LoggerFactory.getLogger("AtlLeakTest");
+    private static final String WORLD = "atl-leaktest";
+    private static final String MARKER = "created-by-atlleaktest";
+    private static final Path STEPS_FILE = Path.of("atltest.txt");
+    private static final String FTB_BYPASS = "ftbchunks admin bypass_protection";
+    // These work outside of the test world
+    private static final Set<String> ANYWHERE = Set.of("run", "wait", "world", "create", "joined", "leave", "release",
+            "stop");
+
+    private static final String REJOIN = """
+            wait 200
+            leave
+            wait 100
+            world
+            joined
+            wait 200
+            tp minecraft:the_nether
+            tp minecraft:overworld
+            tp minecraft:the_nether
+            wait 600
+            """;
+    // The player leaves and joins again before the search, what is replaced by then is not a leak
+    private static final String FULL_RUN = """
+            leave
+            wait 100
+            world
+            joined
+            wait 200
+            tp minecraft:overworld
+            bypass
+            s gamerule spawn_mobs false
+            inventory
+            wait 40
+            close
+            tour
+            tp minecraft:overworld
+            platform
+            wait 40
+            entities
+            wait 100
+            platform
+            wait 40
+            blocks
+            """ + REJOIN + "c atl find_leaks delete_dump\n";
+
+    private static final ArrayDeque<String> STEPS = new ArrayDeque<>();
+    private static int ticks;
+    private static int pause;
+    private static int waited;
+    private static int deadTicks;
+    private static int screenTicks;
+    private static Screen lastScreen;
+    private static String targetDimension;
+    private static String bypassAnswer = "";
+    private static boolean creating;
+    private static ItemPass pass;
+    // A leak on purpose, to test find_leaks itself
+    private static Object held;
+
+    public LeakTest() {
+        var gameBus = NeoForge.EVENT_BUS;
+        gameBus.addListener(LeakTest::tick);
+        gameBus.addListener(LeakTest::readBypassAnswer);
+        gameBus.addListener(LeakTest::registerCommands);
+    }
+
+    public static void log(String message) {
+        LOGGER.info(message);
+    }
+
+    /** True only in the world that has the marker file, which is written when this mod creates the world */
+    public static boolean inTestWorld() {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        return server != null && Files.exists(server.getWorldPath(LevelResource.ROOT).resolve(MARKER));
+    }
+
+    static void serverCommand(String command) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.execute(() -> server.getCommands().performPrefixedCommand(
+                server.createCommandSourceStack().withSuppressedOutput(), command));
+    }
+
+    /** Goes back to the dimension the pass runs in */
+    static void waitForDimension(String dimension) {
+        targetDimension = dimension;
+        waited = 0;
+    }
+
+    static void pause(int ticks) {
+        pause = ticks;
+    }
+
+    static void stop(String reason) {
+        STEPS.clear();
+        endPass();
+        targetDimension = null;
+        pause = 0;
+        log("STOPPED " + reason);
+    }
+
+    private static void endPass() {
+        if (pass != null)
+            ItemPass.forgetCurrent();
+        pass = null;
+    }
+
+    private static void registerCommands(RegisterClientCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("atltest").then(Commands.literal("run").executes(context -> {
+            STEPS.add("run");
+            return 1;
+        })).then(Commands.literal("skip").executes(context -> {
+            endPass();
+            return 1;
+        })).then(Commands.literal("abort").executes(context -> {
+            stop("by command");
+            return 1;
+        })));
+    }
+
+    private static void readStepsFile() throws IOException {
+        if (!Files.exists(STEPS_FILE))
+            return;
+        var lines = Files.readAllLines(STEPS_FILE).stream().map(String::trim).filter(line -> !line.isEmpty()).toList();
+        boolean busy = !STEPS.isEmpty() || pass != null;
+        if (lines.equals(List.of("abort"))) {
+            stop("by file");
+        } else if (lines.equals(List.of("skip"))) {
+            endPass();
+        } else if (busy) {
+            return;
+        } else {
+            STEPS.addAll(lines);
+            log("read " + lines.size() + " steps");
+        }
+        Files.delete(STEPS_FILE);
+    }
+
+    private static void tick(ClientTickEvent.Post event) {
+        var minecraft = Minecraft.getInstance();
+        try {
+            if (ticks++ % 20 == 0)
+                readStepsFile();
+            if (STEPS.isEmpty() && pass == null && targetDimension == null && !creating)
+                return;
+
+            minecraft.options.pauseOnLostFocus = false;
+            boolean joined = minecraft.player != null && minecraft.level != null;
+            if (!joined) {
+                endPass();
+                targetDimension = null;
+                if (minecraft.getOverlay() != null)
+                    return;
+                confirmScreens(minecraft);
+            } else if (creating) {
+                creating = false;
+                Files.createFile(
+                        minecraft.getSingleplayerServer().getWorldPath(LevelResource.ROOT).resolve(MARKER));
+                log("created " + WORLD);
+            }
+            if (joined && inTestWorld() && minecraft.player.isDeadOrDying()) {
+                if (++deadTicks == 40) {
+                    log("respawn");
+                    minecraft.player.respawn();
+                    minecraft.setScreen(null);
+                }
+                return;
+            }
+            deadTicks = 0;
+            if (pause > 0) {
+                pause--;
+                return;
+            }
+            if (targetDimension != null) {
+                if (minecraft.level.dimension().identifier().toString().equals(targetDimension)) {
+                    pause = 100;
+                } else if (++waited < 2400) {
+                    return;
+                } else {
+                    log("NEVER ARRIVED in " + targetDimension);
+                }
+                targetDimension = null;
+                return;
+            }
+            if (pass != null) {
+                if (pass.tick(minecraft))
+                    pass = null;
+                return;
+            }
+            if (!STEPS.isEmpty())
+                run(minecraft, joined, STEPS.poll());
+        } catch (Throwable e) {
+            LOGGER.error("Step failed", e);
+            stop("because of an error");
+        }
+    }
+
+    private static void run(Minecraft minecraft, boolean joined, String line) throws IOException {
+        var parts = line.split(" ", 2);
+        var step = parts[0];
+        var argument = parts.length > 1 ? parts[1] : "";
+        if (!ANYWHERE.contains(step) && !inTestWorld()) {
+            throw new IllegalStateException("\"" + line + "\" only runs in the test world");
+        }
+        if (!step.equals("joined") && !step.equals("create") && !step.equals("bypassed"))
+            log("step " + line);
+        switch (step) {
+            case "run" -> FULL_RUN.lines().toList().reversed().forEach(STEPS::addFirst);
+            case "wait" -> pause = Integer.parseInt(argument);
+            // Opens the test world, creates it when there is none
+            case "world" -> {
+                var folder = minecraft.gameDirectory.toPath().resolve("saves").resolve(WORLD);
+                if (joined) {
+                    throw new IllegalStateException("leave the world first");
+                } else if (Files.exists(folder.resolve(MARKER))) {
+                    minecraft.createWorldOpenFlows().openWorld(WORLD, () -> log("open cancelled"));
+                } else if (Files.exists(folder)) {
+                    throw new IllegalStateException(folder + " was not created by this mod");
+                } else {
+                    CreateWorldScreen.openFresh(minecraft, () -> log("create cancelled"));
+                    STEPS.addFirst("create");
+                }
+            }
+            case "create" -> {
+                if (minecraft.screen instanceof CreateWorldScreen screen) {
+                    var state = screen.getUiState();
+                    state.setName(WORLD);
+                    state.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
+                    state.setAllowCommands(true);
+                    creating = true;
+                    findButton(screen, Component.translatable("selectWorld.create").getString()).onPress(null);
+                } else {
+                    STEPS.addFirst(line);
+                    pause = 20;
+                }
+            }
+            case "joined" -> {
+                if (!joined || minecraft.screen != null) {
+                    STEPS.addFirst(line);
+                    pause = 20;
+                }
+            }
+            case "leave" -> {
+                if (joined)
+                    minecraft.disconnectFromWorld(Component.literal("Leak test"));
+            }
+            case "s" -> serverCommand(argument);
+            case "c" -> minecraft.player.connection.sendCommand(argument);
+            case "tp" -> {
+                serverCommand("execute in " + argument + " run tp @a 8 120 8");
+                waitForDimension(argument);
+            }
+            // High in the air, on the ground there can be water, which washes blocks away. Entities can't break bedrock
+            case "platform" -> {
+                var dimension = minecraft.level.dimension().identifier();
+                serverCommand("execute in " + dimension + " run fill 0 199 0 16 199 16 bedrock");
+                serverCommand("execute in " + dimension + " run fill 0 200 0 16 206 16 air");
+                serverCommand("execute in " + dimension + " run tp @a 8 200 8");
+            }
+            // Every dimension once
+            case "tour" -> {
+                var dimensions = new TreeSet<String>();
+                minecraft.getSingleplayerServer().levelKeys().forEach(
+                        key -> dimensions.add(key.identifier().toString()));
+                dimensions.forEach(dimension -> STEPS.addFirst("tp " + dimension));
+            }
+            // FTB Chunks protects the spawn. The command is a toggle, so it is sent again when it turned the bypass off
+            case "bypass" -> {
+                if (ModList.get().isLoaded("ftbchunks")) {
+                    bypassAnswer = "";
+                    waited = 0;
+                    minecraft.player.connection.sendCommand(FTB_BYPASS);
+                    STEPS.addFirst("bypassed");
+                }
+            }
+            case "bypassed" -> {
+                if (bypassAnswer.contains("Enabled"))
+                    return;
+                if (++waited > 60)
+                    throw new IllegalStateException("no bypass: " + bypassAnswer);
+                STEPS.addFirst(line);
+                pause = 20;
+            }
+            case "inventory" -> minecraft.setScreen(new InventoryScreen(minecraft.player));
+            case "close" -> {
+                minecraft.player.closeContainer();
+                minecraft.setScreen(null);
+            }
+            case "blocks", "entities" -> pass = new ItemPass(minecraft, step.equals("blocks"), argument);
+            case "hold" -> held = minecraft.level;
+            case "release" -> held = null;
+            case "stop" -> minecraft.stop();
+            default -> throw new IllegalArgumentException("unknown step " + line);
+        }
+    }
+
+    private static void readBypassAnswer(ClientChatReceivedEvent event) {
+        var message = event.getMessage().getString();
+        if (STEPS.isEmpty() || !message.contains("Bypass Protection:") || !inTestWorld())
+            return;
+        bypassAnswer = message;
+        if (message.contains("Disabled")) {
+            var minecraft = Minecraft.getInstance();
+            minecraft.execute(() -> minecraft.player.connection.sendCommand(FTB_BYPASS));
+        }
+    }
+
+    // The warnings about experimental settings and the like, their first button goes on
+    private static void confirmScreens(Minecraft minecraft) {
+        var screen = minecraft.screen;
+        if (screen != lastScreen) {
+            lastScreen = screen;
+            screenTicks = 0;
+        }
+        if (screen == null || !screen.getClass().getName().matches(".*(Confirm|Warning|Backup|Experimental).*"))
+            return;
+        if (++screenTicks != 40)
+            return;
+        var button = findButton(screen, null);
+        if (button != null) {
+            log("press " + button.getMessage().getString());
+            button.onPress(null);
+        }
+    }
+
+    private static Button findButton(ContainerEventHandler parent, String text) {
+        for (var child : parent.children()) {
+            if (child instanceof Button button && button.active
+                    && (text == null || button.getMessage().getString().equals(text))) {
+                return button;
+            }
+            if (child instanceof ContainerEventHandler container) {
+                var button = findButton(container, text);
+                if (button != null)
+                    return button;
+            }
+        }
+        return null;
+    }
+}

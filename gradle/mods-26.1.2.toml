@@ -51,6 +51,7 @@ kubejs = { module = "curse.maven:kubejs-238086", version = "10221309" } # kubejs
 logistics-networks = { module = "curse.maven:logistics-networks-1448257", version = "9613294" } # logisticsnetworks-26.1.2-1.14.0.jar
 lootr = { module = "curse.maven:lootr-361276", version = "8977039" } # lootr-neoforge-26.1.2-1.23.38.123.jar
 mahou-tsukai = { module = "curse.maven:mahou-tsukai-342543", version = "10126557" } # mahoutsukai-26.1.2-v1.36.38.jar
+mezz-config = { module = "curse.maven:mezzconfig-1689768", version = "10459384" } # mezz_config-26.1.2-neoforge-0.7.6-standalone.jar, needed by JEI
 mffs = { module = "curse.maven:mffs-238546", version = "8886302" } # mffs-5.8.39.jar
 modernfix = { module = "curse.maven:modernfix-790626", version = "9467433" } # modernfix-neoforge-5.27.27-mc26.1.2.jar
 moonlight = { module = "curse.maven:selene-499980", version = "10258815" } # moonlight-26.1.2-4.4.5-neoforge.jar
