@@ -71,9 +71,12 @@ public final class ATLCommands {
                                         .executes(cmd -> checkLeaking(cmd.getSource(), true)))
                         .then(
                                 Commands.literal("find_leaks")
-                                        .executes(cmd -> findLeaksOnClient(cmd.getSource(), false))
-                                        .then(Commands.literal("keep_dump")
-                                                .executes(cmd -> findLeaksOnClient(cmd.getSource(), true))))
+                                        .executes(cmd -> findLeaksOnClient(cmd.getSource(), true))
+                                        .then(Commands.literal("delete_dump")
+                                                .executes(cmd -> findLeaksOnClient(cmd.getSource(), false))))
+                        .then(
+                                Commands.literal("prune_dumps")
+                                        .executes(cmd -> FindLeaks.prune(cmd.getSource(), Minecraft.getInstance())))
                         .then(
                                 Commands.literal("reset_statistics")
                                         .executes(cmd -> resetStatistics(cmd.getSource())))
@@ -129,9 +132,13 @@ public final class ATLCommands {
                         .then(
                                 Commands.literal("find_leaks")
                                         .requires(source -> source.hasPermission(2))
-                                        .executes(cmd -> findLeaksOnServer(cmd.getSource(), false))
-                                        .then(Commands.literal("keep_dump")
-                                                .executes(cmd -> findLeaksOnServer(cmd.getSource(), true))))
+                                        .executes(cmd -> findLeaksOnServer(cmd.getSource(), true))
+                                        .then(Commands.literal("delete_dump")
+                                                .executes(cmd -> findLeaksOnServer(cmd.getSource(), false))))
+                        .then(
+                                Commands.literal("prune_dumps")
+                                        .requires(source -> source.hasPermission(2))
+                                        .executes(cmd -> FindLeaks.prune(cmd.getSource(), cmd.getSource().getServer())))
                         .then(
                                 Commands.literal("reset_statistics")
                                         .executes(cmd -> resetStatistics(cmd.getSource())))

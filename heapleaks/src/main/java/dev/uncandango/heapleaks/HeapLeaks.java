@@ -829,6 +829,8 @@ public class HeapLeaks {
             prevRoot[r] = (int) old;
             rootsOf.put(x + 1L, r);
         }
+        if (maxNodes == 0) maxNodes = limit();
+        System.out.println("LIMIT " + maxNodes + " objects for each search, with " + (Runtime.getRuntime().maxMemory() >> 20) + " MB of memory");
         if (fixList) { fixList(leaked, maxNodes); return; }
         // breadth first and backwards, so the first path found to a root is the shortest one
         var seen = new Longs(); // object to its position in the queue
@@ -844,27 +846,32 @@ public class HeapLeaks {
         var also = new TreeMap<Integer, Set<String>>();
         var names = new HashSet<String>();
         boolean cut = false;
-        search:
-        while (h < t) {
-            int i = q[h];
-            int via = -1;
-            if (rootsOf.get(i + 1L) >= 0) for (int c = next[h]; c >= 0; c = next[c]) if (rootsOf.get(q[c] + 1L) >= 0) via = c;
-            for (int r = (int) rootsOf.get(i + 1L); r >= 0; r = prevRoot[r]) {
-                var root = rootName(r) + (rootA.a[r] == 0 ? " " + name(i) : "");
-                if (ignoredRoots.contains(root) || !names.add(root)) continue;
-                if (via < 0 && !found.containsValue(h)) found.put(root, h);
-                else also.computeIfAbsent(via < 0 ? h : via, z -> new LinkedHashSet<>()).add(root);
+        try {
+            search:
+            while (h < t) {
+                int i = q[h];
+                int via = -1;
+                if (rootsOf.get(i + 1L) >= 0) for (int c = next[h]; c >= 0; c = next[c]) if (rootsOf.get(q[c] + 1L) >= 0) via = c;
+                for (int r = (int) rootsOf.get(i + 1L); r >= 0; r = prevRoot[r]) {
+                    var root = rootName(r) + (rootA.a[r] == 0 ? " " + name(i) : "");
+                    if (ignoredRoots.contains(root) || !names.add(root)) continue;
+                    if (via < 0 && !found.containsValue(h)) found.put(root, h);
+                    else also.computeIfAbsent(via < 0 ? h : via, z -> new LinkedHashSet<>()).add(root);
+                }
+                if (found.size() >= maxRoots || names.size() >= 10 * maxRoots) { cut = true; break; }
+                for (long e = first(i), z = last(i); e < z; e++) {
+                    int s = edges.i4(4 * e);
+                    if (h < leaked.size() && !leaked.contains(s)) direct.add(s);
+                    if (seen.get(s + 1L) >= 0 || blocked(s, i)) continue;
+                    if (t >= maxNodes) { cut = true; break search; }
+                    if (t == q.length) { q = Arrays.copyOf(q, t * 2); next = Arrays.copyOf(next, t * 2); }
+                    seen.put(s + 1L, t); next[t] = h; q[t++] = s;
+                }
+                h++;
             }
-            if (found.size() >= maxRoots || names.size() >= 10 * maxRoots) { cut = true; break; }
-            for (long e = first(i), z = last(i); e < z; e++) {
-                int s = edges.i4(4 * e);
-                if (h < leaked.size() && !leaked.contains(s)) direct.add(s);
-                if (seen.get(s + 1L) >= 0 || blocked(s, i)) continue;
-                if (t >= maxNodes) { cut = true; break search; }
-                if (t == q.length) { q = Arrays.copyOf(q, t * 2); next = Arrays.copyOf(next, t * 2); }
-                seen.put(s + 1L, t); next[t] = h; q[t++] = s;
-            }
-            h++;
+        } catch (OutOfMemoryError e) { // the same as reaching the limit
+            cut = true;
+            seen = null; // room to print what was found
         }
         phase("walk back to the roots");
         for (var f : found.entrySet()) {
@@ -891,6 +898,15 @@ public class HeapLeaks {
 
     /** null when no root reaches the leaked objects, or when the search was cut */
     Path1 shortest(Set<Integer> leaked, int maxNodes) {
+        try {
+            return search(leaked, maxNodes);
+        } catch (OutOfMemoryError e) { // the same as reaching the limit, what was found before is still right
+            cut = true;
+            return null;
+        }
+    }
+
+    private Path1 search(Set<Integer> leaked, int maxNodes) {
         cut = false;
         var seen = new Longs();
         int[] q = new int[1 << 12], next = new int[1 << 12];
@@ -1030,6 +1046,17 @@ public class HeapLeaks {
         for (var f : fixes) f.apply.run();
     }
 
+    /**
+     * How many objects a search can visit with the memory that is left. The table of a search has a power of two of
+     * entries, at least two for each object, and takes 24 bytes for each entry while it grows. The queue takes 6 more.
+     */
+    static int limit() {
+        System.gc();
+        var r = Runtime.getRuntime();
+        long left = r.maxMemory() - (r.totalMemory() - r.freeMemory()) - (64L << 20);
+        return (int) Math.max(1_500_000, Math.min(1L << 29, Long.highestOneBit(Math.max(1, left / 30)) / 2));
+    }
+
     // ---- metrics ----
     static final long T0 = System.nanoTime();
     static long last = T0;
@@ -1061,8 +1088,8 @@ public class HeapLeaks {
             try {
                 x = new HeapLeaks(dump, dir);
                 x.index(threads);
-                x.query(null, List.of(), true, 1_500_000, 60);
-                x.query(null, List.of(), false, 1_500_000, 60);
+                x.query(null, List.of(), true, 0, 60);
+                x.query(null, List.of(), false, 0, 60);
                 System.out.printf("DONE in %.1fs%n", (System.nanoTime() - T0) / 1e9);
             } catch (Throwable e) {
                 e.printStackTrace(out);
@@ -1078,7 +1105,7 @@ public class HeapLeaks {
         if (a.length < 3) { System.err.println("index|query dump.hprof indexDir [--class full.Name] [--ignore reference]... [--fix-list] [--max-nodes N] [--max-roots N]"); System.exit(2); }
         if (a[0].equals("report")) { report(a); return; }
         String cls = null;
-        int nodes = 1_500_000, roots = 60;
+        int nodes = 0, roots = 60; // 0: as many as fit in the memory
         var ignored = new ArrayList<String>();
         boolean fixList = false;
         for (int i = 3; i < a.length; i++) switch (a[i]) {

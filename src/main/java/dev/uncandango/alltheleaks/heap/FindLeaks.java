@@ -1,6 +1,7 @@
 package dev.uncandango.alltheleaks.heap;
 
 import com.sun.management.HotSpotDiagnosticMXBean;
+import com.sun.management.OperatingSystemMXBean;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.mixin.Trackable;
 import dev.uncandango.heapleaks.HeapLeaks;
@@ -8,6 +9,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 
+import javax.management.JMException;
+import javax.management.ObjectName;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
 import java.nio.file.Files;
@@ -22,12 +25,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * The find_leaks command: dumps the heap and runs {@link HeapLeaks} on it in another process, so its memory and its
- * crashes stay out of the game.
+ * crashes stay out of the game. The dump and its index are kept to query them later, prune_dumps deletes them.
  */
 public final class FindLeaks {
     private static final AtomicBoolean RUNNING = new AtomicBoolean();
     private static final String DUMP = "temporary.hprof", INDEX = "temporary-index";
+    private static final String KEPT_DUMP = "heap.hprof", KEPT_INDEX = "index";
     private static final int MAX_LINES = 10;
+    private static final long MAX_MEMORY = 4096; // MB
 
     private final CommandSourceStack source;
     private final Executor mainThread;
@@ -56,24 +61,71 @@ public final class FindLeaks {
             source.sendFailure(Component.literal("Already looking for leaks, wait for its result."));
             return 0;
         }
+        start(new FindLeaks(source, mainThread, keepDump)::search);
+        return 1;
+    }
+
+    /** Deletes the heap dumps and indexes of earlier runs, the reports stay */
+    public static int prune(CommandSourceStack source, Executor mainThread) {
+        if (!RUNNING.compareAndSet(false, true)) {
+            source.sendFailure(Component.literal("Looking for leaks right now, wait for its result."));
+            return 0;
+        }
+        start(new FindLeaks(source, mainThread, true)::pruneDumps);
+        return 1;
+    }
+
+    private static void start(Runnable task) {
         var thread = new Thread(() -> {
             try {
-                new FindLeaks(source, mainThread, keepDump).search();
+                task.run();
             } finally {
                 RUNNING.set(false);
             }
         }, "AllTheLeaks find leaks");
         thread.setDaemon(true);
         thread.start();
-        return 1;
+    }
+
+    private static Path root() {
+        return AllTheLeaks.getLocal().resolve("find_leaks").toAbsolutePath();
+    }
+
+    private void pruneDumps() {
+        var root = root();
+        long before = 0, after = 0;
+        int count = 0;
+        try {
+            for (var run : runs(root)) {
+                var size = dumpSize(run);
+                if (size == 0) continue;
+                count++;
+                before += size;
+                try {
+                    deleteDump(run, DUMP, INDEX);
+                    deleteDump(run, KEPT_DUMP, KEPT_INDEX);
+                } catch (IOException e) {
+                    AllTheLeaks.LOGGER.warn("Failed to delete the heap dump in {}", run, e);
+                }
+                after += dumpSize(run);
+            }
+        } catch (IOException e) {
+            AllTheLeaks.LOGGER.error("Failed to delete the heap dumps in {}", root, e);
+            say(ChatFormatting.RED, "Failed to delete the heap dumps: " + e);
+            return;
+        }
+        if (count == 0) say(ChatFormatting.GREEN, "There are no heap dumps to delete.");
+        else say(ChatFormatting.GREEN, "Deleted " + gb(before - after) + " of " + count + " heap dump(s), the reports are still in " + root);
+        if (after > 0) say(ChatFormatting.RED, gb(after) + " could not be deleted, see the log.");
     }
 
     private void search() {
         Path dir = null;
         try {
-            var root = AllTheLeaks.getLocal().resolve("find_leaks").toAbsolutePath();
+            var root = root();
             Files.createDirectories(root);
             deleteLeftovers(root);
+            warnAboutDumps(root);
 
             // A dump is up to about twice the used heap. Java 22 and newer write it twice, older ones leave room for the index
             var used = ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed();
@@ -85,11 +137,13 @@ public final class FindLeaks {
             }
 
             dir = Files.createDirectories(root.resolve(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss").format(LocalDateTime.now())));
-            var dump = dir.resolve(keepDump ? "heap.hprof" : DUMP);
-            var index = dir.resolve(keepDump ? "index" : INDEX);
+            var dump = dir.resolve(keepDump ? KEPT_DUMP : DUMP);
+            var index = dir.resolve(keepDump ? KEPT_INDEX : INDEX);
             var report = dir.resolve("report.txt");
             say(ChatFormatting.YELLOW, "Dumping the heap, the game FREEZES until it is done. This can take minutes on a slow disk.");
             Thread.sleep(1500); // let the message show up
+
+            writeClassHistogram(dir.resolve("class_histogram.txt"));
 
             var start = System.nanoTime();
             ManagementFactory.getPlatformMXBean(HotSpotDiagnosticMXBean.class).dumpHeap(dump.toString(), true);
@@ -103,6 +157,7 @@ public final class FindLeaks {
                 return;
             }
             show(Files.readAllLines(report), report, seconds(start));
+            if (keepDump) say(ChatFormatting.GRAY, "The heap dump and its index were kept, they use " + gb(dumpSize(dir)) + ". Delete them with /atl prune_dumps");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (Exception e) {
@@ -110,10 +165,23 @@ public final class FindLeaks {
             say(ChatFormatting.RED, "Failed to look for leaks: " + e);
         } finally {
             try {
-                if (dir != null && !keepDump) deleteTemporary(dir);
+                if (dir != null && !keepDump) deleteDump(dir, DUMP, INDEX);
             } catch (IOException e) {
                 AllTheLeaks.LOGGER.error("Failed to delete the heap dump in {}", dir, e);
             }
+        }
+    }
+
+    /** Same as jcmd GC.class_histogram: instances and bytes of each class, only of what is still reachable */
+    private static void writeClassHistogram(Path file) {
+        try {
+            var histogram = (String) ManagementFactory.getPlatformMBeanServer().invoke(
+                    new ObjectName("com.sun.management:type=DiagnosticCommand"), "gcClassHistogram",
+                    new Object[] { new String[0] }, new String[] { String[].class.getName() });
+            Files.writeString(file, histogram);
+        } catch (JMException | IOException | RuntimeException e) {
+            // Not worth losing the heap dump
+            AllTheLeaks.LOGGER.warn("Failed to save the class histogram", e);
         }
     }
 
@@ -132,7 +200,10 @@ public final class FindLeaks {
         }
         var bin = Path.of(System.getProperty("java.home"), "bin");
         var java = Files.exists(bin.resolve("java.exe")) ? bin.resolve("java.exe") : bin.resolve("java");
-        var heap = Math.max(1024, 512 + (Files.size(dump) >> 30) * 64);
+        // The analyzer searches as far as its memory allows. It is only a maximum, and half of what is free now at most,
+        // the game still runs
+        var minimum = Math.max(1024, 512 + (Files.size(dump) >> 30) * 64);
+        var heap = Math.max(minimum, Math.min(MAX_MEMORY, (freeMemory() >> 20) / 2));
         var command = new ArrayList<>(List.of(java.toString(), "-Xmx" + heap + "m", "-cp", classes.toString(),
                 HeapLeaks.class.getName(), "report", dump.toString(), index.toString(), report.toString(), "--threads",
                 String.valueOf(Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() / 2)))));
@@ -149,13 +220,16 @@ public final class FindLeaks {
     private void show(List<String> lines, Path report, String time) {
         lines.stream().filter(line -> line.startsWith("FIX") || line.startsWith("LEAKED")).forEach(AllTheLeaks.LOGGER::info);
         var fixes = lines.stream().filter(line -> line.startsWith("FIX ")).map(line -> line.substring(4)).toList();
-        if (fixes.isEmpty()) {
+        var incomplete = lines.stream().anyMatch(line -> line.startsWith("FIXLIST") && line.contains("INCOMPLETE"));
+        if (fixes.isEmpty() && incomplete) {
+            say(ChatFormatting.RED, "The search stopped at its limit before it found what holds the leaked objects (" + time + "). It goes further with more free memory.");
+        } else if (fixes.isEmpty()) {
             say(ChatFormatting.GREEN, "Nothing holds the leaked objects any more (" + time + ").");
         } else {
             say(ChatFormatting.YELLOW, "What to fix, analysed in " + time + ". These are GUESSES, each one only counts if the ones before it are right:");
             fixes.stream().limit(MAX_LINES).forEach(fix -> say(ChatFormatting.WHITE, fix));
             if (fixes.size() > MAX_LINES) say(ChatFormatting.WHITE, "... and " + (fixes.size() - MAX_LINES) + " more");
-            if (lines.stream().anyMatch(line -> line.startsWith("FIXLIST") && line.contains("INCOMPLETE")))
+            if (incomplete)
                 say(ChatFormatting.RED, "The search stopped at a limit, there can be more.");
         }
         say(ChatFormatting.GRAY, "Full paths: " + report);
@@ -166,24 +240,85 @@ public final class FindLeaks {
         mainThread.execute(() -> source.sendSystemMessage(Component.literal(text).withStyle(color)));
     }
 
-    private static void deleteLeftovers(Path root) throws IOException {
-        try (var runs = Files.list(root)) {
-            for (var run : runs.filter(Files::isDirectory).toList()) {
-                try {
-                    deleteTemporary(run);
-                } catch (IOException e) {
-                    AllTheLeaks.LOGGER.warn("An old heap dump in {} is still in use", run);
+    /** Bytes of memory another process can get now */
+    private static long freeMemory() {
+        var system = (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
+        var free = system.getFreeMemorySize();
+        try {
+            // Linux counts the file cache as used, and the heap dump was just written. In a container this file is of the
+            // whole machine, so it only counts when the total is the same
+            var info = Path.of("/proc/meminfo");
+            if (Files.exists(info)) {
+                long total = 0, available = 0;
+                for (var line : Files.readAllLines(info)) {
+                    if (line.startsWith("MemTotal:")) total = kilobytes(line);
+                    if (line.startsWith("MemAvailable:")) available = kilobytes(line);
                 }
+                if (total <= system.getTotalMemorySize()) free = Math.max(free, available);
+            }
+        } catch (IOException | RuntimeException e) {
+            AllTheLeaks.LOGGER.warn("Failed to read the available memory", e);
+        }
+        return free;
+    }
+
+    private static long kilobytes(String line) {
+        return Long.parseLong(line.replaceAll("\\D", "")) << 10;
+    }
+
+    private void warnAboutDumps(Path root) throws IOException {
+        long size = 0;
+        int count = 0;
+        for (var run : runs(root)) {
+            var bytes = dumpSize(run);
+            size += bytes;
+            if (bytes > 0) count++;
+        }
+        if (count > 0) say(ChatFormatting.GOLD, count + " heap dump(s) of earlier runs use " + gb(size) + ". Delete them with /atl prune_dumps");
+    }
+
+    private static List<Path> runs(Path root) throws IOException {
+        if (!Files.isDirectory(root)) return List.of();
+        try (var runs = Files.list(root)) {
+            return runs.filter(Files::isDirectory).toList();
+        }
+    }
+
+    private static void deleteLeftovers(Path root) throws IOException {
+        for (var run : runs(root)) {
+            try {
+                deleteDump(run, DUMP, INDEX);
+            } catch (IOException e) {
+                AllTheLeaks.LOGGER.warn("An old heap dump in {} is still in use", run);
             }
         }
     }
 
-    private static void deleteTemporary(Path run) throws IOException {
-        HeapLeaks.delete(run.resolve(INDEX));
+    /** The files of a dump, also the parts of an unfinished one */
+    private static List<Path> dumpFiles(Path run, String dump) throws IOException {
         try (var files = Files.list(run)) {
-            // also the parts of an unfinished dump
-            for (var file : files.filter(f -> f.getFileName().toString().startsWith(DUMP)).toList()) Files.delete(file);
+            return files.filter(file -> file.getFileName().toString().startsWith(dump)).toList();
         }
+    }
+
+    private static long dumpSize(Path run) throws IOException {
+        var files = new ArrayList<Path>();
+        files.addAll(dumpFiles(run, DUMP));
+        files.addAll(dumpFiles(run, KEPT_DUMP));
+        for (var index : List.of(run.resolve(INDEX), run.resolve(KEPT_INDEX))) {
+            if (!Files.isDirectory(index)) continue;
+            try (var parts = Files.list(index)) {
+                files.addAll(parts.toList());
+            }
+        }
+        long size = 0;
+        for (var file : files) size += Files.size(file);
+        return size;
+    }
+
+    private static void deleteDump(Path run, String dump, String index) throws IOException {
+        HeapLeaks.delete(run.resolve(index));
+        for (var file : dumpFiles(run, dump)) Files.delete(file);
     }
 
     private static String gb(long bytes) {

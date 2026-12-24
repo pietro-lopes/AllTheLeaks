@@ -6,7 +6,7 @@ plugins {
 
 group = "dev.uncandango.heapleaks"
 // Raise it with every change, the loader picks the newest one when there is more than one
-version = "1.0.0"
+version = "1.1.0"
 
 // The oldest Java of the targets
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
