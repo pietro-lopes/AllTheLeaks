@@ -104,6 +104,7 @@ sophisticated-core = { module = "curse.maven:sophisticated-core-618298", version
 spark = { module = "curse.maven:spark-361579", version = "5759671" } # 1.10.109-neoforge
 super-factory-manager = { module = "curse.maven:super-factory-manager-306935", version = "6361523" }
 supplementaries = { module = "curse.maven:supplementaries-412082", version = "6462647" }
+the-bumblezone = { module = "curse.maven:the-bumblezone-forge-362479", version = "9947061" } # the_bumblezone-7.20.2-1.21.1-neoforge.jar
 theurgy-kubejs = { module = "curse.maven:theurgy-kubejs-963206", version = "7128751" }
 titanium = { module = "curse.maven:titanium-287342", version = "6875285" }
 transfer-labels = { module = "curse.maven:transfer-labels-1184406", version = "6540203" } # transfer_labels-0.1.0.jar
@@ -221,4 +222,5 @@ compile = [
     "corail-tombstone",
     "entityculling",
     "irregular-implements",
+    "the-bumblezone",
 ]

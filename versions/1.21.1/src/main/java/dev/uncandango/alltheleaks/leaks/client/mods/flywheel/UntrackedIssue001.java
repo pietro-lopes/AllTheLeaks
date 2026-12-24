@@ -8,8 +8,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-@Issue(modId = "flywheel", versionRange = "*", extraModDep = "embeddium", extraModDepVersions = "*", mixins = {
-        "main.LevelAttachedMixin" })
+@Issue(modId = "flywheel", versionRange = "*", mixins = "main.LevelAttachedMixin", description = "Stops chunk building threads from recreating the `VisualizationManagerImpl` of an unloaded client level")
 public class UntrackedIssue001 {
     public static final AtomicInteger lastUnloadedLevelHash = new AtomicInteger();
 
