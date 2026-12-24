@@ -24,6 +24,7 @@ clientsort = { module = "curse.maven:clientsort-1049891", version = "7120739" }
 cofh-core = { module = "curse.maven:cofh-core-69162", version = "5374122" }
 corail-tombstone = { module = "curse.maven:corail-tombstone-243707", version = "4575470" } # tombstone-8.5.0-1.20.jar
 corpse = { module = "curse.maven:corpse-316582", version = "4584202" } # corpse-1.20.1-1.0.3.jar
+crafting-tweaks = { module = "curse.maven:crafting-tweaks-233071", version = "8019501" } # craftingtweaks-forge-1.20.1-18.2.9.jar
 crash-utilities = { module = "curse.maven:crash-utilities-371813", version = "4716086" }
 create = { module = "curse.maven:create-328085", version = "4625535" } # create-1.20.1-0.5.1.c.jar
 create-mobile-packages = { module = "curse.maven:create-mobile-packages-1232978", version = "6763649" }
@@ -72,6 +73,7 @@ moonlight = { module = "curse.maven:selene-499980", version = "5938277" } # moon
 mouse-tweaks = { module = "curse.maven:mouse-tweaks-60089", version = "5338457" } # MouseTweaks-forge-mc1.20.1-2.25.1.jar
 mowzies-mobs = { module = "curse.maven:mowzies-mobs-250498", version = "5399941" }
 mythicbotany = { module = "curse.maven:mythicbotany-400058", version = "5101899" } # MythicBotany-1.20.1-4.0.3.jar
+nei-features-for-jei = { module = "curse.maven:nei-features-for-jei-1759425", version = "10162112" } # neiaddon-forge-1.20.1-1.4.1.jar
 nuclearcraft = { module = "curse.maven:nuclearcraft-neoteric-840010", version = "4947601" } # NuclearCraft-1.20.1-1.0.0-beta.1.jar
 occultism = { module = "curse.maven:occultism-361026", version = "4586250" } # occultism-1.20.1-1.80.7.jar
 octolib = { module = "curse.maven:octo-lib-916747", version = "6274623" }
@@ -80,9 +82,11 @@ pneumaticcraft = { module = "curse.maven:pneumaticcraft-repressurized-281849", v
 potion-blender = { module = "curse.maven:potion-blender-697859", version = "6033408" }
 powah = { module = "curse.maven:powah-rearchitected-633483", version = "6828054" }
 productivebees = { module = "curse.maven:productivebees-377897", version = "5566102" }
+project-red-expansion = { module = "curse.maven:project-red-expansion-229048", version = "6868144" } # ProjectRed-1.20.1-4.21.0-expansion.jar
 railcraft-reborn = { module = "curse.maven:railcraft-reborn-901491", version = "5491848" } # railcraft-reborn-1.20.1-1.1.2.jar
 serene-seasons = { module = "curse.maven:serene-seasons-291874", version = "5790653" } # SereneSeasons-forge-1.20.1-9.1.0.0.jar
 shulkerboxtooltip = { module = "curse.maven:shulkerboxtooltip-315811", version = "4611155" }
+sophisticated-core = { module = "curse.maven:sophisticated-core-618298", version = "10109429" } # sophisticatedcore-1.20.1-1.5.44.2519.jar
 spark = { module = "curse.maven:spark-361579", version = "4738952" }
 stargate-journey = { module = "curse.maven:sgjourney-689083", version = "6390662" }
 structure-gel-api = { module = "curse.maven:structure-gel-api-378802", version = "5278429" } # structure_gel-1.20.1-2.16.2.jar
@@ -194,4 +198,8 @@ compile = [
     "jei-latest",
     "modernfix",
     "terrafirmacraft",
+    "crafting-tweaks",
+    "nei-features-for-jei",
+    "project-red-expansion",
+    "sophisticated-core",
 ]
