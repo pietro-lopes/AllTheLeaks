@@ -9,6 +9,7 @@ ae2-wireless-terminals = { module = "curse.maven:applied-energistics-2-wireless-
 aether = { module = "curse.maven:aether-255308", version = "5302178" } # aether-1.20.1-1.4.2-neoforge.jar
 alchemylib = { module = "curse.maven:alchemylib-293426", version = "5037781" }
 alexs-mobs = { module = "curse.maven:alexs-mobs-426558", version = "4618074" } # alexsmobs-1.22.5.jar
+appliede = { module = "curse.maven:appliede-tps-fix-1571176", version = "9560900" } # appliede-0.14.3-fix2.jar
 architectury-api = { module = "curse.maven:architectury-api-419699", version = "4581905" } # architectury-9.0.8-forge.jar
 ars-elemental = { module = "curse.maven:ars-elemental-561470", version = "6390889" }
 ars-nouveau = { module = "curse.maven:ars-nouveau-401955", version = "4631012" } # ars_nouveau-1.20.1-4.0.0.jar
@@ -36,6 +37,7 @@ domestication-innovation = { module = "curse.maven:domestication-innovation-5911
 draconic-evolution = { module = "curse.maven:draconic-evolution-223565", version = "6793843" }
 easy-piglins = { module = "curse.maven:easy-piglins-419372", version = "6213598" }
 easy-villagers = { module = "curse.maven:easy-villagers-400514", version = "5153629" }
+elementalcraft = { module = "curse.maven:elemental-craft-395158", version = "4800163" } # elementalcraft-1.20.1-6.0.1.jar
 emi = { module = "curse.maven:emi-580555", version = "4776467" } # emi-1.0.21+1.20.1+forge.jar
 emi-loot = { module = "curse.maven:emi-loot-681783", version = "4971064" } # emi_loot-0.6.5+1.20.1+forge.jar
 ender-io = { module = "curse.maven:ender-io-64578", version = "6761673" }
@@ -64,6 +66,7 @@ just-enough-archaeology = { module = "curse.maven:just-enough-archaeology-890755
 just-enough-resources = { module = "curse.maven:just-enough-resources-jer-240630", version = "5057220" } # JustEnoughResources-1.20.1-1.4.0.247.jar
 kubejs = { module = "dev.latvian.mods:kubejs-forge", version = "2001.6.5-build.16" }
 ldlib = { module = "curse.maven:ldlib-626676", version = "5618585" } # ldlib-forge-1.20.1-1.0.26.b.jar
+libx = { module = "curse.maven:libx-412525", version = "5207625" } # LibX-1.20.1-5.0.14.jar
 mana-and-artifice = { module = "curse.maven:mana-and-artifice-406360", version = "6056053" } # mna-forge-1.20.1-3.1.0.4-all.jar
 mclib = { module = "com.eliotlash.mclib:mclib", version = "20" }
 mekanism = { module = "curse.maven:mekanism-268560", version = "6552911" }
@@ -77,6 +80,7 @@ nei-features-for-jei = { module = "curse.maven:nei-features-for-jei-1759425", ve
 nuclearcraft = { module = "curse.maven:nuclearcraft-neoteric-840010", version = "4947601" } # NuclearCraft-1.20.1-1.0.0-beta.1.jar
 occultism = { module = "curse.maven:occultism-361026", version = "4586250" } # occultism-1.20.1-1.80.7.jar
 octolib = { module = "curse.maven:octo-lib-916747", version = "6274623" }
+patchouli = { module = "curse.maven:patchouli-306770", version = "7731017" } # Patchouli-1.20.1-85-FORGE.jar
 phosphophyllite = { module = "curse.maven:phosphophyllite-412551", version = "4633720" } # phosphophyllite-1.20.1-0.7.0-alpha.jar
 pneumaticcraft = { module = "curse.maven:pneumaticcraft-repressurized-281849", version = "5279325" } # pneumaticcraft-repressurized-6.0.15+mc1.20.1.jar
 potion-blender = { module = "curse.maven:potion-blender-697859", version = "6033408" }
@@ -98,6 +102,7 @@ tool-belt = { module = "curse.maven:tool-belt-260262", version = "4581167" } # T
 touhou-little-maid = { module = "curse.maven:touhou-little-maid-355044", version = "8061847" }
 travelers-backpack = { module = "curse.maven:travelers-backpack-321117", version = "5764972" } # travelersbackpack-forge-1.20.1-9.1.16.jar
 twilight-forest = { module = "curse.maven:the-twilight-forest-227639", version = "5468648" }
+utilitix = { module = "curse.maven:utilitix-463703", version = "9750698" } # UtilitiX-1.20.1-0.8.29.jar
 what-are-they-up-to = { module = "curse.maven:what-are-they-up-to-945479", version = "6315241" }
 xaeros-minimap = { module = "curse.maven:xaeros-minimap-263420", version = "6778028" }
 zeta = { module = "curse.maven:zeta-968868", version = "5418213" } # Zeta-1.0-19.jar
@@ -202,4 +207,9 @@ compile = [
     "nei-features-for-jei",
     "project-red-expansion",
     "sophisticated-core",
+    "appliede",
+    "elementalcraft",
+    "libx",
+    "patchouli",
+    "utilitix",
 ]

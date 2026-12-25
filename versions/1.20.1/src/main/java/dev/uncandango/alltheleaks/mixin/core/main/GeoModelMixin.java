@@ -93,7 +93,7 @@ public class GeoModelMixin {
     }
 
     @SuppressWarnings("MixinAnnotationTarget")
-    @CompatibleHashes(values = -1957930875)
+    @CompatibleHashes(values = { -1957930875, 735711748 })
     @Redirect(method = "handleAnimations", at = @At(value = "INVOKE", target = "Lsoftware/bernie/geckolib/core/molang/MolangParser;setValue(Ljava/lang/String;Ljava/util/function/DoubleSupplier;)V"))
     private void withoutCapturingLambda(MolangParser instance, String name, DoubleSupplier value,
             @Local AnimationState animationState) {
