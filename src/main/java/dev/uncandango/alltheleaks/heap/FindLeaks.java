@@ -386,7 +386,7 @@ public final class FindLeaks {
     private static long neededSpace(long usedHeap) {
         // References take 8 bytes in the dump, usually 4 in the heap
         var dump = usedHeap * 2;
-        // Dumps of modpacks needed 25 to 54% of their size while the index was written. The second copy of the dump is
+        // Dumps of modpacks needed 25 to 56% of their size while the index was written. The second copy of the dump is
         // bigger, and gone by then
         var rest = writesDumpTwice() ? dump : dump * 2 / 3;
         return dump + rest + (1L << 29);
