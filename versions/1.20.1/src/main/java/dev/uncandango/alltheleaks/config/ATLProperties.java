@@ -32,6 +32,8 @@ public class ATLProperties {
     public boolean debugThreadsStuck;
     public Set<String> skipMods;
     public boolean verbose;
+    /** Where find_leaks writes its heap dumps, next to the reports when it is empty */
+    public String heapDumpDirectory = "";
 
     private ATLProperties() {
         load();
@@ -56,6 +58,7 @@ public class ATLProperties {
         properties.addProperty("debugThreadsStuck", false);
         properties.add("skipMods", new JsonArray());
         properties.addProperty("verbose", false);
+        properties.addProperty("heapDumpDirectory", "");
         return properties;
     }
 
@@ -82,6 +85,7 @@ public class ATLProperties {
                 }
             }
             this.verbose = GsonHelper.getAsBoolean(properties, "verbose", false);
+            this.heapDumpDirectory = GsonHelper.getAsString(properties, "heapDumpDirectory", "");
         } catch (IOException e) {
             AllTheLeaks.LOGGER.error("Failed to load config file", e);
         } finally {

@@ -3,6 +3,7 @@ package dev.uncandango.alltheleaks.heap;
 import com.sun.management.HotSpotDiagnosticMXBean;
 import com.sun.management.OperatingSystemMXBean;
 import dev.uncandango.alltheleaks.AllTheLeaks;
+import dev.uncandango.alltheleaks.config.ATLProperties;
 import dev.uncandango.alltheleaks.mixin.Trackable;
 import dev.uncandango.heapleaks.HeapLeaks;
 import net.minecraft.ChatFormatting;
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Stream;
 
 /**
  * The find_leaks command: dumps the heap and runs {@link HeapLeaks} on it in another process, so its memory and its
@@ -91,6 +93,21 @@ public final class FindLeaks {
         return AllTheLeaks.getLocal().resolve("find_leaks").toAbsolutePath();
     }
 
+    /**
+     * The folder with the dump and index of a run. With heapDumpDirectory set they are in a folder of our own in there,
+     * under the name of the run, so that only dumps with a report in this instance are ever deleted.
+     */
+    private static Path dumpDir(Path run) {
+        var configured = ATLProperties.get().heapDumpDirectory.strip();
+        if (configured.isEmpty()) return run;
+        return Path.of(configured).toAbsolutePath().resolve("alltheleaks_find_leaks").resolve(run.getFileName());
+    }
+
+    /** Also the folder of the run itself, for the dumps from before heapDumpDirectory was set */
+    private static List<Path> dumpDirs(Path run) {
+        return Stream.of(run, dumpDir(run)).distinct().filter(Files::isDirectory).toList();
+    }
+
     private void pruneDumps() {
         var root = root();
         long before = 0, after = 0;
@@ -102,14 +119,14 @@ public final class FindLeaks {
                 count++;
                 before += size;
                 try {
-                    deleteDump(run, DUMP, INDEX);
-                    deleteDump(run, KEPT_DUMP, KEPT_INDEX);
+                    deleteDumps(run, DUMP, INDEX);
+                    deleteDumps(run, KEPT_DUMP, KEPT_INDEX);
                 } catch (IOException e) {
                     AllTheLeaks.LOGGER.warn("Failed to delete the heap dump in {}", run, e);
                 }
                 after += dumpSize(run);
             }
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             AllTheLeaks.LOGGER.error("Failed to delete the heap dumps in {}", root, e);
             say(ChatFormatting.RED, "Failed to delete the heap dumps: " + e);
             return;
@@ -127,12 +144,15 @@ public final class FindLeaks {
             deleteLeftovers(root);
             warnAboutDumps(root);
 
-            // A dump is up to about twice the used heap. Java 22 and newer write it twice, older ones leave room for the index
-            var used = ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed();
-            var needed = used * 4 + (1L << 29);
-            var free = Files.getFileStore(root).getUsableSpace();
+            var run = root.resolve(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss").format(LocalDateTime.now()));
+            var dumpDir = dumpDir(run);
+            var dumpRoot = Files.createDirectories(dumpDir.getParent());
+            var needed = neededSpace(ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed());
+            var free = Files.getFileStore(dumpRoot).getUsableSpace();
             if (free < needed) {
-                say(ChatFormatting.RED, "Not enough disk space: up to " + gb(needed) + " are needed for a while, " + gb(free) + " are free.");
+                say(ChatFormatting.RED, "Not enough disk space in " + dumpRoot + ": up to " + gb(needed) + " are needed for a while, "
+                        + gb(free) + " are free." + (writesDumpTwice() ? " Java 22 and newer write the heap dump twice." : "")
+                        + " Set heapDumpDirectory in config/alltheleaks.json to a folder on another drive and restart the game.");
                 return;
             }
 
@@ -140,9 +160,10 @@ public final class FindLeaks {
             /*bakeNames();
             *///?}
 
-            dir = Files.createDirectories(root.resolve(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss").format(LocalDateTime.now())));
-            var dump = dir.resolve(keepDump ? KEPT_DUMP : DUMP);
-            var index = dir.resolve(keepDump ? KEPT_INDEX : INDEX);
+            dir = Files.createDirectories(run);
+            Files.createDirectories(dumpDir);
+            var dump = dumpDir.resolve(keepDump ? KEPT_DUMP : DUMP);
+            var index = dumpDir.resolve(keepDump ? KEPT_INDEX : INDEX);
             var report = dir.resolve("report.txt");
             say(ChatFormatting.YELLOW, "Dumping the heap, the game FREEZES until it is done. This can take minutes on a slow disk.");
             Thread.sleep(1500); // let the message show up
@@ -161,7 +182,7 @@ public final class FindLeaks {
                 return;
             }
             show(Files.readAllLines(report), report, seconds(start));
-            if (keepDump) say(ChatFormatting.GRAY, "The heap dump and its index were kept, they use " + gb(dumpSize(dir)) + ". Delete them with /atl prune_dumps");
+            if (keepDump) say(ChatFormatting.GRAY, "The heap dump and its index were kept, they use " + gb(dumpSize(dir)) + " in " + dumpDir + ". Delete them with /atl prune_dumps");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (Exception e) {
@@ -169,7 +190,7 @@ public final class FindLeaks {
             say(ChatFormatting.RED, "Failed to look for leaks: " + e);
         } finally {
             try {
-                if (dir != null && !keepDump) deleteDump(dir, DUMP, INDEX);
+                if (dir != null && !keepDump) deleteDumps(dir, DUMP, INDEX);
             } catch (IOException e) {
                 AllTheLeaks.LOGGER.error("Failed to delete the heap dump in {}", dir, e);
             }
@@ -312,7 +333,7 @@ public final class FindLeaks {
     private static void deleteLeftovers(Path root) throws IOException {
         for (var run : runs(root)) {
             try {
-                deleteDump(run, DUMP, INDEX);
+                deleteDumps(run, DUMP, INDEX);
             } catch (IOException e) {
                 AllTheLeaks.LOGGER.warn("An old heap dump in {} is still in use", run);
             }
@@ -328,12 +349,14 @@ public final class FindLeaks {
 
     private static long dumpSize(Path run) throws IOException {
         var files = new ArrayList<Path>();
-        files.addAll(dumpFiles(run, DUMP));
-        files.addAll(dumpFiles(run, KEPT_DUMP));
-        for (var index : List.of(run.resolve(INDEX), run.resolve(KEPT_INDEX))) {
-            if (!Files.isDirectory(index)) continue;
-            try (var parts = Files.list(index)) {
-                files.addAll(parts.toList());
+        for (var dir : dumpDirs(run)) {
+            files.addAll(dumpFiles(dir, DUMP));
+            files.addAll(dumpFiles(dir, KEPT_DUMP));
+            for (var index : List.of(dir.resolve(INDEX), dir.resolve(KEPT_INDEX))) {
+                if (!Files.isDirectory(index)) continue;
+                try (var parts = Files.list(index)) {
+                    files.addAll(parts.toList());
+                }
             }
         }
         long size = 0;
@@ -341,9 +364,32 @@ public final class FindLeaks {
         return size;
     }
 
-    private static void deleteDump(Path run, String dump, String index) throws IOException {
-        HeapLeaks.delete(run.resolve(index));
-        for (var file : dumpFiles(run, dump)) Files.delete(file);
+    private static void deleteDumps(Path run, String dump, String index) throws IOException {
+        for (var dir : dumpDirs(run)) {
+            HeapLeaks.delete(dir.resolve(index));
+            for (var file : dumpFiles(dir, dump)) Files.delete(file);
+            if (dir.equals(run)) continue;
+            // Outside of the instance nothing else is left in it, the report is in the folder of the run
+            try (var files = Files.list(dir)) {
+                if (files.findAny().isPresent()) continue;
+            }
+            Files.delete(dir);
+        }
+    }
+
+    /** They write it in parts first and merge them after, even when there is only one part */
+    private static boolean writesDumpTwice() {
+        return Runtime.version().feature() >= 22;
+    }
+
+    /** @return the most bytes that the dump and its index use at any time */
+    private static long neededSpace(long usedHeap) {
+        // References take 8 bytes in the dump, usually 4 in the heap
+        var dump = usedHeap * 2;
+        // Dumps of modpacks needed 25 to 54% of their size while the index was written. The second copy of the dump is
+        // bigger, and gone by then
+        var rest = writesDumpTwice() ? dump : dump * 2 / 3;
+        return dump + rest + (1L << 29);
     }
 
     private static String gb(long bytes) {

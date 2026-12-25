@@ -35,6 +35,8 @@ public class ATLProperties {
     public boolean skipTickingUnloadedFluxNetworks;
     public Set<String> skipMods = new HashSet<>();
     public boolean verbose;
+    /** Where find_leaks writes its heap dumps, next to the reports when it is empty */
+    public String heapDumpDirectory = "";
 
     private ATLProperties() {
         load();
@@ -78,6 +80,7 @@ public class ATLProperties {
         // skipTickingUnloadedFluxNetworks
         properties.add("skipMods", new JsonArray());
         properties.addProperty("verbose", false);
+        properties.addProperty("heapDumpDirectory", "");
         return properties;
     }
 
@@ -113,6 +116,7 @@ public class ATLProperties {
                 }
             }
             this.verbose = GsonHelper.getAsBoolean(properties, "verbose", false);
+            this.heapDumpDirectory = GsonHelper.getAsString(properties, "heapDumpDirectory", "");
         } catch (Throwable e) {
             AllTheLeaks.LOGGER.error("Failed to load config file", e);
         } finally {
