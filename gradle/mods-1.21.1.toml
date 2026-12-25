@@ -8,6 +8,7 @@
 accessories = { module = "curse.maven:accessories-938917", version = "5848473" }
 accessories-cc-layer = { module = "curse.maven:accessories-cc-layer-1005683", version = "5610040" } # accessories_cclayer-9.0.5-beta.6+1.21.jar
 accessories-compat-layer = { module = "maven.modrinth:accessories-compat-layer", version = "6ocwvkgG" } # accessories_compat_layer-neoforge-0.1.10+1.21.1.jar
+actually-additions = { module = "curse.maven:actually-additions-228404", version = "8281896" } # actuallyadditions-1.3.26+mc1.21.1.jar
 alexs-mobs = { module = "curse.maven:alexs-mobs-1-21-1-port-1415721", version = "7528193" }
 all-the-tweaks = { module = "curse.maven:all-the-tweaks-364120", version = "8100595" }
 ambientsounds = { module = "curse.maven:ambientsounds-254284", version = "5744185" } # AmbientSounds_NEOFORGE_v6.1.2_mc1.21.1.jar
@@ -18,6 +19,7 @@ ars-nouveau = { module = "curse.maven:ars-nouveau-401955", version = "6640732" }
 athena = { module = "curse.maven:athena-841890", version = "5629395" } # athena-neoforge-1.21-4.0.1.jar
 badpackets = { module = "curse.maven:badpackets-615134", version = "5430629" } # badpackets-neo-0.8.1.jar
 better-compatibility-checker = { module = "curse.maven:better-compatibility-checker-551894", version = "7170665" }
+blockui = { module = "curse.maven:blockui-522992", version = "9137005" } # blockui-1.0.212-1.21.1-snapshot.jar
 building-gadgets = { module = "curse.maven:building-gadgets-298187", version = "5615703" } # buildinggadgets2-1.3.7.jar
 cataclysm = { module = "curse.maven:lendercataclysm-551586", version = "6429407" }
 cb-multipart = { module = "curse.maven:cb-multipart-258426", version = "7280616" }
@@ -55,6 +57,7 @@ genetics-resequenced = { module = "curse.maven:genetics-resequenced-1040563", ve
 guideme = { module = "curse.maven:guideme-1173950", version = "8129788" }
 hexerei = { module = "curse.maven:hexerei-548599", version = "6376510" }
 iceberg = { module = "curse.maven:iceberg-520110", version = "5750025" } # 1.2.8
+ice-and-fire = { module = "curse.maven:ice-and-fire-ce-1040076", version = "8147245" } # iceandfire-2.0-beta.17.jar
 immersive-engineering = { module = "curse.maven:immersive-engineering-231951", version = "6466513" }
 industrial-foregoing = { module = "curse.maven:industrial-foregoing-266515", version = "6626624" }
 inventory-tweaks-refoxed = { module = "curse.maven:inventory-tweaks-refoxed-976858", version = "6407807" }
@@ -67,6 +70,7 @@ journeymap = { module = "curse.maven:journeymap-32274", version = "5820528" } # 
 just-dire-things = { module = "curse.maven:just-dire-things-1002348", version = "5615453" } # justdirethings-1.0.0.jar
 just-enough-professions = { module = "curse.maven:just-enough-professions-jep-417645", version = "5805652" } # JustEnoughProfessions-neoforge-1.21.1-4.0.3.jar
 lionfish-api = { module = "curse.maven:lionfish-api-1001614", version = "6168249" }
+logistics-network = { module = "curse.maven:logistics-network-1448257", version = "9806879" } # logisticsnetworks-1.21.1-1.18.1.jar
 lootr = { module = "curse.maven:lootr-361276", version = "5709012" } # 10.33.82
 mahou-tsukai = { module = "curse.maven:mahou-tsukai-342543", version = "5754205" } # mahoutsukai-1.21.0-v1.35.18.jar
 malum = { module = "curse.maven:malum-484064", version = "6655805" }
@@ -223,4 +227,8 @@ compile = [
     "entityculling",
     "irregular-implements",
     "the-bumblezone",
+    "actually-additions",
+    "blockui",
+    "ice-and-fire",
+    "logistics-network",
 ]

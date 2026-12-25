@@ -6,6 +6,7 @@
 	"minVersion": "0.8",
 	"client": [
 		"main.AerialInterfaceBlockEntityMixin",
+		"main.AmethystGolemRendererMixin",
 		"main.AmountIngredientMixin",
 		"main.AreaRenderManagerMixin",
 		"main.ATLItemStackMixin",
@@ -19,6 +20,7 @@
 		"main.CullTaskMixin",
 		"main.DebugScreenOverlayMixin",
 		"main.DefaultRecipeWrapperMixin",
+		"main.DraconicGuardianModelMixin",
 		"main.EmiLootEmiClientPluginMixin",
 		"main.EmiLootEntityEmiStackMixin",
 		"main.EnderDragonRendererMixin",
