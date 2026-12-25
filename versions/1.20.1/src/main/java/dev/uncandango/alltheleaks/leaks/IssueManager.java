@@ -196,7 +196,13 @@ public class IssueManager {
                     ctorClazz.newInstance();
                 }
             } catch (Throwable e) {
-                AllTheLeaks.LOGGER.error("Failed to instantiate constructor.", e);
+                // Expected when a mod renames something, so no error or stack trace that looks like a crash
+                var name = ctor.replace("dev.uncandango.alltheleaks.", "");
+                var modId = name.replaceAll(".*\\.mods\\.|\\.[^.]*$", "");
+                AllTheLeaks.LOGGER.warn(
+                        "Skipped {}, it does not seem to support the installed version of {}. This is not a crash, the game will run normally. Report this to AllTheLeaks dev.",
+                        name, modId);
+                AllTheLeaks.LOGGER.debug("Reason for skipping {}:", name, e);
             }
         });
     }
