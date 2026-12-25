@@ -146,8 +146,17 @@ sourceSets {
     }
 }
 
+// A separate dev-only mod that plays through a test world for /atl find_leaks, see src/leaktest/README.md.
+// It is not part of the released jar. Build it with :1.21.1:leaktestJar, or add -PleakTest to a client run
+val leaktestSourceSet = sourceSets.create("leaktest") {
+    // KubeJS adds interfaces to Minecraft classes, so its classes are needed too
+    compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
+}
+val leakTest = hasProperty("leakTest")
+
 neoForge {
     version = neoVersion
+    addModdingDependenciesTo(leaktestSourceSet)
     runs {
         register("client-jei") {
             client()
@@ -198,6 +207,11 @@ neoForge {
     mods {
         register(modId) {
             sourceSet(sourceSets.main.get())
+        }
+        if (leakTest) {
+            register("atlleaktest") {
+                sourceSet(leaktestSourceSet)
+            }
         }
     }
     parchment {
@@ -358,6 +372,12 @@ tasks {
             )
         }
     }
+}
+
+tasks.register<Jar>("leaktestJar") {
+    archiveBaseName = "atlleaktest"
+    destinationDirectory = layout.buildDirectory.dir("leaktest")
+    from(leaktestSourceSet.output)
 }
 
 publishing {

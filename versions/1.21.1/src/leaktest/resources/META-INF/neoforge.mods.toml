@@ -1,0 +1,19 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "atlleaktest"
+version = "1.0.0"
+displayName = "AllTheLeaks leak test driver"
+description = "Development only. Plays through a test world of its own, so that /atl find_leaks has something to find."
+
+[[mixins]]
+config = "atlleaktest.mixins.json"
+
+[[dependencies.atlleaktest]]
+modId = "alltheleaks"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "CLIENT"
