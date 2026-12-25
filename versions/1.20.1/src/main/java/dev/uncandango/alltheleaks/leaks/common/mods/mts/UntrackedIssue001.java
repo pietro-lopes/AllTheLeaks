@@ -6,6 +6,7 @@ import mcinterface1201.WrapperEntity;
 import mcinterface1201.WrapperPlayer;
 import mcinterface1201.WrapperWorld;
 import minecrafttransportsimulator.baseclasses.EntityManager;
+import minecrafttransportsimulator.mcinterface.AWrapperWorld;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -14,6 +15,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.level.LevelEvent;
 
+import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.util.List;
 import java.util.Map;
@@ -58,6 +60,9 @@ public class UntrackedIssue001 {
         ENTITY_SERVER_WRAPPERS = ReflectionHelper.getFieldFromClass(WrapperEntity.class, "entityServerWrappers",
                 Map.class, true);
         PLAYER_FOLLOWERS = ReflectionHelper.getFieldFromClass(WrapperWorld.class, "playerFollowers", Map.class, true);
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(EntityManager.class, "getWorld", MethodType.methodType(AWrapperWorld.class),
+                false);
     }
 
 }

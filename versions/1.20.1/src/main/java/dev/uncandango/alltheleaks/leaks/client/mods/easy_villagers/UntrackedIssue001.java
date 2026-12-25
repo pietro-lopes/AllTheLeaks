@@ -8,6 +8,7 @@ import dev.uncandango.alltheleaks.mixin.core.accessor.VillagerItemAccessor;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
 import net.minecraftforge.common.MinecraftForge;
 
+import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 
 import static de.maxhenkel.easyvillagers.items.ModItems.VILLAGER;
@@ -20,6 +21,9 @@ public class UntrackedIssue001 {
 
     static {
         CACHE = ReflectionHelper.getFieldFromClass(ItemTileEntityCache.class, "CACHE", CachedMap.class, true);
+        // runtime integrity check
+        var dummy = VILLAGER;
+        ReflectionHelper.getMethodFromClass(CachedMap.class, "clear", MethodType.methodType(void.class), false);
     }
 
     public UntrackedIssue001() {

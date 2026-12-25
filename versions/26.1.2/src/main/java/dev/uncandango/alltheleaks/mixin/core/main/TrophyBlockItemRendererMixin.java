@@ -11,6 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class TrophyBlockItemRendererMixin {
     @Inject(method = "<init>", at = @At("RETURN"))
     private void atl$trackRenderer(boolean onHead, CallbackInfo ci) {
-        UntrackedIssue001.addRenderer((TrophyBlockItemRenderer) (Object) this);
+        UntrackedIssue001.Renderers.add((TrophyBlockItemRenderer) (Object) this);
     }
 }

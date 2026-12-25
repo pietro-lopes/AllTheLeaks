@@ -9,6 +9,12 @@ import java.util.HashMap;
 
 @Issue(modId = "collective", versionRange = "[9.7,)", description = "Clears `GlobalCaches#unlockableRecipesSource` and `GlobalCaches#unlockableRecipesByIngredient` on server stopped")
 public class UntrackedIssue001 {
+    static {
+        // runtime integrity check
+        var dummy = GlobalCaches.unlockableRecipesSource;
+        var dummy2 = GlobalCaches.unlockableRecipesByIngredient;
+    }
+
     public UntrackedIssue001() {
         var gameBus = NeoForge.EVENT_BUS;
         gameBus.addListener(this::clearRecipeCache);

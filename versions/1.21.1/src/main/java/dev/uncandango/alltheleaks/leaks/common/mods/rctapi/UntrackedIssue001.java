@@ -29,6 +29,9 @@ public class UntrackedIssue001 {
                 MethodType.methodType(Trainer.class, String.class), false);
         var dummy6 = ReflectionHelper.getMethodFromClass(TrainerRegistry.class, "registerPlayer",
                 MethodType.methodType(TrainerPlayer.class, String.class, ServerPlayer.class), false);
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(Trainer.class, "getEntity", MethodType.methodType(LivingEntity.class),
+                false);
     }
 
     public UntrackedIssue001() {

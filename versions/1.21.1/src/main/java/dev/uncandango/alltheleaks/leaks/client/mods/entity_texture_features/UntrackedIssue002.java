@@ -6,6 +6,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import traben.entity_texture_features.features.ETFManager;
 import traben.entity_texture_features.features.player.ETFPlayerEntity;
+import traben.entity_texture_features.features.player.ETFPlayerTexture;
 import traben.entity_texture_features.utils.ETFLruCache;
 
 import java.lang.invoke.MethodType;
@@ -24,6 +25,10 @@ public class UntrackedIssue002 {
                 false);
         var dummy3 = ReflectionHelper.getClass("traben.entity_texture_features.features.player.ETFPlayerTexture");
         var dummy4 = ReflectionHelper.getClass("traben.entity_texture_features.features.player.ETFPlayerEntity");
+        // runtime integrity check
+        ReflectionHelper.getFieldFromClass(ETFPlayerTexture.class, "player", ETFPlayerEntity.class, false);
+        ReflectionHelper.getMethodFromClass(ETFLruCache.class, "get", MethodType.methodType(Object.class, Object.class),
+                false);
     }
 
     private void updateEntityFromManager(ClientPlayerNetworkEvent.Clone event) {

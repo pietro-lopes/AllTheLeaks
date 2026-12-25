@@ -13,7 +13,7 @@ public class AbstractMultiblockMixin {
     @Inject(method = "setWorld", at = @At("HEAD"))
     private void atl$trackMultiblock(Level world, CallbackInfo ci) {
         if (world != null) {
-            UntrackedIssue001.addUsedMultiblock((AbstractMultiblock) (Object) this);
+            UntrackedIssue001.UsedMultiblocks.add((AbstractMultiblock) (Object) this);
         }
     }
 }

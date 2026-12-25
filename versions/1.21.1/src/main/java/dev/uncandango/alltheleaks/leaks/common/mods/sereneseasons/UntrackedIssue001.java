@@ -7,6 +7,11 @@ import sereneseasons.season.SeasonHandler;
 
 @Issue(modId = "sereneseasons", versionRange = "[10.1.0.1,)")
 public class UntrackedIssue001 {
+    static {
+        // runtime integrity check
+        var dummy = SeasonHandler.lastDayTimes;
+        var dummy2 = SeasonHandler.updateTicks;
+    }
 
     public UntrackedIssue001() {
         var gameBus = NeoForge.EVENT_BUS;

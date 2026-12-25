@@ -7,6 +7,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 
+import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 
 @Issue(modId = "journeymap", versionRange = "*")
@@ -15,6 +16,9 @@ public class UntrackedIssue001 {
 
     static {
         SERVER = ReflectionHelper.getFieldFromClass(Journeymap.class, "server", MinecraftServer.class, false);
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(Journeymap.class, "getInstance", MethodType.methodType(Journeymap.class),
+                true);
     }
 
     public UntrackedIssue001() {

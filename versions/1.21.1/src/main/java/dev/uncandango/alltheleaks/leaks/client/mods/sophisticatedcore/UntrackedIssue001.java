@@ -10,6 +10,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import net.p3pp3rf1y.sophisticatedcore.inventory.ItemStackKey;
 import net.p3pp3rf1y.sophisticatedcore.inventory.StorageWrapperRepository;
 
+import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
@@ -19,6 +20,9 @@ public class UntrackedIssue001 {
 
     static {
         CACHE = ReflectionHelper.getFieldFromClass(ItemStackKey.class, "CACHE", Map.class, true);
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(StorageWrapperRepository.class, "clearCache",
+                MethodType.methodType(void.class), true);
     }
 
     public UntrackedIssue001() {

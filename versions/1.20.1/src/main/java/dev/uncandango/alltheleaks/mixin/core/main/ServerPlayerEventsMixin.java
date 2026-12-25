@@ -19,7 +19,8 @@ public class ServerPlayerEventsMixin {
             @Local(argsOnly = true) PlayerEvent.Clone event) {
         try {
             return updateLivingEntityOnSyncedSpellData(instance, original, event);
-        } catch (ExceptionInInitializerError e) {
+        } catch (LinkageError e) {
+            // The first failure is an ExceptionInInitializerError, the next ones are a NoClassDefFoundError
             return original.call(instance);
         }
     }

@@ -24,6 +24,8 @@ public class UntrackedIssue001 {
     static {
         PLAYER_ITEM_TANK_STATES = ReflectionHelper.getFieldFromClass(TankSynchroniser.class, "playerItemTankStates",
                 Map.class, true);
+        // runtime integrity check
+        ReflectionHelper.getConstructorFromClass(PlayerItemTankCache.class, ServerPlayer.class);
     }
 
     private void updateTankCache(PlayerEvent.Clone event) {

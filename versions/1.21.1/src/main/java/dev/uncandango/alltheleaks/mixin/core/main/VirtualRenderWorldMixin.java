@@ -23,7 +23,7 @@ public class VirtualRenderWorldMixin implements UpdateableLevel<VirtualRenderWor
     @Inject(method = {
             "<init>(Lnet/minecraft/world/level/Level;IILnet/minecraft/core/Vec3i;)V",
             "<init>(Lnet/minecraft/world/level/Level;IILnet/minecraft/core/Vec3i;Ljava/lang/Runnable;)V"
-    }, at = @At("TAIL"), require = 1, allow = 1, expect = 1)
+    }, at = @At("TAIL"))
     private void grabInstance(CallbackInfo ci) {
         UpdateableLevel.register(this);
     }

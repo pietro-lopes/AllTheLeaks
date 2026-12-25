@@ -17,9 +17,6 @@ import java.util.Set;
 public class UntrackedIssue001 {
     public static final VarHandle SCRATCH;
     public static final VarHandle RESOLVED_ENTITY;
-    // The item models have their own renderers. They are baked in other threads
-    private static final Set<TrophyBlockItemRenderer> RENDERERS = Collections
-            .newSetFromMap(new MapMaker().weakKeys().makeMap());
 
     static {
         SCRATCH = ReflectionHelper.getFieldFromClass(TrophyBlockItemRenderer.class, "scratch", TrophyBlockEntity.class,
@@ -33,13 +30,20 @@ public class UntrackedIssue001 {
         gameBus.addListener(this::clearScratch);
     }
 
-    public static void addRenderer(TrophyBlockItemRenderer renderer) {
-        RENDERERS.add(renderer);
+    // Used by the mixin. It is a separate class so the mixin still works when a check above fails
+    public static class Renderers {
+        // The item models have their own renderers. They are baked in other threads
+        private static final Set<TrophyBlockItemRenderer> RENDERERS = Collections
+                .newSetFromMap(new MapMaker().weakKeys().makeMap());
+
+        public static void add(TrophyBlockItemRenderer renderer) {
+            RENDERERS.add(renderer);
+        }
     }
 
     // Both are set again each time a trophy is rendered
     private void clearScratch(UpdateableLevel.RenderEnginesUpdated event) {
-        RENDERERS.forEach(renderer -> {
+        Renderers.RENDERERS.forEach(renderer -> {
             var scratch = (TrophyBlockEntity) SCRATCH.get(renderer);
             scratch.setLevel(null);
             RESOLVED_ENTITY.set(scratch, (Entity) null);

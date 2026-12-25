@@ -41,6 +41,11 @@ public class UntrackedIssue002 {
         var dummy4 = ReflectionHelper.getClass("traben.entity_texture_features.features.player.ETFPlayerEntity");
         etf$ETFPlayerTexture = ReflectionHelper.getFieldFromClass(PlayerRenderer.class, "etf$ETFPlayerTexture",
                 ETFPlayerTexture.class, false);
+        // runtime integrity check
+        ReflectionHelper.getFieldFromClass(ETFPlayerTexture.class, "player", ETFPlayerEntity.class, false);
+        ReflectionHelper.getMethodFromClass(ETFLruCache.class, "get", MethodType.methodType(Object.class, Object.class),
+                false);
+        ReflectionHelper.getMethodFromClass(ETFLruCache.class, "clear", MethodType.methodType(void.class), false);
     }
 
     private void updateEntityFromManager(ClientPlayerNetworkEvent.Clone event) {

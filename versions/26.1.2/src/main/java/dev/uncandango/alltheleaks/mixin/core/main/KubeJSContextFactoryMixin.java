@@ -14,7 +14,7 @@ public class KubeJSContextFactoryMixin {
     @Inject(method = "<init>", at = @At("TAIL"))
     private void atl$trackServerFactory(ScriptManager manager, CallbackInfo ci) {
         if (manager.scriptType.isServer()) {
-            UntrackedIssue001.addServerFactory((ContextFactory) (Object) this);
+            UntrackedIssue001.ServerFactories.add((ContextFactory) (Object) this);
         }
     }
 }

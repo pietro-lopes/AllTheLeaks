@@ -9,6 +9,11 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 
 @Issue(modId = "ftblibrary", versionRange = "[2101.1.1,)", mixins = "main.accessor.BaseScreenAccessor")
 public class UntrackedIssue001 {
+    static {
+        // runtime integrity check
+        var dummy = GuiHelper.BLANK_GUI;
+    }
+
     public UntrackedIssue001() {
         var gameBus = NeoForge.EVENT_BUS;
         gameBus.addListener(this::clearPreviousFromClone);

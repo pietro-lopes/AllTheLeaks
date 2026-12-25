@@ -4,15 +4,20 @@ import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.annotation.Issue;
 import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
+import mezz.jei.api.recipe.IRecipeManager;
+import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.runtime.IJeiRuntime;
 import mezz.jei.common.Internal;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.common.MinecraftForge;
+import twilightforest.client.model.entity.HydraModel;
 import twilightforest.client.renderer.entity.HydraRenderer;
 import twilightforest.compat.jei.categories.TransformationPowderCategory;
 import twilightforest.compat.jei.renderers.EntityRenderer;
 import twilightforest.init.TFEntities;
 
+import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
@@ -27,6 +32,17 @@ public class UntrackedIssue001 {
         ENTITY_RENDERER = ReflectionHelper.getFieldFromClass(TransformationPowderCategory.class, "entityRenderer",
                 EntityRenderer.class, false);
         ENTITY_MAP = ReflectionHelper.getFieldFromClass(EntityRenderer.class, "ENTITY_MAP", Map.class, false);
+        // runtime integrity check
+        var dummy = TFEntities.HYDRA;
+        var dummy2 = TransformationPowderCategory.TRANSFORMATION;
+        ReflectionHelper.getClass(HydraRenderer.class.getName());
+        ReflectionHelper.getClass(HydraModel.class.getName());
+        ReflectionHelper.getMethodFromClass(Internal.class, "getJeiRuntime", MethodType.methodType(IJeiRuntime.class),
+                true);
+        ReflectionHelper.getMethodFromClass(IJeiRuntime.class, "getRecipeManager",
+                MethodType.methodType(IRecipeManager.class), false);
+        ReflectionHelper.getMethodFromClass(IRecipeManager.class, "getRecipeCategory",
+                MethodType.methodType(IRecipeCategory.class, RecipeType.class), false);
     }
 
     public UntrackedIssue001() {

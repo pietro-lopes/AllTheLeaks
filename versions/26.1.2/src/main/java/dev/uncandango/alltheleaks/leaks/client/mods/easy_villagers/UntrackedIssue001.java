@@ -25,6 +25,8 @@ public class UntrackedIssue001 {
         GUI_RENDERER = ReflectionHelper.getFieldFromClass(GameRenderer.class, "guiRenderer", GuiRenderer.class, false);
         INVALIDATE_ITEM_ATLAS = ReflectionHelper.getMethodFromClass(GuiRenderer.class, "invalidateItemAtlas",
                 MethodType.methodType(void.class), false);
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(CachedMap.class, "clear", MethodType.methodType(void.class), false);
     }
 
     public UntrackedIssue001() {

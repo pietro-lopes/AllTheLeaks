@@ -38,6 +38,19 @@ public class ReflectionHelper {
 		return handler;
 	}
 
+	public static MethodHandle getConstructorFromClass(Class<?> clazz, Class<?>... parameterTypes) {
+		var lookup = safeLookup(clazz);
+		if (lookup != null) {
+			try {
+				return lookup.findConstructor(clazz, MethodType.methodType(void.class, parameterTypes));
+			} catch (Exception e) {
+				AllTheLeaks.LOGGER.warn("Failed to get constructor for class {} with parameters {}", clazz,
+						Arrays.toString(parameterTypes));
+			}
+		}
+		throw new RuntimeException("Constructor is null");
+	}
+
 	public static Constructor<?> getRecordCtor(Class<?> clazz) {
 		var componentTypes = Stream.of(clazz.getRecordComponents()).map(RecordComponent::getType).toList();
 		for (var ctor : clazz.getDeclaredConstructors()) {

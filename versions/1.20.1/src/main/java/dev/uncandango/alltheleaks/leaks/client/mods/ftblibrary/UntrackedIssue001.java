@@ -9,6 +9,11 @@ import static dev.ftb.mods.ftblibrary.ui.GuiHelper.BLANK_GUI;
 
 @Issue(modId = "ftblibrary", versionRange = "[2001.2.2,)", mixins = "accessor.BaseScreenAccessor", description = "Clears `BLANK_GUI#prevScreen` on client player clone")
 public class UntrackedIssue001 {
+    static {
+        // runtime integrity check
+        var dummy = BLANK_GUI;
+    }
+
     public UntrackedIssue001() {
         var gameBus = MinecraftForge.EVENT_BUS;
         gameBus.addListener(this::clearOnPlayerClone);

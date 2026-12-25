@@ -20,6 +20,8 @@ public class UntrackedIssue001 {
 
     static {
         HANDLERS = ReflectionHelper.getFieldFromClass(ChannelRegistry.class, "handlers", Set.class, false);
+        // runtime integrity check
+        var dummy = ChannelRegistry.C2S;
     }
 
     private void clearPacketsFromHandler(ServerStoppedEvent event) {

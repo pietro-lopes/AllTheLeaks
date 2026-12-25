@@ -6,11 +6,13 @@ import dev.uncandango.alltheleaks.utils.ReflectionHelper;
 import mcinterface1201.WrapperPlayer;
 import mcinterface1201.WrapperWorld;
 import minecrafttransportsimulator.baseclasses.EntityManager;
+import minecrafttransportsimulator.mcinterface.AWrapperWorld;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.common.MinecraftForge;
 
+import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.util.List;
 import java.util.Map;
@@ -51,6 +53,9 @@ public class UntrackedIssue001 {
         WORLD_WRAPPERS = ReflectionHelper.getFieldFromClass(WrapperWorld.class, "worldWrappers", Map.class, true);
         PLAYER_CLIENT_WRAPPERS = ReflectionHelper.getFieldFromClass(WrapperPlayer.class, "playerClientWrappers",
                 Map.class, true);
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(EntityManager.class, "getWorld", MethodType.methodType(AWrapperWorld.class),
+                false);
     }
 
 }

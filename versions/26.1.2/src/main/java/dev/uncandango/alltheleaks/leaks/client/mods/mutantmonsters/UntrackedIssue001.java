@@ -6,10 +6,12 @@ import dev.uncandango.alltheleaks.utils.ReflectionHelper;
 import fuzs.mutantmonsters.common.client.animation.Animator;
 import fuzs.mutantmonsters.common.client.model.MutantSkeletonModel;
 import fuzs.mutantmonsters.common.client.renderer.entity.MutantSkeletonRenderer;
+import fuzs.mutantmonsters.common.client.renderer.entity.state.AnimatedEntityRenderState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.neoforged.neoforge.common.NeoForge;
 
+import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
@@ -21,6 +23,10 @@ public class UntrackedIssue001 {
     static {
         RENDERERS = ReflectionHelper.getFieldFromClass(EntityRenderDispatcher.class, "renderers", Map.class, false);
         ANIMATOR = ReflectionHelper.getFieldFromClass(MutantSkeletonModel.class, "animator", Animator.class, false);
+        // runtime integrity check
+        ReflectionHelper.getClass(MutantSkeletonRenderer.class.getName());
+        ReflectionHelper.getMethodFromClass(Animator.class, "update",
+                MethodType.methodType(void.class, AnimatedEntityRenderState.class), false);
     }
 
     public UntrackedIssue001() {

@@ -20,6 +20,8 @@ public class UntrackedIssue001 {
     static {
         CLIENT_INSTANCE = ReflectionHelper.getFieldFromClass(FrequencyGrid.class, "CLIENT_INSTANCE",
                 FrequencyGrid.class, true);
+        // runtime integrity check
+        ReflectionHelper.getConstructorFromClass(FrequencyGrid.class);
     }
 
     private void clearOnLevelUpdate(UpdateableLevel.RenderEnginesUpdated event) {

@@ -8,6 +8,7 @@ import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
 import net.minecraftforge.common.MinecraftForge;
 
+import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 
 @Issue(modId = "easy_piglins", versionRange = "*")
@@ -22,6 +23,8 @@ public class UntrackedIssue001 {
     static {
         var dummy = ModItems.PIGLIN.get();
         CACHED_PIGLINS = ReflectionHelper.getFieldFromClass(PiglinItem.class, "cachedPiglins", CachedMap.class, false);
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(CachedMap.class, "clear", MethodType.methodType(void.class), false);
     }
 
     private void clearCacheOnLevelUpdate(UpdateableLevel.RenderEnginesUpdated event) {

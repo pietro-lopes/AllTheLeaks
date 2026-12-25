@@ -7,8 +7,10 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import snownee.jade.JadeClient;
+import snownee.jade.api.Accessor;
 import snownee.jade.impl.ObjectDataCenter;
 
+import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 
 @Issue(modId = "jade", versionRange = "[15.1.8,)")
@@ -35,5 +37,8 @@ public class UntrackedIssue001 {
 
     static {
         HIDE_MOD_NAME = ReflectionHelper.getFieldFromClass(JadeClient.class, "hideModName", Cache.class, true);
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(ObjectDataCenter.class, "set",
+                MethodType.methodType(void.class, Accessor.class), true);
     }
 }
