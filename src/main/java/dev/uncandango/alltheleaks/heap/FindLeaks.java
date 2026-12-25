@@ -136,6 +136,10 @@ public final class FindLeaks {
                 return;
             }
 
+            //? if <=1.20.1 {
+            /*bakeNames();
+            *///?}
+
             dir = Files.createDirectories(root.resolve(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss").format(LocalDateTime.now())));
             var dump = dir.resolve(keepDump ? KEPT_DUMP : DUMP);
             var index = dir.resolve(keepDump ? KEPT_INDEX : INDEX);
@@ -171,6 +175,26 @@ public final class FindLeaks {
             }
         }
     }
+
+    /** Only 1.20.1 has names to translate */
+    private static Path names() {
+        return AllTheLeaks.getLocal().resolve("minecraft_1_20_1.map").toAbsolutePath();
+    }
+
+    //? if <=1.20.1 {
+    /*private void bakeNames() {
+        // The dev runs already have readable names
+        if (AllTheLeaks.INDEV || Files.exists(names())) return;
+        say(ChatFormatting.YELLOW, "Downloading the names of Minecraft's fields, only needed once.");
+        try {
+            AllTheLeaks.LOGGER.info("Wrote {} names to {}", dev.uncandango.heapleaks.SrgNames.bake(names()), names());
+        } catch (IOException e) {
+            // Not worth stopping for, the report is only harder to read
+            AllTheLeaks.LOGGER.warn("Failed to get the names of Minecraft's fields", e);
+            say(ChatFormatting.GOLD, "Failed to download them, fields of Minecraft show up as f_12345_. See the log.");
+        }
+    }
+    *///?}
 
     /** Same as jcmd GC.class_histogram: instances and bytes of each class, only of what is still reachable */
     private static void writeClassHistogram(Path file) {
@@ -209,9 +233,7 @@ public final class FindLeaks {
                 String.valueOf(Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() / 2)))));
         // The process deletes them itself, the game can be closed before it is done
         if (!keepDump) command.add("--delete");
-        // Optional, only 1.20.1 has names to translate.
-        var names = AllTheLeaks.getLocal().resolve("minecraft_1_20_1.map").toAbsolutePath();
-        if (Files.exists(names)) command.addAll(List.of("--names", names.toString()));
+        if (Files.exists(names())) command.addAll(List.of("--names", names().toString()));
         try {
             return new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(dir.resolve("process.log").toFile()).start().waitFor();
         } finally {

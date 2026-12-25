@@ -45,10 +45,11 @@ import java.util.concurrent.atomic.AtomicReference;
  * java -jar heapleaks.jar index dump.hprof indexDir
  * java -jar heapleaks.jar query dump.hprof indexDir [--class full.Name] [--ignore reference]... [--fix-list]
  *     [--max-nodes N] [--max-roots N] [--names mapping.txt]
+ * java -jar heapleaks.jar names mapping.txt
  *
  * --names makes the fields of Minecraft readable, for versions that run with SRG names such as f_19853_. Each line of the
  * file is Class@name=Class@f_19853_, the same format that the mapping plugins of Eclipse MAT read. Lines without a SRG name
- * are skipped. --ignore takes the readable names then.
+ * are skipped. --ignore takes the readable names then. names downloads what is needed and writes that file for 1.20.1.
  *
  * --ignore leaves a reference out of the search, to see what else holds the leaked objects. It can be repeated:
  *   Class.field     static or instance field, in every object of the class. The package is optional
@@ -1129,7 +1130,11 @@ public class HeapLeaks {
     }
 
     public static void main(String[] a) throws Exception {
-        if (a.length < 3) { System.err.println("index|query dump.hprof indexDir [--class full.Name] [--ignore reference]... [--fix-list] [--max-nodes N] [--max-roots N] [--names mapping.txt]"); System.exit(2); }
+        if (a.length == 2 && a[0].equals("names")) {
+            System.out.println(SrgNames.bake(Path.of(a[1])) + " names written to " + a[1]);
+            return;
+        }
+        if (a.length < 3) { System.err.println("names mapping.txt, or index|query dump.hprof indexDir [--class full.Name] [--ignore reference]... [--fix-list] [--max-nodes N] [--max-roots N] [--names mapping.txt]"); System.exit(2); }
         if (a[0].equals("report")) { report(a); return; }
         String cls = null;
         int nodes = 0, roots = 60; // 0: as many as fit in the memory
