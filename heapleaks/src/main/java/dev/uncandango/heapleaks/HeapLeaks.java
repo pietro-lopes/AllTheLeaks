@@ -41,10 +41,14 @@ import java.util.concurrent.atomic.AtomicReference;
  * A root that holds the leaked objects in more than one way is only listed with one of them.
  *
  * Only uses the JDK, because /atl find_leaks of AllTheLeaks runs it in its own process. It also works by itself:
- * java -jar heapleaks.jar report dump.hprof indexDir report.txt [--threads N] [--delete]
+ * java -jar heapleaks.jar report dump.hprof indexDir report.txt [--threads N] [--delete] [--names mapping.txt]
  * java -jar heapleaks.jar index dump.hprof indexDir
  * java -jar heapleaks.jar query dump.hprof indexDir [--class full.Name] [--ignore reference]... [--fix-list]
- *     [--max-nodes N] [--max-roots N]
+ *     [--max-nodes N] [--max-roots N] [--names mapping.txt]
+ *
+ * --names makes the fields of Minecraft readable, for versions that run with SRG names such as f_19853_. Each line of the
+ * file is Class@name=Class@f_19853_, the same format that the mapping plugins of Eclipse MAT read. Lines without a SRG name
+ * are skipped. --ignore takes the readable names then.
  *
  * --ignore leaves a reference out of the search, to see what else holds the leaked objects. It can be repeated:
  *   Class.field     static or instance field, in every object of the class. The package is optional
@@ -240,6 +244,18 @@ public class HeapLeaks {
     long[] bucketBase;
     int bucketShift;
 
+    final Map<String, String> readableNames = new HashMap<>(); // of fields with a SRG name, which are unique
+
+    void readNames(Path file) throws IOException {
+        try (var lines = Files.lines(file)) {
+            lines.forEach(line -> {
+                int eq = line.indexOf('='), srg = line.lastIndexOf("@f_"), name = line.lastIndexOf('@', eq);
+                if (eq > 0 && srg > eq && name >= 0) readableNames.put(line.substring(srg + 1).trim(), line.substring(name + 1, eq));
+            });
+        }
+        if (readableNames.isEmpty()) throw new IllegalArgumentException("no SRG names in " + file);
+    }
+
     HeapLeaks(Path dump, Path dir) throws IOException {
         this.dir = dir;
         this.dump = dump;
@@ -251,7 +267,8 @@ public class HeapLeaks {
         if (p < 0) return "?";
         byte[] b = new byte[d.i4(p + 5) - 8];
         for (int i = 0; i < b.length; i++) b[i] = (byte) d.u1(p + 17 + i);
-        return new String(b, StandardCharsets.UTF_8);
+        var s = new String(b, StandardCharsets.UTF_8);
+        return s.startsWith("f_") ? readableNames.getOrDefault(s, s) : s;
     }
     String className(long id) { return string(classNames.get(id)).replace('/', '.'); }
 
@@ -1084,9 +1101,11 @@ public class HeapLeaks {
         Path dump = Path.of(a[1]), dir = Path.of(a[2]);
         int threads = Math.min(4, Runtime.getRuntime().availableProcessors());
         boolean delete = false;
+        Path names = null;
         for (int i = 4; i < a.length; i++) {
             if (a[i].equals("--threads")) threads = Integer.parseInt(a[++i]);
             else if (a[i].equals("--delete")) delete = true;
+            else if (a[i].equals("--names")) names = Path.of(a[++i]);
             else throw new IllegalArgumentException(a[i]);
         }
         HeapLeaks x = null;
@@ -1094,6 +1113,7 @@ public class HeapLeaks {
             System.setOut(out);
             try {
                 x = new HeapLeaks(dump, dir);
+                if (names != null) x.readNames(names);
                 x.index(threads);
                 x.query(null, List.of(), true, 0, 60);
                 x.query(null, List.of(), false, 0, 60);
@@ -1109,21 +1129,24 @@ public class HeapLeaks {
     }
 
     public static void main(String[] a) throws Exception {
-        if (a.length < 3) { System.err.println("index|query dump.hprof indexDir [--class full.Name] [--ignore reference]... [--fix-list] [--max-nodes N] [--max-roots N]"); System.exit(2); }
+        if (a.length < 3) { System.err.println("index|query dump.hprof indexDir [--class full.Name] [--ignore reference]... [--fix-list] [--max-nodes N] [--max-roots N] [--names mapping.txt]"); System.exit(2); }
         if (a[0].equals("report")) { report(a); return; }
         String cls = null;
         int nodes = 0, roots = 60; // 0: as many as fit in the memory
         var ignored = new ArrayList<String>();
         boolean fixList = false;
+        Path names = null;
         for (int i = 3; i < a.length; i++) switch (a[i]) {
             case "--class" -> cls = a[++i];
             case "--ignore" -> ignored.add(a[++i]);
             case "--fix-list" -> fixList = true;
             case "--max-nodes" -> nodes = Integer.parseInt(a[++i]);
             case "--max-roots" -> roots = Integer.parseInt(a[++i]);
+            case "--names" -> names = Path.of(a[++i]);
             default -> throw new IllegalArgumentException(a[i]);
         }
         var x = new HeapLeaks(Path.of(a[1]), Path.of(a[2]));
+        if (names != null) x.readNames(names);
         if (a[0].equals("index")) x.index(Math.min(4, Runtime.getRuntime().availableProcessors()));
         else if (a[0].equals("query")) x.query(cls, ignored, fixList, nodes, roots);
         else throw new IllegalArgumentException(a[0]);
