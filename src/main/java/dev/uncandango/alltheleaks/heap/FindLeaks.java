@@ -209,7 +209,7 @@ public final class FindLeaks {
                 String.valueOf(Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() / 2)))));
         // The process deletes them itself, the game can be closed before it is done
         if (!keepDump) command.add("--delete");
-        // Optional, only 1.20.1 has names to translate. print_gc_roots reads the same file
+        // Optional, only 1.20.1 has names to translate.
         var names = AllTheLeaks.getLocal().resolve("minecraft_1_20_1.map").toAbsolutePath();
         if (Files.exists(names)) command.addAll(List.of("--names", names.toString()));
         try {

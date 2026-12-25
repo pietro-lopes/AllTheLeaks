@@ -348,18 +348,6 @@ dependencies {
         implementation(it)
     }
 
-    jarJar("blank:gcpath-api:0.1.0-SNAPSHOT")?.let {
-        implementation(it)
-    }
-
-    jarJar("blank:gcpath-capture:0.1.0-SNAPSHOT")?.let {
-        implementation(it)
-    }
-
-    jarJar("blank:gcpath-protocol:0.1.0-SNAPSHOT")?.let {
-        implementation(it)
-    }
-
     "leaktestAnnotationProcessor"("org.spongepowered:mixin:0.8.5:processor")
     "leaktestAnnotationProcessor"("io.github.llamalad7:mixinextras-common:0.5.0")
     "leaktestCompileOnly"("io.github.llamalad7:mixinextras-common:0.5.0")

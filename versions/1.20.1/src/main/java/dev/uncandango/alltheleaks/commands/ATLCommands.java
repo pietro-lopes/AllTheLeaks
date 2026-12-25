@@ -6,10 +6,6 @@ import com.google.gson.JsonElement;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.datafixers.util.Pair;
-import dev.gcpath.api.GcPathSession;
-import dev.gcpath.api.GcPaths;
-import dev.gcpath.api.RenderOptions;
-import dev.gcpath.api.TrackedObject;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.config.ATLProperties;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.ClearLeakedLevelChunks;
@@ -20,7 +16,6 @@ import dev.uncandango.alltheleaks.mixin.Trackable;
 import dev.uncandango.alltheleaks.mixin.core.main.IngredientMixin;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -82,10 +77,7 @@ public final class ATLCommands {
                                         .executes(cmd -> resetStatistics(cmd.getSource())))
                         .then(
                                 Commands.literal("thread_dump").requires(source -> ModList.get().isLoaded("modernfix"))
-                                        .executes(cmd -> doModernFixThreadDump(cmd.getSource())))
-                        .then(
-                                Commands.literal("print_gc_roots")
-                                        .executes(cmd -> printGcRootOfClientLeaks(cmd.getSource()))));
+                                        .executes(cmd -> doModernFixThreadDump(cmd.getSource()))));
     }
 
     private static int doModernFixThreadDump(CommandSourceStack source) {
@@ -145,37 +137,6 @@ public final class ATLCommands {
                         .then(
                                 Commands.literal("thread_dump").requires(source -> ModList.get().isLoaded("modernfix"))
                                         .executes(cmd -> doModernFixThreadDump(cmd.getSource()))));
-    }
-
-    public static int printGcRootOfClientLeaks(CommandSourceStack source) {
-        Set<TrackedObject<?>> leaked = new HashSet<>();
-        Trackable.TRACKABLE_MAP.forEach((key, value) -> {
-            value.forEach(weakRef -> {
-                var leakedValue = weakRef.get();
-                if (leakedValue != null) {
-                    leaked.add(GcPaths.track(leakedValue));
-                }
-            });
-        });
-
-        System.setProperty("gcpath.mat.runtime", AllTheLeaks.getLocal().resolve("mat").toAbsolutePath().toString());
-        System.setProperty("gcpath.capture.directory", AllTheLeaks.getLocal().toAbsolutePath().toString());
-        System.setProperty("gcpath.mat.progress", "true");
-
-        var probe = GcPaths.probe(leaked.toArray(TrackedObject[]::new));
-
-        probe.withMappingFile(AllTheLeaks.getLocal().resolve("minecraft_1_20_1.map"));
-
-        Util.backgroundExecutor().submit(() -> {
-            try (GcPathSession session = probe.capture()) {
-                leaked.forEach(tracked -> {
-                    var report = session.shortestStrongPath(tracked);
-                    AllTheLeaks.LOGGER.info(report.render(RenderOptions.defaults()));
-                });
-            }
-        });
-
-        return 0;
     }
 
     private static int findLeaksOnClient(CommandSourceStack source, boolean keepDump) {
