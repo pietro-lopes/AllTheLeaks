@@ -1,6 +1,7 @@
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import org.gradle.jvm.tasks.Jar
+import net.neoforged.moddevgradle.legacyforge.tasks.RemapJar
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 
@@ -147,10 +148,18 @@ sourceSets {
     }
 }
 
+// A separate dev-only mod that plays through a test world for /atl find_leaks, see src/leaktest/README.md.
+// It is not part of the released jar. Build it with :1.20.1:reobfLeaktestJar, or add -PleakTest to a client run
+val leaktestSourceSet = sourceSets.create("leaktest") {
+    compileClasspath += sourceSets.main.get().output
+}
+val leakTest = hasProperty("leakTest")
+
 val mc = minecraftVersion
 val fg = forgeVersion
 legacyForge {
     version = "$mc-$fg"
+    addModdingDependenciesTo(leaktestSourceSet)
     runs {
         register("client") {
             client()
@@ -206,6 +215,11 @@ legacyForge {
         register(modId) {
             sourceSet(sourceSets.main.get())
         }
+        if (leakTest) {
+            register("atlleaktest") {
+                sourceSet(leaktestSourceSet)
+            }
+        }
     }
     parchment {
         minecraftVersion = parchmentMcVersion
@@ -216,10 +230,12 @@ legacyForge {
 mixin {
     add(sourceSets.main.get(),"alltheleaks.refmap.json")
     config("alltheleaks.mixins.json")
+    add(leaktestSourceSet, "atlleaktest.refmap.json")
+    if (leakTest) config("atlleaktest.mixins.json")
 }
 
 afterEvaluate {
-    tasks.withType(Jar::class).configureEach {
+    tasks.withType(Jar::class).matching { it.name != "leaktestJar" }.configureEach {
         manifest.attributes(
             mapOf(
             "MixinConfigs" to "alltheleaks.mixins.json",
@@ -344,6 +360,10 @@ dependencies {
         implementation(it)
     }
 
+    "leaktestAnnotationProcessor"("org.spongepowered:mixin:0.8.5:processor")
+    "leaktestAnnotationProcessor"("io.github.llamalad7:mixinextras-common:0.5.0")
+    "leaktestCompileOnly"("io.github.llamalad7:mixinextras-common:0.5.0")
+
     // Mod versions are in gradle/mods-1.20.1.toml
     modCompileOnly(mods1201.bundles.compile)
     compileOnly(mods1201.modernfix)
@@ -356,6 +376,25 @@ dependencies {
     (instanceMods - vehiclePacks).forEach { (slug, mod) ->
         if (slug in clientOnlyMods) modClientRuntimeOnly(mod) else modRuntimeOnly(mod)
     }
+}
+
+// Not usable by itself, reobfLeaktestJar writes the one for modpacks
+val leaktestJar = tasks.register<Jar>("leaktestJar") {
+    archiveBaseName = "atlleaktest"
+    destinationDirectory = layout.buildDirectory.dir("devlibs")
+    manifest.attributes("MixinConfigs" to "atlleaktest.mixins.json")
+    from(leaktestSourceSet.output)
+}
+tasks.register<RemapJar>("reobfLeaktestJar") {
+    archiveBaseName = "atlleaktest"
+    destinationDirectory = layout.buildDirectory.dir("leaktest")
+    input = leaktestJar.flatMap { it.archiveFile }
+    libraries.from(leaktestSourceSet.compileClasspath)
+    obfuscation.configureNamedToSrgOperation(remapOperation)
+}
+// Both remap tasks read the mixin mappings of every source set
+tasks.withType<RemapJar>().configureEach {
+    mustRunAfter(tasks.compileJava, tasks.named("compileLeaktestJava"))
 }
 
 tasks {

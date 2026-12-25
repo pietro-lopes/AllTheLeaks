@@ -1,0 +1,16 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+
+[[mods]]
+modId = "atlleaktest"
+version = "1.0.0"
+displayName = "AllTheLeaks leak test driver"
+description = "Development only. Plays through a test world of its own, so that /atl find_leaks has something to find."
+
+[[dependencies.atlleaktest]]
+modId = "alltheleaks"
+mandatory = true
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "CLIENT"

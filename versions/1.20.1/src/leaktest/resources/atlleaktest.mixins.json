@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "dev.uncandango.alltheleaks.leaktest.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "atlleaktest.refmap.json",
+  "mixins": [
+    "MinecraftServerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
