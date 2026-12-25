@@ -30,6 +30,7 @@ cb-multipart = { module = "curse.maven:cb-multipart-258426", version = "7280616"
 charta = { module = "curse.maven:charta-1150549", version = "8029373" } # charta-neoforge-1.21.1-1.2.5.jar
 citadel = { module = "curse.maven:citadel-1-21-1-port-1415723", version = "7982052" }
 coastal-waves = { module = "curse.maven:coastal-waves-1155936", version = "7208601" }
+cobblemon = { module = "curse.maven:cobblemon-687131", version = "9341850" } # Cobblemon-neoforge-1.8.4+1.21.1.jar
 codechicken-lib = { module = "curse.maven:codechicken-lib-1-8-242818", version = "7281427" }
 connectivity = { module = "curse.maven:connectivity-470193", version = "5728632" } # connectivity-1.21-5.8.jar
 cooking-for-blockheads = { module = "curse.maven:cooking-for-blockheads-231484", version = "8404453" }
@@ -95,6 +96,7 @@ octolib = { module = "curse.maven:octo-lib-916747", version = "6932487" }
 oritech = { module = "curse.maven:oritech-1030830", version = "6807350" }
 patchouli = { module = "curse.maven:patchouli-306770", version = "6842247" }
 perception = { module = "curse.maven:perception-1112793", version = "7761238" }
+pkgbadges = { module = "curse.maven:pkgbadges-889895", version = "6255319" } # PKGBadges-7.0.jar
 pneumaticcraft = { module = "curse.maven:pneumaticcraft-repressurized-281849", version = "6288626" }
 primal-magick = { module = "curse.maven:primal-magick-545271", version = "6677090" }
 productivebees = { module = "curse.maven:productivebees-377897", version = "5611632" } # productivebees-1.21.0-13.4.0.jar
@@ -251,8 +253,10 @@ compile = [
     "blueprint",
     "bosses-of-mass-destruction",
     "charta",
+    "cobblemon",
     "cult-of-azazel",
     "modonomicon",
+    "pkgbadges",
     "quark",
     "spectrum",
     "tfmg-community-edition",
