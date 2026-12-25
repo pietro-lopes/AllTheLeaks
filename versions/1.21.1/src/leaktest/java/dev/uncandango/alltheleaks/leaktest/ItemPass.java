@@ -1,5 +1,6 @@
 package dev.uncandango.alltheleaks.leaktest;
 
+import dev.uncandango.alltheleaks.leaktest.mixin.EntityRenderDispatcherAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -90,8 +91,17 @@ class ItemPass {
 
     private static List<String> entitiesToTest() {
         var ids = new ArrayList<String>();
-        BuiltInRegistries.ENTITY_TYPE.stream().filter(EntityType::canSummon).forEach(
-                type -> ids.add(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString()));
+        // The game crashes when it renders an entity that has no renderer
+        var dispatcher = (EntityRenderDispatcherAccessor) Minecraft.getInstance().getEntityRenderDispatcher();
+        var renderers = dispatcher.atlleaktest$getRenderers();
+        BuiltInRegistries.ENTITY_TYPE.stream().filter(EntityType::canSummon).forEach(type -> {
+            var id = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+            if (renderers.containsKey(type)) {
+                ids.add(id);
+            } else {
+                LeakTest.log("NO RENDERER " + id);
+            }
+        });
         return ids;
     }
 

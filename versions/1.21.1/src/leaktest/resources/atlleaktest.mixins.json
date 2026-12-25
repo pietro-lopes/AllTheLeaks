@@ -6,7 +6,8 @@
     "MinecraftServerMixin"
   ],
   "client": [
-    "ClientPayloadHandlerMixin"
+    "ClientPayloadHandlerMixin",
+    "EntityRenderDispatcherAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
