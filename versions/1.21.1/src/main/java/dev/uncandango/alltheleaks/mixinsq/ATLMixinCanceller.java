@@ -2,6 +2,7 @@ package dev.uncandango.alltheleaks.mixinsq;
 
 import com.bawnorton.mixinsquared.api.MixinCanceller;
 import dev.uncandango.alltheleaks.config.ATLProperties;
+import dev.uncandango.alltheleaks.leaks.IssueManager;
 import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.neoforge.common.util.Lazy;
 
@@ -33,6 +34,7 @@ public class ATLMixinCanceller implements MixinCanceller {
 
     @Override
     public boolean shouldCancel(List<String> targetClassNames, String mixinClassName) {
-        return cancelList.get().contains(mixinClassName);
+        return cancelList.get().contains(mixinClassName)
+                || IssueManager.getMixinToCancel().contains(mixinClassName);
     }
 }
