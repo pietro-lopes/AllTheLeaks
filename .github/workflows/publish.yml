@@ -20,10 +20,6 @@ on:
           - release
           - beta
           - alpha
-      changelog:
-        description: Changelog in Markdown, write \n for a line break
-        type: string
-        required: true
       dry-run:
         description: Only build the jar, do not publish it
         type: boolean
@@ -40,6 +36,21 @@ jobs:
       MINECRAFT: ${{ inputs.minecraft }}
     steps:
       - uses: actions/checkout@v7
+
+      # Before the build, so a forgotten changelog fails right away
+      - name: Read changelog
+        run: |
+          version=$(sed -n 's/^mod_\?[vV]ersion=\([^+[:space:]]*\).*/\1/p' "versions/$MINECRAFT/gradle.properties")
+          awk -v heading="## $version" '
+            { sub(/\r$/, "") }
+            /^## / { found = ($0 == heading); next }
+            found
+          ' "versions/$MINECRAFT/CHANGELOG.md" > changelog.md
+          if ! grep -q '[^[:space:]]' changelog.md; then
+            echo "::error::versions/$MINECRAFT/CHANGELOG.md has no text under \"## $version\""
+            exit 1
+          fi
+          cat changelog.md >> "$GITHUB_STEP_SUMMARY"
 
       # 17, 21 and 25 compile the targets, the last one also runs Gradle
       - uses: actions/setup-java@v6
@@ -60,11 +71,6 @@ jobs:
           name: alltheleaks-${{ inputs.minecraft }}
           path: versions/${{ inputs.minecraft }}/build/libs/*.jar
           if-no-files-found: error
-
-      - name: Write changelog
-        env:
-          CHANGELOG: ${{ inputs.changelog }}
-        run: printf '%s\n' "${CHANGELOG//\\n/$'\n'}" > changelog.md
 
       # Pinned to a commit because it receives the CurseForge token
       - name: Publish

@@ -13,6 +13,12 @@ On Windows use `gradlew.bat` in place of `./gradlew`.
 Run `./gradlew build` for all targets. Find each mod in
 `versions/<version>/build/libs/`.
 
+## Publishing
+
+Raise the mod version in `versions/<version>/gradle.properties` and describe it in
+`versions/<version>/CHANGELOG.md` under a heading like `## 2.0.0`. Then run the
+"Publish to CurseForge" workflow on GitHub, it fails when that heading is missing.
+
 ## Editing sources
 
 Run `./gradlew "Set active project to 1.21.1"` before editing the 1.21.1
