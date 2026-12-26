@@ -5,10 +5,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -257,10 +261,27 @@ class ItemPass {
 
     private void clear() {
         if (blocks) {
-            inDimension("setblock " + coordinates(pos) + " air");
+            var level = Minecraft.getInstance().level.dimension();
+            var server = Minecraft.getInstance().getSingleplayerServer();
+            if (level.location().toString().equals(dimension))
+                server.execute(() -> removeBlock(server.getLevel(level)));
+            else
+                inDimension("setblock " + coordinates(pos) + " air");
         } else {
             LeakTest.serverCommand(KILL);
         }
+    }
+
+    /** Same as the setblock command, which leaves the block there when its container throws while it is emptied */
+    private void removeBlock(ServerLevel level) {
+        try {
+            Clearable.tryClear(level.getBlockEntity(pos));
+        } catch (RuntimeException e) {
+            LeakTest.log(
+                    "CAN'T EMPTY " + BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()) + ": " + e);
+        }
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.blockUpdated(pos, Blocks.AIR);
     }
 
     private void goHome() {

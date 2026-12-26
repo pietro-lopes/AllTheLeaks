@@ -20,6 +20,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeConfig;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,8 +29,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Goes through a list of steps, one after the other. They come from {@code /atltest run} or from the lines of
@@ -114,6 +117,7 @@ public class LeakTest {
         gameBus.addListener(LeakTest::tick);
         gameBus.addListener(LeakTest::readBypassAnswer);
         gameBus.addListener(LeakTest::registerCommands);
+        gameBus.addListener(LeakTest::fixDatabankRace);
     }
 
     public static void log(String message) {
@@ -425,6 +429,26 @@ public class LeakTest {
             case "release" -> held = null;
             case "stop" -> minecraft.stop();
             default -> throw new IllegalArgumentException("unknown step " + line);
+        }
+    }
+
+    // Databank shares this map between the client and the server. When both use it at once, the player never gets
+    // into the world and the game waits forever. The data packs, which replace the map, are loaded by now
+    @SuppressWarnings("unchecked")
+    private static void fixDatabankRace(ServerAboutToStartEvent event) {
+        if (!creating && !inTestWorld())
+            return;
+        if (!ModList.get().isLoaded("databank"))
+            return;
+        try {
+            var field = Class.forName("com.cmdpro.databank.hidden.HiddenManager").getField("hidden");
+            var map = (Map<Object, Object>) field.get(null);
+            if (!(map instanceof ConcurrentHashMap)) {
+                field.set(null, new ConcurrentHashMap<>(map));
+                log("made the hidden map of Databank concurrent");
+            }
+        } catch (ReflectiveOperationException e) {
+            logError("could not fix the race of Databank", e);
         }
     }
 
