@@ -158,7 +158,11 @@ val leakTest = hasProperty("leakTest")
 val mc = minecraftVersion
 val fg = forgeVersion
 legacyForge {
-    version = "$mc-$fg"
+    enable {
+        forgeVersion = "$mc-$fg"
+        // On by default when CI is set, but our access transformer is not applied to the classes of Forge then
+        isDisableRecompilation = false
+    }
     addModdingDependenciesTo(leaktestSourceSet)
     runs {
         register("client") {
