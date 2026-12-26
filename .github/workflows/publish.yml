@@ -1,0 +1,85 @@
+name: Publish to CurseForge
+
+on:
+  workflow_dispatch:
+    inputs:
+      minecraft:
+        description: Minecraft version to publish
+        type: choice
+        required: true
+        options:
+          - 1.21.1
+          - 1.20.1
+          - 26.1.2
+      release-type:
+        description: Release type
+        type: choice
+        required: true
+        default: release
+        options:
+          - release
+          - beta
+          - alpha
+      changelog:
+        description: Changelog in Markdown, write \n for a line break
+        type: string
+        required: true
+      dry-run:
+        description: Only build the jar, do not publish it
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: ${{ inputs.dry-run && 'Build' || 'Publish' }} ${{ inputs.minecraft }}
+    runs-on: ubuntu-latest
+    env:
+      MINECRAFT: ${{ inputs.minecraft }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # 17, 21 and 25 compile the targets, the last one also runs Gradle
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+            25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build
+        run: ./gradlew ":$MINECRAFT:assemble"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: alltheleaks-${{ inputs.minecraft }}
+          path: versions/${{ inputs.minecraft }}/build/libs/*.jar
+          if-no-files-found: error
+
+      - name: Write changelog
+        env:
+          CHANGELOG: ${{ inputs.changelog }}
+        run: printf '%s\n' "${CHANGELOG//\\n/$'\n'}" > changelog.md
+
+      # Pinned to a commit because it receives the CurseForge token
+      - name: Publish
+        if: ${{ !inputs.dry-run }}
+        uses: Kira-NT/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: 1091339
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: versions/${{ inputs.minecraft }}/build/libs/*.jar
+          # Empty, so CurseForge shows the file name
+          name: ""
+          version-type: ${{ inputs.release-type }}
+          changelog-file: changelog.md
+          loaders: ${{ inputs.minecraft == '1.20.1' && 'forge' || 'neoforge' }}
+          game-versions: ${{ inputs.minecraft }}
+          game-version-filter: none
+          # Empty, or the version checks in mods.toml would become CurseForge relations
+          dependencies: ""

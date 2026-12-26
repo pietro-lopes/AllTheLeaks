@@ -382,7 +382,7 @@ tasks.register<RemapJar>("reobfLeaktestJar") {
 }
 // Both remap tasks read the mixin mappings of every source set
 tasks.withType<RemapJar>().configureEach {
-    mustRunAfter(tasks.compileJava, tasks.named("compileLeaktestJava"))
+    dependsOn(tasks.compileJava, tasks.named("compileLeaktestJava"))
 }
 
 tasks {
