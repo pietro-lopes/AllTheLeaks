@@ -9,7 +9,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(modId = "modonomicon", versionRange = "[1.123.2,)", description = "Clears the level and the block entities of `MultiblockPreviewRenderer` when the client level changes")
+@Issue(modId = "modonomicon", versionRange = "[1.120.4,)", description = "Clears the level and the block entities of `MultiblockPreviewRenderer` when the client level changes")
 public class UntrackedIssue001 {
     public static final VarHandle BLOCK_ENTITY_CACHE;
 

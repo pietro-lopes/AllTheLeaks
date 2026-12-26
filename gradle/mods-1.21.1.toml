@@ -22,11 +22,11 @@ athena = { module = "curse.maven:athena-841890", version = "5629395" } # athena-
 badpackets = { module = "curse.maven:badpackets-615134", version = "5430629" } # badpackets-neo-0.8.1.jar
 better-compatibility-checker = { module = "curse.maven:better-compatibility-checker-551894", version = "7170665" }
 biolith = { module = "curse.maven:biolith-852512", version = "8435635" } # biolith-neoforge-3.0.14.jar
-blockui = { module = "curse.maven:blockui-522992", version = "9137005" } # blockui-1.0.212-1.21.1-snapshot.jar
+blockui = { module = "curse.maven:blockui-522992", version = "7790469" } # blockui-1.0.211-1.21.1-snapshot.jar
 blueprint = { module = "curse.maven:blueprint-382216", version = "8819375" } # blueprint-1.21.1-8.2.0.jar
 bosses-of-mass-destruction = { module = "curse.maven:bosses-of-mass-destruction-forge-941573", version = "8448640" } # BOMD-NeoForge-1.21-1.3.3.jar
 building-gadgets = { module = "curse.maven:building-gadgets-298187", version = "5615703" } # buildinggadgets2-1.3.7.jar
-cataclysm = { module = "curse.maven:lendercataclysm-551586", version = "6429407" }
+cataclysm = { module = "curse.maven:lendercataclysm-551586", version = "8706841" } # L_Enders Cataclysm 1.21.1-3.33.jar
 cb-multipart = { module = "curse.maven:cb-multipart-258426", version = "7280616" }
 charta = { module = "curse.maven:charta-1150549", version = "8029373" } # charta-neoforge-1.21.1-1.2.5.jar
 citadel = { module = "curse.maven:citadel-1-21-1-port-1415723", version = "7982052" }
@@ -43,6 +43,7 @@ cult-of-azazel = { module = "curse.maven:cult-of-azazel-1571005", version = "865
 curios = { module = "curse.maven:curios-continuation-1037991", version = "5638950" } # curios-neoforge-9.0.6+1.21.jar
 doggy-talents = { module = "curse.maven:doggy-talents-next-694492", version = "5611845" } # DoggyTalentsNext-1.21-1.18.28.jar
 draconic-evolution = { module = "curse.maven:draconic-evolution-223565", version = "6943035" }
+dragon-mounts-remastered = { module = "curse.maven:dragon-mounts-remastered-975216", version = "6974554" } # Dragon Mounts Remastered-1.21.1-1.9.2.jar
 dummmmmmy = { module = "curse.maven:mmmmmmmmmmmm-225738", version = "5779508" } # 1.21-2.0.6
 easy-villagers = { module = "curse.maven:easy-villagers-400514", version = "5724571" } # 1.1.23
 elemental-craft = { module = "curse.maven:elemental-craft-395158", version = "7789218" }
@@ -87,10 +88,11 @@ mekanism = { module = "curse.maven:mekanism-268560", version = "5680395" } # 10.
 mffs = { module = "curse.maven:mffs-238546", version = "6348338" }
 minecolonies = { module = "curse.maven:minecolonies-245506", version = "5734626" } # minecolonies-1.1.701-1.21.1-snapshot.jar
 modernfix = { module = "curse.maven:modernfix-790626", version = "7200212" } # modernfix-neoforge-5.25.1+mc1.21.1.jar
-modonomicon = { module = "curse.maven:modonomicon-538392", version = "9915764" } # modonomicon-1.21.1-neoforge-1.123.2.jar
+modonomicon = { module = "curse.maven:modonomicon-538392", version = "8532346" } # modonomicon-1.21.1-neoforge-1.120.4.jar
 modopedia = { module = "curse.maven:modopedia-1132038", version = "8043293" }
 moonlight = { module = "curse.maven:selene-499980", version = "6462396" }
 mouse-tweaks = { module = "curse.maven:mouse-tweaks-60089", version = "5637846" } # 2.26.1
+mowzies-mobs = { module = "curse.maven:mowzies-mobs-250498", version = "7760267" } # mowziesmobs-1.21.1-1.8.2.jar
 natures-aura = { module = "curse.maven:natures-aura-306626", version = "5966337" }
 nautec = { module = "curse.maven:nautec-1107394", version = "6544236" }
 occultism = { module = "curse.maven:occultism-361026", version = "5793616" } # occultism-1.21.1-neoforge-1.161.3.jar
@@ -130,6 +132,7 @@ travelers-backpack = { module = "curse.maven:travelers-backpack-321117", version
 tropicraft = { module = "curse.maven:tropicraft-254794", version = "6600109" } # Tropicraft-9.8.1.jar
 twilight-forest = { module = "curse.maven:the-twilight-forest-227639", version = "7398100" }
 upgrade-aquatic = { module = "curse.maven:upgrade-aquatic-326895", version = "8892693" } # upgrade_aquatic-1.21.1-7.0.2.jar
+vampirism = { module = "curse.maven:vampirism-become-a-vampire-233029", version = "8368444" } # Vampirism-1.21-1.10.12.jar
 vanillabackport = { module = "curse.maven:vanillabackport-417430", version = "9318571" } # VanillaBackport-neoforge-1.21.1-1.2.2.jar
 vortylib = { module = "curse.maven:vortylib-1578928", version = "10315208" } # vortylib-neoforge-1.3.2.jar
 weavers-paradise = { module = "curse.maven:weavers-paradise-1334789", version = "9479905" } # weaversparadise-1.6.4.jar
@@ -269,4 +272,7 @@ compile = [
     "weavers-paradise",
     "aaron",
     "geore-nouveau",
+    "dragon-mounts-remastered",
+    "mowzies-mobs",
+    "vampirism",
 ]

@@ -11,7 +11,7 @@ import java.lang.invoke.VarHandle;
 import java.util.List;
 import java.util.Map;
 
-@Issue(modId = "blockui", versionRange = "[1.0.212-1.21.1-snapshot,)", description = "Clears the parent views of `Loader#xmlCache` when the client level changes")
+@Issue(modId = "blockui", versionRange = "[1.0.211-1.21.1-snapshot,)", description = "Clears the parent views of `Loader#xmlCache` when the client level changes")
 public class UntrackedIssue001 {
     public static final VarHandle INSTANCE;
     public static final VarHandle XML_CACHE;
