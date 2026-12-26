@@ -8,7 +8,7 @@ First release for 26.1.2.
 
 ### Fixed
 - Memory leaks of Minecraft and NeoForge
-- Memory leaks found in FTB Evolution 2: Collective, DimStorage, Easy NPC, Fusion, Jade, KubeJS, Logistics Networks, Mutant Monsters, NeoSync, Nodeworks, Patchouli, SG Economy API, Sophisticated Inventory Interactions, Structurify, Witchery and Witchery: Forbidden Magic
+- Memory leaks found in FTB Evolution 2: Collective, DimStorage, Easy NPC, Fusion, Jade, KubeJS, Logistics Networks, Mutant Monsters, NeoSync, Nodeworks, Patchouli, SG Economy API, Sophisticated Inventory Interactions, Structurify, Witchery and JAWR: Forbidden Magic
 - Memory leaks found in All the Mods 11: Easy Villagers, Ice and Fire Community Edition, Jonn's Trophies and Witchery
 - Memory leaks of other mods: Bad Packets, The Bumblezone, Reliquary Reincarnations and Serene Seasons
 
