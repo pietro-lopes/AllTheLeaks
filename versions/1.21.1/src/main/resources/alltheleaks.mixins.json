@@ -37,6 +37,7 @@
 		"main.GenericRecipeMixin",
 		"main.GeoArmorRendererMixin",
 		"main.GeoModelMixin",
+		"main.GeOreGolemRendererMixin",
 		"main.GlodiumHelpersMixin",
 		"main.GuiBookEntryMixin",
 		"main.ImageSetMixin",
