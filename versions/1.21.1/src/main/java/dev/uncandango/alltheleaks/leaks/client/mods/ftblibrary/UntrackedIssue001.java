@@ -7,7 +7,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
-@Issue(modId = "ftblibrary", versionRange = "[2101.1.1,)", mixins = "main.accessor.BaseScreenAccessor")
+@Issue(modId = "ftblibrary", versionRange = "[2101.1.1,)", mixins = "main.accessor.BaseScreenAccessor", description = "Clears `BLANK_GUI#prevScreen` on client player clone and level unload")
 public class UntrackedIssue001 {
     static {
         // runtime integrity check

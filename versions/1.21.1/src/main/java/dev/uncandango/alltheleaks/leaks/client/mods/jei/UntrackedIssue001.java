@@ -13,7 +13,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 
 import java.lang.invoke.MethodType;
 
-@Issue(modId = "jei", versionRange = "[19.19.5.232,19.70)", mixins = "main.accessor.RecipeTransferManagerAccessor")
+@Issue(modId = "jei", versionRange = "[19.19.5.232,19.70)", mixins = "main.accessor.RecipeTransferManagerAccessor", description = "Clears `RecipeTransferManager#unsupportedContainers` on client level unload and clone")
 public class UntrackedIssue001 {
     static {
         // runtime integrity check

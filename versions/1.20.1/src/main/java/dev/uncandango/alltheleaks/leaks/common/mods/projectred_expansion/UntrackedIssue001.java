@@ -13,7 +13,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
-@Issue(modId = "projectred_expansion", versionRange = "[4.21.0,)", description = "Remove old players from MovementManager#watchingPlayers and newWatchers on clone, logout and server stop")
+@Issue(modId = "projectred_expansion", versionRange = "[4.21.0,)", description = "Removes old players from `MovementManager#watchingPlayers/newWatchers` on clone and logout, and clears both on server stopped")
 public class UntrackedIssue001 {
     public static final VarHandle SERVER_INSTANCE;
     public static final VarHandle WATCHING_PLAYERS;

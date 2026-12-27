@@ -49,7 +49,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-@Issue(modId = "minecraft", issueId = "Backup save with loaded chunks only", versionRange = "1.20.1")
+@Issue(modId = "minecraft", issueId = "Backup save with loaded chunks only", versionRange = "1.20.1", description = "Adds `/atl backup_with_loaded_chunks` to back up a save with only its loaded chunks, and `/atl load_chunks_from_backup` to load them again")
 public class SaveWithLoadedChunks {
     private static final MethodHandle GET_CHUNKS = ReflectionHelper.getMethodFromClass(ChunkMap.class,
             ReflectionHelper.SRG_NAMES ? "m_140416_" : "getChunks", MethodType.methodType(Iterable.class), false);

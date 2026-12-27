@@ -9,7 +9,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "doggytalents", versionRange = "[1.18.49,)")
+@Issue(modId = "doggytalents", versionRange = "[1.18.49,)", description = "Clears `DogInventoryButton#inventoryButton` on clone and client level update")
 public class UntrackedIssue001 {
     public static final VarHandle INVENTORY_BUTTON;
 

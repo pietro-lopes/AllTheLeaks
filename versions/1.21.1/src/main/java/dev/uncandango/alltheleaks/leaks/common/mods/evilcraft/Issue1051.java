@@ -10,7 +10,7 @@ import org.cyclops.evilcraft.enchantment.entityeffect.EnchantmentEntityEffectHea
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "evilcraft", issueId = "#1051", versionRange = "[1.2.50,)")
+@Issue(modId = "evilcraft", issueId = "#1051", versionRange = "[1.2.50,)", description = "Clears `EnchantmentEntityEffectHealFromDamage#lastDamageEvent` on server level unload and player clone when its entity or attacker was removed")
 public class Issue1051 {
     private static final VarHandle LAST_DAMAGE_EVENT;
 

@@ -13,7 +13,7 @@ import java.lang.invoke.VarHandle;
 import java.util.Set;
 import java.util.concurrent.RejectedExecutionException;
 
-@Issue(issueId = "#25", modId = "rep_ae2_bridge", versionRange = "[1.0.0.0.0,1.4.0.0.1)")
+@Issue(issueId = "#25", modId = "rep_ae2_bridge", versionRange = "[1.0.0.0.0,1.4.0.0.1)", description = "Removes the block entities of unloaded client levels from `RepAE2BridgeBlockEntity#activeBridges`")
 public class Issue25 {
     public static final VarHandle ACTIVE_BRIDGES;
 

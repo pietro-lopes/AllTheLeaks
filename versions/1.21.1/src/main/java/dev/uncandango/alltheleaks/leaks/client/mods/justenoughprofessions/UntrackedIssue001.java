@@ -9,7 +9,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "justenoughprofessions", versionRange = "[4.0.3,)")
+@Issue(modId = "justenoughprofessions", versionRange = "[4.0.3,)", description = "Clears `VillagerCache#cachedVillager` on client level unload")
 public class UntrackedIssue001 {
     public static final VarHandle CACHED_VILLAGER;
 

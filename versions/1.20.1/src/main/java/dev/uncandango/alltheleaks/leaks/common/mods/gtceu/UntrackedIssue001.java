@@ -13,7 +13,7 @@ import net.minecraftforge.event.level.LevelEvent;
 import java.lang.invoke.VarHandle;
 import java.util.Arrays;
 
-@Issue(modId = "gtceu", versionRange = "*")
+@Issue(modId = "gtceu", versionRange = "*", description = "Clears the caches of `OrePlacer#oreGenCache` on server level unload")
 public class UntrackedIssue001 {
     private static final VarHandle GTCEU$ORE_PLACER;
     private static final VarHandle ORE_GEN_CACHE;

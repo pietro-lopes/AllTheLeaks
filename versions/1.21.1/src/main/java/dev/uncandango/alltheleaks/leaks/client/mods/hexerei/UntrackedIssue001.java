@@ -7,7 +7,8 @@ import net.joefoxe.hexerei.item.custom.BroomItem;
 import net.joefoxe.hexerei.util.CachedMap;
 import net.minecraft.world.entity.Entity;
 
-@Issue(modId = "hexerei", versionRange = "[0.5,)", mixins = { "main.BookEntityMixin", "main.BroomItemMixin" })
+@Issue(modId = "hexerei", versionRange = "[0.5,)", mixins = { "main.BookEntityMixin",
+        "main.BroomItemMixin" }, description = "Recreates `BookEntity#entity` and clears `BroomItem#cachedBroom` on client level update")
 public class UntrackedIssue001 {
     static {
         var dummy = ReflectionHelper.getFieldFromClass(BookEntity.class, "entity", Entity.class, false);

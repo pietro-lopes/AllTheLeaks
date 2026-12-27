@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
 
 import static dev.uncandango.alltheleaks.AllTheLeaks.LOGGER;
 
-@Issue(issueId = "#289", modId = "neoforge", versionRange = "[21.,21.1.182]", description = "Memory leak on FancyModLoader https://github.com/neoforged/FancyModLoader/issues/289")
+@Issue(issueId = "#289", modId = "neoforge", versionRange = "[21.,21.1.182]", description = "Closes the leftover file systems of mod jars that FML opened more than once https://github.com/neoforged/FancyModLoader/issues/289")
 public class Issue289 {
     public Issue289() {
         var modEventBus = ModList.get().getModContainerById(AllTheLeaks.MOD_ID).get().getEventBus();

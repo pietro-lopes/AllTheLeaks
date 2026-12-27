@@ -10,7 +10,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(modId = "immersiveengineering", versionRange = "[12.2.0-187,)")
+@Issue(modId = "immersiveengineering", versionRange = "[12.2.0-187,)", description = "Removes unloaded server level from `WirelessRedstoneHandler#LEVEL_CACHE`")
 public class UntrackedIssue001 {
     public static final VarHandle LEVEL_CACHE;
 

@@ -35,8 +35,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-@Issue(modId = "forge", issueId = "#10684", versionRange = "*", description = "Memory leak on FML") // , config =
-                                                                                                    // "clearJars"
+// config = "clearJars"
+@Issue(modId = "forge", issueId = "#10684", versionRange = "*", description = "Closes the leftover file systems of mod jars that FML opened more than once")
 public class Issue10684 {
     @SuppressWarnings("removal")
     public Issue10684() {

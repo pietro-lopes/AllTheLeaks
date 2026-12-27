@@ -6,7 +6,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.level.LevelEvent;
 import sereneseasons.season.SeasonHandler;
 
-@Issue(modId = "sereneseasons", versionRange = "[9.1.0.0,)", description = "Clears `SeasonHandler#updateTicks/lastDayTimes` on server level unload")
+@Issue(modId = "sereneseasons", versionRange = "[9.1.0.0,)", description = "Removes unloaded levels from `SeasonHandler#lastDayTimes` and `SeasonHandler#updateTicks`")
 public class UntrackedIssue001 {
     static {
         // Dummy to validate variable calls

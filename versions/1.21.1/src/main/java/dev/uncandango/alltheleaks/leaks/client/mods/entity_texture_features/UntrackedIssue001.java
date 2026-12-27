@@ -17,7 +17,7 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "entity_texture_features", versionRange = "[6.2.5,7.0.0)")
+@Issue(modId = "entity_texture_features", versionRange = "[6.2.5,7.0.0)", description = "Clears `LivingEntityRenderer#etf$heldEntity` and `PlayerRenderer#etf$ETFPlayerTexture` after rendering, and `ETFManager#PLAYER_TEXTURE_MAP` on client clone")
 public class UntrackedIssue001 {
     public static final VarHandle ETF$HELDENTITY;
     public static final VarHandle ETF$ETFPLAYERTEXTURE;

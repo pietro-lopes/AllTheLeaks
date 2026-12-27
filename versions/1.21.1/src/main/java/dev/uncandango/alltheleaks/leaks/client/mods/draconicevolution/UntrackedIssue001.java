@@ -9,7 +9,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(modId = "draconicevolution", versionRange = "*")
+@Issue(modId = "draconicevolution", versionRange = "*", description = "Clears `MobSoul#renderEntityMap` on client level update")
 public class UntrackedIssue001 {
     public static final VarHandle RENDER_ENTITY_MAP;
 

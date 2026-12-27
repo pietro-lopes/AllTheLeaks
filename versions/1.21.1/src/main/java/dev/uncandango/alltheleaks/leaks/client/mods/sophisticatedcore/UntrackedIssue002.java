@@ -10,7 +10,8 @@ import net.p3pp3rf1y.sophisticatedcore.compat.craftingtweaks.CraftingUpgradeTwea
 import java.lang.invoke.MethodType;
 
 @Issue(modId = "sophisticatedcore", versionRange = "[0.6.23,)", extraModDep = {
-        "craftingtweaks" }, extraModDepVersions = { "[21.1.1,)" })
+        "craftingtweaks" }, extraModDepVersions = {
+                "[21.1.1,)" }, description = "Registers `CraftingUpgradeTweakUIPart` again on client clone and when leaving the world, the old one keeps the last menu")
 public class UntrackedIssue002 {
 
     public UntrackedIssue002() {

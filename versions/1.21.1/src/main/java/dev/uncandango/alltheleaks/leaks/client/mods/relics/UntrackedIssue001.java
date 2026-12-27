@@ -10,7 +10,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "relics", versionRange = "[0.10.4,)")
+@Issue(modId = "relics", versionRange = "[0.10.4,)", description = "Clears `DescriptionHandler#slot` on client level unload and clone")
 public class UntrackedIssue001 {
     public static final VarHandle SLOT;
     public static final VarHandle TICKS_COUNT_OLD;

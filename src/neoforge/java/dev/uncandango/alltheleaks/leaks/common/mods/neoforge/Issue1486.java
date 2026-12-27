@@ -15,7 +15,7 @@ import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(issueId = "#1486", modId = "neoforge", versionRange = "[21.,)")
+@Issue(issueId = "#1486", modId = "neoforge", versionRange = "[21.,)", description = "Regenerate listeners cache on server stopped")
 public class Issue1486 {
     public static final VarHandle LISTENER_LIST;
     public static final VarHandle REBUILD;

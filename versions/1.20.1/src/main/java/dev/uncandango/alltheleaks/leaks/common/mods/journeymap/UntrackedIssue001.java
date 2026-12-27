@@ -10,7 +10,7 @@ import net.minecraftforge.event.server.ServerStoppedEvent;
 import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "journeymap", versionRange = "*")
+@Issue(modId = "journeymap", versionRange = "*", description = "Clears `Journeymap#server` on server stopped")
 public class UntrackedIssue001 {
     private static final VarHandle SERVER;
 

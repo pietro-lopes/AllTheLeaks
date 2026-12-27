@@ -11,7 +11,7 @@ import owmii.powah.block.cable.CableNet;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(modId = "powah", versionRange = "[5.0.11,)")
+@Issue(modId = "powah", versionRange = "[5.0.11,)", description = "Removes unloaded client level from `CableNet#loadedCables`")
 public class UntrackedIssue001 {
     private static final VarHandle LOADED_CABLES;
 

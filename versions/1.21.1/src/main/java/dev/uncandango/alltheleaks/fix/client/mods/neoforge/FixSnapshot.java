@@ -11,7 +11,7 @@ import net.neoforged.neoforge.registries.RegistryManager;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(issueId = "#1932", modId = "neoforge", versionRange = "[21.,21.1.115]")
+@Issue(issueId = "#1932", modId = "neoforge", versionRange = "[21.,21.1.115]", description = "Calls the missing `RegistryManager#revertToFrozen()` when the client logs out of a server")
 public class FixSnapshot {
     private static final VarHandle DISCONNECTION_HANDLED;
 

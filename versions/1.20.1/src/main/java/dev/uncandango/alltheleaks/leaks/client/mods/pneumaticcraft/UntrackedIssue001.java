@@ -9,7 +9,7 @@ import net.minecraftforge.common.MinecraftForge;
 
 import java.lang.invoke.MethodType;
 
-@Issue(modId = "pneumaticcraft", versionRange = "[6.0.15,)", mixins = "accessor.ArmorMainScreenAccessor", description = "Clears `ArmorMainScreen#upgradeOptions` on client player clone")
+@Issue(modId = "pneumaticcraft", versionRange = "[6.0.15,)", mixins = "accessor.ArmorMainScreenAccessor", description = "Clears `ArmorMainScreen#upgradeOptions` on client player clone and logout")
 public class UntrackedIssue001 {
     static {
         // runtime integrity check

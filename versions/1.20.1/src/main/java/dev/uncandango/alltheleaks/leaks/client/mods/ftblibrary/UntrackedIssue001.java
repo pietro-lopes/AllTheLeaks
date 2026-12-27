@@ -7,7 +7,7 @@ import net.minecraftforge.common.MinecraftForge;
 
 import static dev.ftb.mods.ftblibrary.ui.GuiHelper.BLANK_GUI;
 
-@Issue(modId = "ftblibrary", versionRange = "[2001.2.2,)", mixins = "accessor.BaseScreenAccessor", description = "Clears `BLANK_GUI#prevScreen` on client player clone")
+@Issue(modId = "ftblibrary", versionRange = "[2001.2.2,)", mixins = "accessor.BaseScreenAccessor", description = "Clears `BLANK_GUI#prevScreen` on client player clone and logout")
 public class UntrackedIssue001 {
     static {
         // runtime integrity check

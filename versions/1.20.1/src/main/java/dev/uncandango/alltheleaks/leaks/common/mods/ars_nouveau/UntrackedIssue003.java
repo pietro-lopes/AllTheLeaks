@@ -10,7 +10,7 @@ import net.minecraftforge.event.server.ServerStoppedEvent;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "ars_nouveau", versionRange = "*", mixins = "accessor.ConnectionAccessor")
+@Issue(modId = "ars_nouveau", versionRange = "*", mixins = "accessor.ConnectionAccessor", description = "Clears the packet listener of `ANFakePlayer#NETWORK_MANAGER` on server stopped")
 public class UntrackedIssue003 {
     public static final VarHandle NETWORK_MANAGER;
 

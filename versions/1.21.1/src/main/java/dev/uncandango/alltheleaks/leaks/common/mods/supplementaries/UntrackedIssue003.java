@@ -8,7 +8,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 import java.lang.invoke.MethodType;
 
-@Issue(modId = "supplementaries", versionRange = "[1.21-3.1.8,1.21-3.5.0)")
+@Issue(modId = "supplementaries", versionRange = "[1.21-3.1.8,1.21-3.5.0)", description = "Clears the cache of `WaySignStructure` on server stopped")
 public class UntrackedIssue003 {
     public UntrackedIssue003() {
         var gameBus = NeoForge.EVENT_BUS;

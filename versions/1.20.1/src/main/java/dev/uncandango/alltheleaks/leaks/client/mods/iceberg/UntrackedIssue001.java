@@ -9,7 +9,7 @@ import net.minecraftforge.event.level.LevelEvent;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(modId = "iceberg", versionRange = "[1.1.10,)", description = "Unload client level from `EntityCollector#wrappedLevelsMap`")
+@Issue(modId = "iceberg", versionRange = "[1.1.10,)", description = "Removes unloaded client level from `EntityCollector#wrappedLevelsMap`")
 public class UntrackedIssue001 {
     public static final VarHandle WRAPPED_LEVELS_MAP;
 

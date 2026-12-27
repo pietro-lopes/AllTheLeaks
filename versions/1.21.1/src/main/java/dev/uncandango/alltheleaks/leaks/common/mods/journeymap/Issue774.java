@@ -6,7 +6,7 @@ import journeymap.common.Journeymap;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
-@Issue(issueId = "#774", modId = "journeymap", versionRange = "(,1.21-6.0.0-beta.20]", mixins = "main.accessor.JourneymapAccessor")
+@Issue(issueId = "#774", modId = "journeymap", versionRange = "(,1.21-6.0.0-beta.20]", mixins = "main.accessor.JourneymapAccessor", description = "Clears `Journeymap#server` on server stopped")
 public class Issue774 {
     public Issue774() {
         var gameBus = NeoForge.EVENT_BUS;

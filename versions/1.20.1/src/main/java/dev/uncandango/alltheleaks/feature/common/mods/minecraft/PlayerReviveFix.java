@@ -8,7 +8,8 @@ import net.minecraftforge.fml.ModList;
 
 import java.util.List;
 
-@Issue(modId = "minecraft", issueId = "Player Revive Fix", versionRange = "1.20.1", mixins = { "main.EntityMixin3" })
+@Issue(modId = "minecraft", issueId = "Player Revive Fix", versionRange = "1.20.1", mixins = {
+        "main.EntityMixin3" }, description = "Redirects `Entity#revive()` to `Entity#reviveCaps()` while a player is being cloned (disabled when playerrevive is loaded)")
 public class PlayerReviveFix {
     private static List<String> BLACKLISTED_MODS = List.of("playerrevive");
     public static final Lazy<Boolean> ANY_BLACKLISTED_MOD_LOADED = Lazy.of(() -> {

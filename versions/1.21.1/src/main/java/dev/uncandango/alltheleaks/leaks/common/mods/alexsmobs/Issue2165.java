@@ -9,7 +9,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(modId = "alexsmobs", issueId = "#2165", versionRange = "[1.22.5,)", description = "Removes unloaded server level from `ServerEvents#BEACHED_CACHALOT_WHALE_SPAWNER_MAP` and `AMWorldData#dataMap`")
+@Issue(modId = "alexsmobs", issueId = "#2165", versionRange = "[1.22.5,)", description = "Removes unloaded server level from `AMWorldData#dataMap`")
 public class Issue2165 {
     // public static final VarHandle BEACHED_CACHALOT_WHALE_SPAWNER_MAP;
     public static final VarHandle AM_WORLD_DATA;

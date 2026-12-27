@@ -9,7 +9,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodType;
 
-@Issue(modId = "mekanism", versionRange = "[10.7.8,)")
+@Issue(modId = "mekanism", versionRange = "[10.7.8,)", description = "Clears the client networks of `TransmitterNetworkRegistry` on client level update")
 public class UntrackedIssue001 {
     public static final MethodHandle CLEAR_CLIENT_NETWORKS;
 

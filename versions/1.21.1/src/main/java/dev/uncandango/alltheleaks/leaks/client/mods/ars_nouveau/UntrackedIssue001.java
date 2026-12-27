@@ -9,7 +9,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "ars_nouveau", versionRange = "[5.0.12,)")
+@Issue(modId = "ars_nouveau", versionRange = "[5.0.12,)", description = "Clears `GuiEntityInfoHUD#lastHovered` on client level unload and clone")
 public class UntrackedIssue001 {
     public static final VarHandle LAST_HOVERED;
 

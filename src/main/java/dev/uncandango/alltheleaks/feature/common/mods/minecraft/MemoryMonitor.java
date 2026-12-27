@@ -50,7 +50,7 @@ import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMon
 import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor.EventStatistics.SERVER_STOP;
 
 @Issue(modId = "minecraft", issueId = "Memory Monitor", versionRange = "[1.20.1,)", mixins = { "main.PlayerMixin",
-        "main.ChunkAccessMixin", "main.LevelMixin", "main.MinecraftServerMixin" })
+        "main.ChunkAccessMixin", "main.LevelMixin", "main.MinecraftServerMixin" }, description = "Tracks players, chunks, levels and servers to show the memory leaks and the memory usage")
 public class MemoryMonitor {
     private static final boolean EXPLICIT_GC_DISABLED;
     private static final AtomicLong LAST_RUN_GC = new AtomicLong(Util.getMillis());

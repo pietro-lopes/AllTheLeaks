@@ -9,7 +9,7 @@ import net.minecraftforge.common.MinecraftForge;
 
 import java.lang.invoke.MethodType;
 
-@Issue(modId = "enigmaticlegacy", versionRange = "[2.30.1,)")
+@Issue(modId = "enigmaticlegacy", versionRange = "[2.30.1,)", description = "Updates the player at `EnigmaticEventHandler#DEFERRED_TOASTS` on client clone and removes it on logout")
 public class UntrackedIssue001 {
     public UntrackedIssue001() {
         var gameBus = MinecraftForge.EVENT_BUS;

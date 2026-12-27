@@ -10,7 +10,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "minecolonies", versionRange = "[1.1.801-1.21.1-snapshot,)", extraModDep = "jei", extraModDepVersions = "[19.16.4.168,)")
+@Issue(modId = "minecolonies", versionRange = "[1.1.801-1.21.1-snapshot,)", extraModDep = "jei", extraModDepVersions = "[19.16.4.168,)", description = "Clears `GenericRecipeCategory#entityCache` and `JobBasedRecipeCategory#citizenCache` on client level update")
 public class UntrackedIssue001 {
     public static final VarHandle ENTITY_CACHE;
     public static final VarHandle CITIZEN_CACHE;

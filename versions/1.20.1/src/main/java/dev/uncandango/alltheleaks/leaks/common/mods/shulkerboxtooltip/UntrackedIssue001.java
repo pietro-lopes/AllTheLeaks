@@ -12,7 +12,7 @@ import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(modId = "shulkerboxtooltip", versionRange = "*")
+@Issue(modId = "shulkerboxtooltip", versionRange = "*", description = "Updates player at `ServerNetworking#CLIENTS` on player clone")
 public class UntrackedIssue001 {
     public static final VarHandle CLIENTS;
 

@@ -6,7 +6,7 @@ import dev.uncandango.alltheleaks.mixin.EventKey;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 
-@Issue(issueId = "#1336", modId = "pneumaticcraft", versionRange = "(,8.1.0]", mixins = "main.DroneEntityMixin")
+@Issue(issueId = "#1336", modId = "pneumaticcraft", versionRange = "(,8.1.0]", mixins = "main.DroneEntityMixin", description = "Unregisters the semiblock listener of drones when they leave the level")
 public class Issue1336 {
 
     public Issue1336() {

@@ -8,7 +8,7 @@ import software.bernie.geckolib.loading.math.MolangQueries;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "geckolib", versionRange = "[4.6,4.6.2]", mixins = "main.GeoArmorRendererMixin")
+@Issue(modId = "geckolib", versionRange = "[4.6,4.6.2]", mixins = "main.GeoArmorRendererMixin", description = "Clears `MolangQueries#ACTOR` on client level update and `GeoArmorRenderer#currentEntity` after rendering")
 public class Issue625 {
     private static final VarHandle ACTOR;
 

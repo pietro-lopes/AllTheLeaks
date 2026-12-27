@@ -10,7 +10,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(modId = "trophymanager", versionRange = "[1.21.1-2.1.8,1.21.1-2.2.4]")
+@Issue(modId = "trophymanager", versionRange = "[1.21.1-2.1.8,1.21.1-2.2.4]", description = "Removes the entities of unloaded levels from `TrophyBlockEntity#cachedEntities`")
 public class UntrackedIssue001 {
     public static final VarHandle CACHED_ENTITIES;
 

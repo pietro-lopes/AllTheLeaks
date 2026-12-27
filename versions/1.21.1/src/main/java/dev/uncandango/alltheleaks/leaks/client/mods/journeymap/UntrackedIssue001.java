@@ -8,7 +8,8 @@ import journeymap.client.model.EntityHelper;
 import java.lang.invoke.VarHandle;
 
 @Issue(modId = "journeymap", versionRange = "[1.21.1-6.0.0-beta.28,1.21.1-6.0.0-beta.32]", mixins = {
-        "main.accessor.EntityComparatorAccessor", "main.EntityHelperMixin" })
+        "main.accessor.EntityComparatorAccessor",
+        "main.EntityHelperMixin" }, description = "Clears `EntityDistanceComparator#player` and `EntityDTODistanceComparator#player` after usage")
 public class UntrackedIssue001 {
     private static final VarHandle entityDistanceComparator;
     private static final VarHandle entityDTODistanceComparator;

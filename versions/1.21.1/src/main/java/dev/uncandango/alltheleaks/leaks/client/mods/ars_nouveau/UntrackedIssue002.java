@@ -10,7 +10,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "ars_nouveau", versionRange = "[5.8.2,)")
+@Issue(modId = "ars_nouveau", versionRange = "[5.8.2,)", description = "Clears `ClientEvents#slotUnderMouse` on client level unload and clone")
 public class UntrackedIssue002 {
     public static final VarHandle SLOT_UNDER_MOUSE;
 

@@ -13,7 +13,7 @@ import java.lang.invoke.VarHandle;
 import java.util.Map;
 
 @Issue(modId = "minecolonies", versionRange = "[1.1.1149-1.21.1-snapshot,)", extraModDep = "jei", extraModDepVersions = "*", mixins = {
-        "main.MineColoniesJEIPluginMixin" })
+        "main.MineColoniesJEIPluginMixin" }, description = "Removes the handlers of `CustomRecipesReloadedEvent` on logout, and resets `JEIPlugin#recipesLoaded` when the JEI runtime becomes unavailable")
 public class UntrackedIssue002 {
     public static final VarHandle eventHandlersPerType;
     public static final MethodHandle getEventBus;

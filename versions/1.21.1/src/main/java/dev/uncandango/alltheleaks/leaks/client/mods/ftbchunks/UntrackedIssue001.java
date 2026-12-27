@@ -9,7 +9,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import java.lang.invoke.VarHandle;
 import java.util.List;
 
-@Issue(modId = "ftbchunks", versionRange = "*")
+@Issue(modId = "ftbchunks", versionRange = "*", description = "Clears `FTBChunksClient#mapIcons` on client level update")
 public class UntrackedIssue001 {
     public static final VarHandle MAP_ICONS;
 

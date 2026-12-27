@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Issue(modId = "connectivity", versionRange = "[5.8,)")
+@Issue(modId = "connectivity", versionRange = "[5.8,)", description = "Clears `NetworkStatGatherer#minuteData` and `NetworkStatGatherer#connectionPacketData` on server stopped")
 public class UntrackedIssue001 {
     public static final VarHandle MINUTEDATA;
     public static final VarHandle RECORDINGDURATION;

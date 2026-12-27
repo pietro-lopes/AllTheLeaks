@@ -14,7 +14,7 @@ import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(modId = "sophisticatedcore", versionRange = "[0.6.23,)")
+@Issue(modId = "sophisticatedcore", versionRange = "[0.6.23,)", description = "Clears `ItemStackKey#CACHE` when a screen closes and `StorageWrapperRepository` on client level unload")
 public class UntrackedIssue001 {
     public static final VarHandle CACHE;
 

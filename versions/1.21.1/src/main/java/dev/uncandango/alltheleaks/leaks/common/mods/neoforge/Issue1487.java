@@ -13,7 +13,8 @@ import java.util.Map;
 import java.util.UUID;
 
 @Issue(issueId = "#1487", modId = "neoforge", versionRange = "[21.,21.1.239)", mixins = { "main.ServerPlayerMixin",
-        "main.PlayerListMixin", "main.accessor.PlayerAdvancementsAccessor" })
+        "main.PlayerListMixin",
+        "main.accessor.PlayerAdvancementsAccessor" }, description = "Stops fake players from listening to advancements, and keeps their advancements out of `PlayerList#advancements`")
 public class Issue1487 {
     public static final Map<UUID, PlayerAdvancements> atl$fakeAdvancements = Maps.newHashMap();
 

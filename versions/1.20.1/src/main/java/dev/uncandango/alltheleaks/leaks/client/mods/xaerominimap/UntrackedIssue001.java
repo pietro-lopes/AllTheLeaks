@@ -11,7 +11,7 @@ import xaero.common.XaeroMinimapSession;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "xaerominimap", versionRange = "*")
+@Issue(modId = "xaerominimap", versionRange = "*", description = "Clears the last rendered entity of the minimap radar on client player clone")
 public class UntrackedIssue001 {
     public static final VarHandle XAERO_MINIMAP_SESSION;
 

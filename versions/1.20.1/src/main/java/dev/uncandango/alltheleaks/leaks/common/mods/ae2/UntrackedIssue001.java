@@ -11,7 +11,7 @@ import net.minecraftforge.event.level.LevelEvent;
 import java.lang.invoke.VarHandle;
 import java.util.WeakHashMap;
 
-@Issue(modId = "ae2", versionRange = "[15.0.10,)")
+@Issue(modId = "ae2", versionRange = "[15.0.10,)", description = "Removes unloaded server level from `FakePlayer#FAKE_PLAYERS`")
 public class UntrackedIssue001 {
     public static final VarHandle FAKE_PLAYERS;
 

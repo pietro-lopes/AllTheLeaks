@@ -8,7 +8,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 @Issue(modId = "kubejs", versionRange = "[2101.7.0-build.171,2101.7.1-build.181]", mixins = {
-        "main.ServerScriptManagerMixin", "main.accessor.ContextFactoryAccessor" })
+        "main.ServerScriptManagerMixin",
+        "main.accessor.ContextFactoryAccessor" }, description = "Clears the contexts and event handlers of the server scripts on server stopped, and the contexts of the old `ServerScriptManager` on reload")
 public class UntrackedIssue001 {
     public UntrackedIssue001() {
         var gameBus = NeoForge.EVENT_BUS;

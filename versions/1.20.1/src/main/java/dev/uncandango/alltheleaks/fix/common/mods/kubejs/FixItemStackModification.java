@@ -6,7 +6,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 
-@Issue(modId = "kubejs", versionRange = "*", mixins = "main.IngredientKJSMixin")
+@Issue(modId = "kubejs", versionRange = "*", mixins = "main.IngredientKJSMixin", description = "Copies the stack returned by `IngredientKJS#kjs$getFirst()` so the cached one is not modified")
 public class FixItemStackModification {
     public static void transformClass(ClassNode targetClass) {
         var countReturn = 0;

@@ -21,7 +21,7 @@ import java.util.Map;
         "debug.ChunkStatusTasksMixin", "debug.LevelChunkMixin", "debug.accessor.LevelAccessor", "debug.ChunkMapMixin",
         "debug.ServerLevelMixin", "debug.DistanceManagerMixin", "debug.accessor.ChunkMapDistanceManagerAccessor",
         "debug.accessor.ChunkMapAccessor", "debug.TicketMixin", "debug.TicketOwnerMixin",
-        "debug.LevelMixin" }, config = "debugChunkLoading")
+        "debug.LevelMixin" }, config = "debugChunkLoading", description = "Logs chunk loads, unloads and tickets, of the tracked chunks or of all when none is tracked")
 public class DebugChunkLoading {
     private static final Map<ResourceKey<Level>, LongSet> trackingChunk = new HashMap<>();
     public static BlockPos lastBlockPos = BlockPos.ZERO;

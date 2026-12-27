@@ -9,7 +9,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodType;
 
-@Issue(modId = "supplementaries", versionRange = "[1.21-3.5.0,)")
+@Issue(modId = "supplementaries", versionRange = "[1.21-3.5.0,)", description = "Clears the cache of `RoadSignStructure` on server stopped")
 public class UntrackedIssue002 {
     public static final MethodHandle CLEAR_CACHE;
 

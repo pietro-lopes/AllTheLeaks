@@ -11,7 +11,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
-@Issue(modId = "iceberg", versionRange = "[1.2.8,)", mixins = "main.accessor.CustomItemRendererAccessor")
+@Issue(modId = "iceberg", versionRange = "[1.2.8,)", mixins = "main.accessor.CustomItemRendererAccessor", description = "Clears `CustomItemRenderer#armorStand/horse/wolf/entity` on client level unload")
 public class UntrackedIssue001 {
     static {
         // runtime integrity check

@@ -12,7 +12,7 @@ import java.lang.invoke.VarHandle;
 import java.util.Map;
 import java.util.UUID;
 
-@Issue(modId = "enderstorage", versionRange = "[2.13.0.191,)")
+@Issue(modId = "enderstorage", versionRange = "[2.13.0.191,)", description = "Recreates the player cache at `TankSynchroniser#playerItemTankStates` on player clone")
 public class UntrackedIssue001 {
     public static final VarHandle PLAYER_ITEM_TANK_STATES;
 

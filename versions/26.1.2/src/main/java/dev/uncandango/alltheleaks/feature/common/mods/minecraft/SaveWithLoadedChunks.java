@@ -49,7 +49,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-@Issue(modId = "minecraft", issueId = "Backup save with loaded chunks only", versionRange = "26.1.2")
+@Issue(modId = "minecraft", issueId = "Backup save with loaded chunks only", versionRange = "26.1.2", description = "Adds `/atl backup_with_loaded_chunks` to back up a save with only its loaded chunks, and `/atl load_chunks_from_backup` to load them again")
 public class SaveWithLoadedChunks {
     private static final VarHandle VISIBLE_CHUNK_MAP = ReflectionHelper.getFieldFromClass(ChunkMap.class,
             "visibleChunkMap", Long2ObjectLinkedOpenHashMap.class, false);

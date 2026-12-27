@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import java.lang.invoke.MethodType;
 import java.util.stream.Stream;
 
-@Issue(modId = "rctapi", versionRange = "[0.14.5-beta,)")
+@Issue(modId = "rctapi", versionRange = "[0.14.5-beta,)", description = "Updates player at `TrainerRegistry` on player clone")
 public class UntrackedIssue001 {
     static {
         var dummy1 = ReflectionHelper.getMethodFromClass(RCTApi.class, "getInstances",

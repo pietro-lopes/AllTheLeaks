@@ -15,7 +15,7 @@ import static de.maxhenkel.easyvillagers.items.ModItems.VILLAGER;
 
 @Issue(modId = "easy_villagers", versionRange = "[1.20.1-1.1.4,)", mixins = { "accessor.VillagerItemAccessor",
         "main.ConverterRendererMixin",
-        "main.IronFarmRendererMixin" }, description = "Clears `ItemTileEntityCache#CACHE` and `VillagerItem#cachedVillagers` cache on client level update")
+        "main.IronFarmRendererMixin" }, description = "Clears `ItemTileEntityCache#CACHE`, `VillagerItem#cachedVillagers` and the entities of `ConverterRenderer` and `IronFarmRenderer` on client level update")
 public class UntrackedIssue001 {
     public static final VarHandle CACHE;
 

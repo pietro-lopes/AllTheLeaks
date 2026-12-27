@@ -10,7 +10,7 @@ import net.minecraftforge.event.server.ServerStoppedEvent;
 import java.lang.invoke.VarHandle;
 import java.util.Arrays;
 
-@Issue(modId = "sfm", issueId = "#356", versionRange = "(,4.23.0]")
+@Issue(modId = "sfm", issueId = "#356", versionRange = "(,4.23.0]", description = "Clears `LimitedInputSlotObjectPool#pool` on server stopped")
 public class Issue356 {
     private static final VarHandle POOL;
     private static final VarHandle INDEX;

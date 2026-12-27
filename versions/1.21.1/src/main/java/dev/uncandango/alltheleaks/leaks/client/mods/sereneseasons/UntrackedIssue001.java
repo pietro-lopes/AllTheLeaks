@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "sereneseasons", versionRange = "[10.1.0.1,)")
+@Issue(modId = "sereneseasons", versionRange = "[10.1.0.1,)", description = "Updates mixin added field `LevelRenderer#renderSnowAndRain_level` on client level update")
 public class UntrackedIssue001 implements UpdateableLevel<UntrackedIssue001> {
     public static final VarHandle renderSnowAndRain_level;
     public static UntrackedIssue001 INSTANCE;

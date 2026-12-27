@@ -6,7 +6,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
-@Issue(modId = "findme", versionRange = "(,3.3.1]")
+@Issue(modId = "findme", versionRange = "(,3.3.1]", description = "Clears `FindMeModClient#lastRenderedStack` on client level unload")
 public class Issue43 {
     public Issue43() {
         var gameBus = NeoForge.EVENT_BUS;

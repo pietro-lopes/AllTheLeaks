@@ -17,7 +17,7 @@ import java.lang.invoke.VarHandle;
 import java.util.List;
 import java.util.Map;
 
-@Issue(modId = "mts", versionRange = "[24.0.0,)", mixins = "main.WrapperWorldMixin")
+@Issue(modId = "mts", versionRange = "[24.0.0,)", mixins = "main.WrapperWorldMixin", description = "Removes old client levels and players from `EntityManager#managers`, `WrapperWorld#worldWrappers` and `WrapperPlayer#playerClientWrappers`, and unregisters the wrappers of unloaded levels")
 public class UntrackedIssue001 {
     private static final VarHandle MANAGERS;
     private static final VarHandle WORLD;

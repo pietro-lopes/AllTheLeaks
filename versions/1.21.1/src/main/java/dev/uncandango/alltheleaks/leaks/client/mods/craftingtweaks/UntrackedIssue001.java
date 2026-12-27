@@ -9,7 +9,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "craftingtweaks", versionRange = "[21.1.6,)")
+@Issue(modId = "craftingtweaks", versionRange = "[21.1.6,)", description = "Clears `CraftingTweaksClient#unpleasantButton` on clone and logout")
 public class UntrackedIssue001 {
     public static final VarHandle UNPLEASANT_BUTTON;
 

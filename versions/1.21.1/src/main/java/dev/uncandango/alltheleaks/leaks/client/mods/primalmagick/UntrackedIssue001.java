@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-@Issue(modId = "primalmagick", versionRange = "[6.0.7,)")
+@Issue(modId = "primalmagick", versionRange = "[6.0.7,)", description = "Updates player at `ResearchManager#memoizedAffinityIndexEntries` on client clone and clears it on logout")
 public class UntrackedIssue001 {
     public static final VarHandle memoizedAffinityIndexEntries;
     public static final VarHandle memoizedCache;

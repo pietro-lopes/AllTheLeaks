@@ -9,7 +9,7 @@ import net.minecraftforge.common.MinecraftForge;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "neiaddon", versionRange = "[1.4.1,)", description = "Clear JeiAreas#exclusionScreen on clone and logout")
+@Issue(modId = "neiaddon", versionRange = "[1.4.1,)", description = "Clears `JeiAreas#exclusionScreen` on clone and logout")
 public class UntrackedIssue001 {
     public static final VarHandle EXCLUSION_SCREEN;
 

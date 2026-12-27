@@ -11,7 +11,7 @@ import java.lang.invoke.VarHandle;
 import java.util.Map;
 import java.util.UUID;
 
-@Issue(issueId = "#40", modId = "ars_affinity", versionRange = "[1.0,1.0.3)")
+@Issue(issueId = "#40", modId = "ars_affinity", versionRange = "[1.0,1.0.3)", description = "Updates the player at `PlayerAffinityDataProvider#playerDataCache` on clone and removes it on logout")
 public class Issue40 {
     public static final VarHandle PLAYER_DATA_CACHE;
 

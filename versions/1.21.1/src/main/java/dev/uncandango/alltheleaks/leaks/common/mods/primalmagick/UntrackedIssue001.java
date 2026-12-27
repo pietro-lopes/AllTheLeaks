@@ -11,7 +11,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(modId = "primalmagick", versionRange = "[6.0.7,)")
+@Issue(modId = "primalmagick", versionRange = "[6.0.7,)", description = "Removes unloaded server level from `RouteManager#ROUTE_TABLES`")
 public class UntrackedIssue001 {
     public static final VarHandle ROUTE_TABLES;
 

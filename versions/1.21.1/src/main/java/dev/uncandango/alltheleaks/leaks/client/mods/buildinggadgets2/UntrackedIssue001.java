@@ -10,7 +10,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "buildinggadgets2", versionRange = "[1.3.7,)")
+@Issue(modId = "buildinggadgets2", versionRange = "[1.3.7,)", description = "Updates the level of `VBORenderer#fakeRenderingWorld` on client level update, or clears it when there is no level")
 public class UntrackedIssue001 {
     public static final VarHandle FAKE_RENDERING_WORLD;
     public static final VarHandle REAL_WORLD;

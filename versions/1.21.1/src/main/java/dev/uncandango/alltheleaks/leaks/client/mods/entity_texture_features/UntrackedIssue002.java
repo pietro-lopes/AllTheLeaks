@@ -11,7 +11,7 @@ import traben.entity_texture_features.utils.ETFLruCache;
 
 import java.lang.invoke.MethodType;
 
-@Issue(modId = "entity_texture_features", versionRange = "[7.0.0,)")
+@Issue(modId = "entity_texture_features", versionRange = "[7.0.0,)", description = "Updates player at `ETFManager#PLAYER_TEXTURE_MAP` on client clone")
 public class UntrackedIssue002 {
     public UntrackedIssue002() {
         var gameBus = NeoForge.EVENT_BUS;

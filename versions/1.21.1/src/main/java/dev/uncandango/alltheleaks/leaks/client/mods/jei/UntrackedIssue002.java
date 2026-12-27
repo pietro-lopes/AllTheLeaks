@@ -7,7 +7,7 @@ import dev.uncandango.alltheleaks.plugins.ATLJeiPlugin;
 import net.neoforged.neoforge.common.NeoForge;
 
 @Issue(modId = "jei", versionRange = "[19.16.4.168,19.27.0.336)", mixins = { "main.accessor.BookmarkJsonConfigAccessor",
-        "main.accessor.TypedIngredientCodecsAccessor" })
+        "main.accessor.TypedIngredientCodecsAccessor" }, description = "Clears the codecs of `BookmarkJsonConfig` and `TypedIngredientCodecs` when the JEI runtime becomes unavailable")
 public class UntrackedIssue002 {
     public UntrackedIssue002() {
         var gameBus = NeoForge.EVENT_BUS;

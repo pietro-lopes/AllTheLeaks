@@ -9,7 +9,8 @@ import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import net.minecraftforge.server.ServerLifecycleHooks;
 
 @Issue(modId = "minecraft", versionRange = "1.20.1", mixins = { "accessor.LevelAccessor",
-        "main.RebindableTickingBlockEntityWrapperMixin", "accessor.LevelChunkAccessor" })
+        "main.RebindableTickingBlockEntityWrapperMixin",
+        "accessor.LevelChunkAccessor" }, description = "Removes the tickers of unloaded chunks from `Level#blockEntityTickers` before checking for leaks")
 public class ClearLeakedLevelChunks {
     public static void execute() {
         final var server = ServerLifecycleHooks.getCurrentServer();

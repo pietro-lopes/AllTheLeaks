@@ -9,7 +9,7 @@ import net.minecraftforge.event.level.LevelEvent;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(modId = "domesticationinnovation", versionRange = "[1.7.0,)", description = "Clears `CommonProxy#COLLAR_TICK_TRACKER_MAP` on level unload")
+@Issue(modId = "domesticationinnovation", versionRange = "[1.7.0,)", description = "Removes unloaded server level from `CommonProxy#COLLAR_TICK_TRACKER_MAP`")
 public class UntrackedIssue001 {
     public static final VarHandle COLLAR_TICK_TRACKER_MAP;
 

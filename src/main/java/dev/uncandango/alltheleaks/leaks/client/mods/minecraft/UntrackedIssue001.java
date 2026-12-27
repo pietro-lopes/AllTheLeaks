@@ -11,7 +11,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 //? if <=1.21.1 {
 @Issue(modId = "minecraft", versionRange = "[1.20.1,)", mixins = { "main.MinecraftMixin",
-        "main.ATLItemStackMixin" }, description = "Clears entities on crosshair/hitresult and from `ItemStack#entityRepresentation` on level update, prevents putting entities on the constant `ItemStack.EMPTY`")
+        "main.ATLItemStackMixin" }, description = "Clears entities on crosshair/hitresult and from `ItemStack#entityRepresentation` on level update. On 1.20.1 it also prevents putting entities on the constant `ItemStack.EMPTY`")
 //?} else {
 /*@Issue(modId = "minecraft", versionRange = "26.1.2", mixins = { "main.MinecraftMixin" }, description = "Clears entities on crosshair/hitresult on level update")
 *///?}

@@ -10,7 +10,7 @@ import java.lang.invoke.VarHandle;
 import java.util.HashMap;
 
 // Same as UntrackedIssue001, after the mod moved to com.serilum
-@Issue(modId = "firespreadtweaks", versionRange = "[2.9,3.0)")
+@Issue(modId = "firespreadtweaks", versionRange = "[2.9,3.0)", description = "Removes unloaded server level from `FireSpreadEvent#firepositions`")
 public class UntrackedIssue002 {
     public static final VarHandle FIRE_POSITIONS;
 

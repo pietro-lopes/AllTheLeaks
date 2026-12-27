@@ -6,7 +6,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 
 import static mekanism.common.Mekanism.playerState;
 
-@Issue(modId = "mekanism", issueId = "#8221", versionRange = "(,10.7.5]")
+@Issue(modId = "mekanism", issueId = "#8221", versionRange = "(,10.7.5]", description = "Clears the level of `PlayerState` on client level unload")
 public class Issue8221 {
     public Issue8221() {
         var gameBus = NeoForge.EVENT_BUS;

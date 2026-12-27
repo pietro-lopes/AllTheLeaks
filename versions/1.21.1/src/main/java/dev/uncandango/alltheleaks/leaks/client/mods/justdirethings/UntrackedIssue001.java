@@ -8,7 +8,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "justdirethings", versionRange = "[1.5.1,)")
+@Issue(modId = "justdirethings", versionRange = "[1.5.1,)", description = "Clears `InventoryHolderBER#mockPlayer` on client level update")
 public class UntrackedIssue001 {
     public static final VarHandle MOCK_PLAYER;
 

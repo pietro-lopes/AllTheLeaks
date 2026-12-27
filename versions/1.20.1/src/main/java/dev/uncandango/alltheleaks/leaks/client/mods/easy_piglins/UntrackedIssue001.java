@@ -11,7 +11,7 @@ import net.minecraftforge.common.MinecraftForge;
 import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "easy_piglins", versionRange = "*")
+@Issue(modId = "easy_piglins", versionRange = "*", description = "Clears `PiglinItem#cachedPiglins` on client level update")
 public class UntrackedIssue001 {
     public static final VarHandle CACHED_PIGLINS;
 

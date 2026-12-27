@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
-@Issue(solved = true, issueId = "#241", modId = "railcraft", versionRange = "(,1.2.1]", mixins = "main.accessor.ChargeProviderImplAccessor")
+@Issue(solved = true, issueId = "#241", modId = "railcraft", versionRange = "(,1.2.1]", mixins = "main.accessor.ChargeProviderImplAccessor", description = "Clears level from `ChargeProviderImpl.DISTRIBUTION#networks` on level unload")
 public class Issue241 {
     public Issue241() {
         var gameBus = NeoForge.EVENT_BUS;

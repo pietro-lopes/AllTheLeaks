@@ -12,7 +12,7 @@ import java.util.List;
 
 @Issue(modId = "mowziesmobs", versionRange = "[1.6.4,1.6.5]", mixins = { "main.MMModelAnimatorMixin",
         "main.RenderUmvuthiMixin",
-        "main.RenderGeomancyBaseMixin" }, description = "Stops boss music on level change and updates entity at `MMModelAnimator`/`RenderGeomancyBase`")
+        "main.RenderGeomancyBaseMixin" }, description = "Clears the sunblock sounds and the boss of the music and updates the entity of `MMModelAnimator` on client level update, clears the entity of `RenderUmvuthi` and `RenderGeomancyBase` after rendering")
 public class UntrackedIssue001 {
     public static final VarHandle SUNBLOCK_SOUNDS;
 

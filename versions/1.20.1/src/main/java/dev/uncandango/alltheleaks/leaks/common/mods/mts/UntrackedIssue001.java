@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @Issue(modId = "mts", versionRange = "[24.0.0,)", mixins = { "main.WrapperWorldMixin",
-        "main.BuilderEntityRenderForwarderMixin" })
+        "main.BuilderEntityRenderForwarderMixin" }, description = "Removes unloaded server levels, old players and dead entities from `EntityManager#managers`, `WrapperPlayer#playerServerWrappers`, `WrapperEntity#entityServerWrappers` and `WrapperWorld#playerFollowers`")
 public class UntrackedIssue001 {
     private static final VarHandle MANAGERS;
     private static final VarHandle WORLD;

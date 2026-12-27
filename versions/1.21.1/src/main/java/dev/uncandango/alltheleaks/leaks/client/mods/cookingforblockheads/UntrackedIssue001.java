@@ -9,7 +9,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "cookingforblockheads", versionRange = "[21.1.14,)")
+@Issue(modId = "cookingforblockheads", versionRange = "[21.1.14,)", description = "Clears `CowJarRenderer#entity` on client level update")
 public class UntrackedIssue001 {
     public static final VarHandle ENTITY;
 

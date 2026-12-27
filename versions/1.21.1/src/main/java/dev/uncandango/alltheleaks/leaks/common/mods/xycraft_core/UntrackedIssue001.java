@@ -9,7 +9,7 @@ import tv.soaryn.xycraft.core.utils.FakePlayerUtils;
 import java.lang.invoke.VarHandle;
 import java.util.WeakHashMap;
 
-@Issue(modId = "xycraft_core", versionRange = "[0.7.45,)")
+@Issue(modId = "xycraft_core", versionRange = "[0.7.45,)", description = "Removes unloaded server level from `FakePlayerUtils#FAKE_PLAYERS`")
 public class UntrackedIssue001 {
     public static final VarHandle FAKE_PLAYERS;
 

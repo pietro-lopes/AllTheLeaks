@@ -7,7 +7,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 
 @Issue(modId = "forge", versionRange = "[47.2,)", mixins = { "accessor.FakePlayerNetHandlerAccessor",
-        "accessor.ConnectionAccessor" }, description = "Clears packet listener on server stop for FakePlayers")
+        "accessor.ConnectionAccessor" }, description = "Clears the packet listener of `FakePlayerNetHandler#DUMMY_CONNECTION` on server stopped")
 public class UntrackedIssue002 {
     public UntrackedIssue002() {
         var gameBus = MinecraftForge.EVENT_BUS;

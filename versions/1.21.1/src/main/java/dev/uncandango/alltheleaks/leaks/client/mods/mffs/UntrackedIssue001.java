@@ -8,7 +8,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "mffs", versionRange = "[5.4.17,)")
+@Issue(modId = "mffs", versionRange = "[5.4.17,)", description = "Recreates `FrequencyGrid#CLIENT_INSTANCE` on client level update")
 public class UntrackedIssue001 {
     public static final VarHandle CLIENT_INSTANCE;
 

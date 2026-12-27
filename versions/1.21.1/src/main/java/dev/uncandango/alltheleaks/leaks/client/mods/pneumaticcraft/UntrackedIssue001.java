@@ -15,7 +15,7 @@ import java.lang.invoke.VarHandle;
 import java.util.Map;
 import java.util.UUID;
 
-@Issue(modId = "pneumaticcraft", versionRange = "[8.0.3,)")
+@Issue(modId = "pneumaticcraft", versionRange = "[8.0.3,)", description = "Removes remote players from `CommonArmorHandler` when they leave the level, and clears its client handlers on client level update")
 public class UntrackedIssue001 {
     public static final MethodHandle CLEAR_REMOTE_PLAYER;
     public static final VarHandle CLIENT_HANDLER;

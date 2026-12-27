@@ -10,7 +10,7 @@ import net.minecraftforge.common.MinecraftForge;
 import java.lang.invoke.VarHandle;
 import java.util.Collection;
 
-@Issue(modId = "clientsort", versionRange = "*", description = "Clear TriggerButtonManager#screen and buttons on clone and logout")
+@Issue(modId = "clientsort", versionRange = "*", description = "Clears `TriggerButtonManager#screen` and its buttons on clone and logout")
 public class UntrackedIssue001 {
     public static final VarHandle SCREEN;
     public static final VarHandle CONTAINER_BUTTONS;

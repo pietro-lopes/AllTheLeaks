@@ -10,7 +10,7 @@ import net.minecraftforge.event.server.ServerStoppedEvent;
 import java.lang.invoke.VarHandle;
 import java.util.WeakHashMap;
 
-@Issue(modId = "ae2wtlib", versionRange = "[15.2.3,)", description = "Clears server cloned players from `CraftingTerminalHandler#players`")
+@Issue(modId = "ae2wtlib", versionRange = "[15.2.3,)", description = "Removes the old player from `CraftingTerminalHandler#players` on clone and logout, and clears it on server stopped")
 public class UntrackedIssue001 {
     public static final VarHandle PLAYERS;
 

@@ -9,7 +9,7 @@ import net.minecraftforge.common.MinecraftForge;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "craftingtweaks", versionRange = "[18.2.9,)", description = "Clear CraftingTweaksClient#unpleasantButton on clone and logout")
+@Issue(modId = "craftingtweaks", versionRange = "[18.2.9,)", description = "Clears `CraftingTweaksClient#unpleasantButton` on clone and logout")
 public class UntrackedIssue001 {
     public static final VarHandle UNPLEASANT_BUTTON;
 

@@ -11,7 +11,7 @@ import yalter.mousetweaks.Main;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "mousetweaks", versionRange = "[2.26.1,)")
+@Issue(modId = "mousetweaks", versionRange = "[2.26.1,)", description = "Clears `Main#openScreen/handler/oldSelectedSlot` on client level unload")
 public class UntrackedIssue001 {
     private static final VarHandle OPEN_SCREEN;
     private static final VarHandle OLD_SELECTED_SLOT;

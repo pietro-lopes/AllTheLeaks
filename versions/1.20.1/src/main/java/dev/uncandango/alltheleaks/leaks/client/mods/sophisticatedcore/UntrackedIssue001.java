@@ -9,7 +9,7 @@ import net.p3pp3rf1y.sophisticatedcore.client.LinkerCraftingDiagnostics;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "sophisticatedcore", versionRange = "[1.5.44.2519,1.5.49.2538)", description = "Clear LinkerCraftingDiagnostics#lastRequestedMenu on clone and logout")
+@Issue(modId = "sophisticatedcore", versionRange = "[1.5.44.2519,1.5.49.2538)", description = "Clears `LinkerCraftingDiagnostics#lastRequestedMenu` on clone and logout")
 public class UntrackedIssue001 {
     public static final VarHandle LAST_REQUESTED_MENU;
 

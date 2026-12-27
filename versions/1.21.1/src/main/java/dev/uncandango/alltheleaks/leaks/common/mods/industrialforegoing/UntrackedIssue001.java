@@ -5,7 +5,7 @@ import dev.uncandango.alltheleaks.annotation.Issue;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
-@Issue(modId = "industrialforegoing", versionRange = "[1.21-3.6.33,)")
+@Issue(modId = "industrialforegoing", versionRange = "[1.21-3.6.33,)", description = "Clears `MycelialReactorTile#REACTOR_POSITIONS` on server stopped")
 public class UntrackedIssue001 {
     public UntrackedIssue001() {
         var gameBus = NeoForge.EVENT_BUS;

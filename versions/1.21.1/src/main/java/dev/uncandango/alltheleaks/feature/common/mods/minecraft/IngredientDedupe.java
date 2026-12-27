@@ -28,7 +28,7 @@ import java.util.concurrent.Executor;
 @Issue(modId = "minecraft", issueId = "Ingredient Deduplication", versionRange = "1.21.1", mixins = {
         "main.IngredientMixin", "main.IngredientMixin$IngredientAccessor",
         "main.accessor.PatchedDataComponentMapAccessor", "main.IngredientLockMixin",
-        "main.ItemStackLockMixin" }, config = "ingredientDedupe", configActivated = false)
+        "main.ItemStackLockMixin" }, config = "ingredientDedupe", configActivated = false, description = "Deduplicates VANILLA ingredients to reduce memory usage")
 public class IngredientDedupe implements PreparableReloadListener {
     private static final ObjectOpenCustomHashSet<Ingredient> INGREDIENT_CACHE;
     private static final boolean MODERNFIX_DEDUPLICATION;

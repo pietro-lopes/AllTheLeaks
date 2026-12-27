@@ -9,7 +9,7 @@ import org.cyclops.integratedtunnels.core.TunnelHelpers;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "integratedtunnels", versionRange = "[1.8.42,)")
+@Issue(modId = "integratedtunnels", versionRange = "[1.8.42,)", description = "Clears `TunnelHelpers#CACHE_INV_CHECKS` on server stopped")
 public class UntrackedIssue001 {
     private static final VarHandle CACHE_INV_CHECKS;
 

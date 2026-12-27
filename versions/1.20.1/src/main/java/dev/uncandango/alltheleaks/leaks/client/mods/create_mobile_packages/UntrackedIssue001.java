@@ -10,7 +10,7 @@ import net.minecraftforge.common.MinecraftForge;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(modId = "create_mobile_packages", versionRange = "(,0.5.5]")
+@Issue(modId = "create_mobile_packages", versionRange = "(,0.5.5]", description = "Clears `RoboManager#clientRobos` on client level update")
 public class UntrackedIssue001 {
     public static final VarHandle CLIENT_ROBOS;
 

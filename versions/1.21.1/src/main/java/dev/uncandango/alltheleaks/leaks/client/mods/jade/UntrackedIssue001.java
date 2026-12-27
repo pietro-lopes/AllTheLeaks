@@ -13,7 +13,7 @@ import snownee.jade.impl.ObjectDataCenter;
 import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "jade", versionRange = "[15.1.8,)")
+@Issue(modId = "jade", versionRange = "[15.1.8,)", description = "Clears the accessor of `ObjectDataCenter` on client level unload and clone, and `JadeClient#hideModName` on client level unload")
 public class UntrackedIssue001 {
     private static final VarHandle HIDE_MOD_NAME;
 

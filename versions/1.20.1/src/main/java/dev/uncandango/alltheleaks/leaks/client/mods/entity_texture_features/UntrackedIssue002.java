@@ -14,7 +14,7 @@ import traben.entity_texture_features.utils.ETFLruCache;
 import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "entity_texture_features", versionRange = "[7.0.0,)", description = "Updates player at `ETFManager#PLAYER_TEXTURE_MAP`")
+@Issue(modId = "entity_texture_features", versionRange = "[7.0.0,)", description = "Updates player at `ETFManager#PLAYER_TEXTURE_MAP` on client clone, and clears it and `PlayerRenderer#etf$ETFPlayerTexture` on logout")
 public class UntrackedIssue002 {
     public static final VarHandle etf$ETFPlayerTexture;
 

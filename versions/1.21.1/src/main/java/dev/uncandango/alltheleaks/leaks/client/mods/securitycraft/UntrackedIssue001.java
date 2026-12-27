@@ -9,7 +9,7 @@
 //
 //import java.lang.invoke.VarHandle;
 //
-//@Issue(modId = "securitycraft", versionRange = "[1.9.10-beta9,)")
+//@Issue(modId = "securitycraft", versionRange = "[1.9.10-beta9,)", description = "Clears `CameraController#cameraStorage` on logout")
 //public class UntrackedIssue001 {
 //	private static final VarHandle CAMERA_STORAGE;
 //

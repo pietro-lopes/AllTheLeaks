@@ -12,7 +12,7 @@ import net.minecraftforge.event.level.LevelEvent;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(modId = "arknights_endfield", versionRange = "[1.0.3-1.20.1,)")
+@Issue(modId = "arknights_endfield", versionRange = "[1.0.3-1.20.1,)", description = "Removes unloaded server level from the instances of `PowerNetworkManager`, `PowerNetworkNodeManager` and `GlobalStorageManager`")
 public class UntrackedIssue001 {
     public static final VarHandle INSTANCE;
     public static final VarHandle INSTANCE2;

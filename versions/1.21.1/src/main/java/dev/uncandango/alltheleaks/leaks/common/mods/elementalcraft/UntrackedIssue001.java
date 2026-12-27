@@ -10,7 +10,7 @@ import sirttas.elementalcraft.block.shrine.enderlock.EnderLockHandler;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "elementalcraft", versionRange = "[7.1.3,)")
+@Issue(modId = "elementalcraft", versionRange = "[7.1.3,)", description = "Removes the level from `EnderLockHandler#ENDER_LOCK_SHRINES` on level unload")
 public class UntrackedIssue001 {
     public static final VarHandle ENDER_LOCK_SHRINES;
 

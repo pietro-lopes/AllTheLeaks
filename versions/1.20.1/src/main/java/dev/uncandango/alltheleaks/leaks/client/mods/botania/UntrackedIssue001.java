@@ -12,7 +12,7 @@ import java.lang.invoke.VarHandle;
 import java.util.Map;
 import java.util.Set;
 
-@Issue(modId = "botania", versionRange = "*")
+@Issue(modId = "botania", versionRange = "*", description = "Removes unloaded levels from `ManaNetworkHandler#manaPools/manaCollectors` and clears `RedStringInterceptorBlockEntity#interceptors` on server stopped")
 public class UntrackedIssue001 {
     public static final VarHandle MANA_POOLS;
     public static final VarHandle MANA_COLLECTORS;

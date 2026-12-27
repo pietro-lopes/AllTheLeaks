@@ -10,7 +10,7 @@ import net.minecraftforge.common.MinecraftForge;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "sereneseasons", versionRange = "[9.1.0.0,)", description = "Clears mixin added field `LevelRenderer#renderSnowAndRain_level` on client level update")
+@Issue(modId = "sereneseasons", versionRange = "[9.1.0.0,)", description = "Updates mixin added field `LevelRenderer#renderSnowAndRain_level` on client level update")
 public class UntrackedIssue001 {
     public static final VarHandle renderSnowAndRain_level;
 

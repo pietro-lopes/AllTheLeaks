@@ -10,7 +10,7 @@ import net.minecraftforge.event.level.LevelEvent;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(modId = "productivebees", versionRange = "[1.20.1-12.6.0,)")
+@Issue(modId = "productivebees", versionRange = "[1.20.1-12.6.0,)", description = "Removes the entities of unloaded server levels from `AmberBlockEntity#cachedEntities`")
 public class UntrackedIssue001 {
     private static final VarHandle CACHED_ENTITIES;
 
