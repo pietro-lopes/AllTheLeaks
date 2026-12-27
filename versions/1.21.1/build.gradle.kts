@@ -185,7 +185,7 @@ neoForge {
         }
         configureEach {
             logLevel = org.slf4j.event.Level.DEBUG
-            jvmArgument("-Xmx5000m")
+            jvmArgument("-Xmx8000m")
             jvmArgument("-XX:+IgnoreUnrecognizedVMOptions")
             jvmArgument("-XX:+AllowEnhancedClassRedefinition")
             jvmArgument("-XX:+DisableExplicitGC")
