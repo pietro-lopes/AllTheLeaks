@@ -1,14 +1,19 @@
 package dev.uncandango.alltheleaks.leaktest;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -19,6 +24,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -94,8 +100,17 @@ class ItemPass {
 
     private static List<String> entitiesToTest() {
         var ids = new ArrayList<String>();
-        BuiltInRegistries.ENTITY_TYPE.stream().filter(EntityType::canSummon).forEach(
-                type -> ids.add(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString()));
+        // The game crashes when it renders an entity that has no renderer
+        Map<EntityType<?>, EntityRenderer<?>> renderers = ObfuscationReflectionHelper.getPrivateValue(
+                EntityRenderDispatcher.class, Minecraft.getInstance().getEntityRenderDispatcher(), "f_114362_"); // renderers
+        BuiltInRegistries.ENTITY_TYPE.stream().filter(EntityType::canSummon).forEach(type -> {
+            var id = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+            if (renderers.containsKey(type)) {
+                ids.add(id);
+            } else {
+                LeakTest.log("NO RENDERER " + id);
+            }
+        });
         return ids;
     }
 
@@ -251,9 +266,31 @@ class ItemPass {
 
     private void clear() {
         if (blocks) {
-            inDimension("setblock " + coordinates(pos) + " air");
+            var level = Minecraft.getInstance().level.dimension();
+            var server = Minecraft.getInstance().getSingleplayerServer();
+            if (level.location().toString().equals(dimension))
+                server.execute(() -> removeBlock(server.getLevel(level)));
+            else
+                inDimension("setblock " + coordinates(pos) + " air");
         } else {
             LeakTest.serverCommand(KILL);
+        }
+    }
+
+    /** Same as the setblock command, which leaves the block there when its container throws while it is emptied */
+    private void removeBlock(ServerLevel level) {
+        try {
+            Clearable.tryClear(level.getBlockEntity(pos));
+        } catch (RuntimeException e) {
+            LeakTest.log(
+                    "CAN'T EMPTY " + BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()) + ": " + e);
+        }
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.blockUpdated(pos, Blocks.AIR);
+        // Some blocks leave their block entity behind, and the next block would get it
+        if (level.getBlockEntity(pos) != null) {
+            LeakTest.log("LEFT ITS BLOCK ENTITY " + level.getBlockEntity(pos).getClass().getName());
+            level.removeBlockEntity(pos);
         }
     }
 
