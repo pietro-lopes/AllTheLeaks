@@ -5,8 +5,13 @@ import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import net.neoforged.neoforge.common.NeoForge;
 import xox.labvorty.weaversparadise.gui.menu.ClothcraftingMenu;
 
-@Issue(modId = "weaversparadise", versionRange = "[1.6.4,)", description = "Clears `ClothcraftingMenu#guistate` when the client level changes")
+@Issue(modId = "weaversparadise", versionRange = "[1.6.4,1.7)", description = "Clears `ClothcraftingMenu#guistate` when the client level changes")
 public class UntrackedIssue002 {
+    static {
+        // runtime integrity check
+        var dummy = ClothcraftingMenu.guistate;
+    }
+
     public UntrackedIssue002() {
         var gameBus = NeoForge.EVENT_BUS;
         gameBus.addListener(this::clearButtons);

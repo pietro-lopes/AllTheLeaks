@@ -234,7 +234,12 @@ val devMods = findProperty("devMods") as String? ?: "instance"
 require(devMods in listOf("minimal", "instance")) { "Unknown devMods \"$devMods\", use minimal or instance" }
 
 // CurseForge slugs of instance mods that are not loaded
-val excludedMods = setOf("accessories", "corail-tombstone")
+val excludedMods = setOf(
+    "accessories",
+    "accessories-cc-layer", // Has its own Curios
+    "accessories-compat-layer",
+    "corail-tombstone",
+)
 
 // CurseForge slugs of instance mods that are only loaded by some of the runs, the others are loaded by all of them
 val runOnlyMods = mapOf(
