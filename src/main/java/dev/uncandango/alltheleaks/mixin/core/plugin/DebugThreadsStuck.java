@@ -3,11 +3,7 @@ package dev.uncandango.alltheleaks.mixin.core.plugin;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
-//? if <=1.20.1 {
-/*import dev.uncandango.alltheleaks.feature.server.mods.minecraft.DebugThreadsHooks;
-*///?} else {
 import dev.uncandango.alltheleaks.diag.server.mods.minecraft.DebugThreadsHooks;
-//?}
 import jdk.jfr.consumer.RecordedEvent;
 import jdk.jfr.consumer.RecordingStream;
 //? if <=1.20.1 {

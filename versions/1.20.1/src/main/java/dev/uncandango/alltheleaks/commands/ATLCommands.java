@@ -49,6 +49,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.Consumer;
 
 public final class ATLCommands {
 
@@ -155,11 +156,17 @@ public final class ATLCommands {
     }
 
     public static int checkLeaking(CommandSourceStack source, boolean shouldRunGc) {
-        ClearLeakedLevelChunks.execute();
         if (shouldRunGc) {
+            // Before the GC, so that it can collect the chunks
+            ClearLeakedLevelChunks.execute();
             if (runGc(source) == 0)
                 return 0;
         }
+        return checkLeaking(source::sendSystemMessage);
+    }
+
+    public static int checkLeaking(Consumer<Component> messageSink) {
+        ClearLeakedLevelChunks.execute();
         Trackable.clearNullReferences();
 
         // Events for logging
@@ -174,19 +181,23 @@ public final class ATLCommands {
             lines.add(Component.translatable("%s:", baseClazz.getSimpleName()));
             summaryMap.forEach((innerClazz, count) -> {
                 var module = ATLProperties.get().verbose ? innerClazz.getModule() : null;
+                var clazzName = innerClazz.getSimpleName();
+                if (clazzName.isEmpty()) {
+                    var splitClazz = innerClazz.getName().split("\\.");
+                    clazzName = splitClazz[splitClazz.length - 1];
+                }
                 if (module != null) {
-                    lines.add(Component.translatable("- %s (%s): %s", innerClazz.getSimpleName(), module.getName(),
-                            count));
+                    lines.add(Component.translatable("- %s (%s): %s", clazzName, module.getName(), count));
                 } else {
-                    lines.add(Component.translatable("- %s: %s", innerClazz.getSimpleName(), count));
+                    lines.add(Component.translatable("- %s: %s", clazzName, count));
                 }
             });
         });
         if (lines.isEmpty()) {
-            source.sendSystemMessage(Component.literal("No leak was found so far...").withStyle(ChatFormatting.GREEN));
+            messageSink.accept(Component.literal("No leak was found so far...").withStyle(ChatFormatting.GREEN));
         } else {
-            source.sendSystemMessage(Component.literal("Listing leaks...").withStyle(ChatFormatting.YELLOW));
-            lines.forEach(source::sendSystemMessage);
+            messageSink.accept(Component.literal("Listing leaks...").withStyle(ChatFormatting.YELLOW));
+            lines.forEach(messageSink);
         }
         return Command.SINGLE_SUCCESS;
     }

@@ -51,6 +51,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 
 public final class ATLCommands {
 
@@ -308,6 +309,10 @@ public final class ATLCommands {
                 return 0;
             }
         }
+        return checkLeaking(source::sendSystemMessage);
+    }
+
+    public static int checkLeaking(Consumer<Component> messageSink) {
         Trackable.clearNullReferences();
 
         // Events for logging
@@ -336,10 +341,10 @@ public final class ATLCommands {
             });
         });
         if (lines.isEmpty()) {
-            source.sendSystemMessage(Component.literal("No leak was found so far...").withStyle(ChatFormatting.GREEN));
+            messageSink.accept(Component.literal("No leak was found so far...").withStyle(ChatFormatting.GREEN));
         } else {
-            source.sendSystemMessage(Component.literal("Listing leaks...").withStyle(ChatFormatting.YELLOW));
-            lines.forEach(source::sendSystemMessage);
+            messageSink.accept(Component.literal("Listing leaks...").withStyle(ChatFormatting.YELLOW));
+            lines.forEach(messageSink);
         }
         return Command.SINGLE_SUCCESS;
     }

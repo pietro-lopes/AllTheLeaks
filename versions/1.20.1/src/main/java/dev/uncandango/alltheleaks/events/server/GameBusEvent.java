@@ -4,7 +4,7 @@ import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.commands.ATLCommands;
 import dev.uncandango.alltheleaks.config.ATLProperties;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor;
-import dev.uncandango.alltheleaks.feature.server.mods.minecraft.DebugThreadsHooks;
+import dev.uncandango.alltheleaks.diag.server.mods.minecraft.DebugThreadsHooks;
 import dev.uncandango.alltheleaks.report.ReportManager;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.RegisterCommandsEvent;
