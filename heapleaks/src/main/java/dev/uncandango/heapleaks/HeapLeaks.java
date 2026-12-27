@@ -4,6 +4,8 @@ import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
@@ -20,11 +22,13 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -32,6 +36,8 @@ import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Finds what holds leaked objects in an HPROF heap dump, without loading the reference graph in memory.
@@ -41,11 +47,17 @@ import java.util.concurrent.atomic.AtomicReference;
  * A root that holds the leaked objects in more than one way is only listed with one of them.
  *
  * Only uses the JDK, because /atl find_leaks of AllTheLeaks runs it in its own process. It also works by itself:
- * java -jar heapleaks.jar report dump.hprof indexDir report.txt [--threads N] [--delete] [--names mapping.txt]
+ * java -jar heapleaks.jar report dump.hprof indexDir report.md [--threads N] [--delete] [--names mapping.txt]
+ *     [--histogram class_histogram.txt] [--previous class_histogram.txt] [--modules modules.txt] [--info name=value]...
  * java -jar heapleaks.jar index dump.hprof indexDir
  * java -jar heapleaks.jar query dump.hprof indexDir [--class full.Name] [--ignore reference]... [--fix-list]
  *     [--max-nodes N] [--max-roots N] [--names mapping.txt]
  * java -jar heapleaks.jar names mapping.txt
+ *
+ * report writes Markdown. What it prints meanwhile is the same as index and query, with every holder and more technical details.
+ * --histogram adds the biggest classes of a jcmd GC.class_histogram to it, --info a value to the table at the top.
+ * --previous compares that histogram with an older one, the name of its folder is in the report.
+ * --modules says which module each class is from, a heap dump does not have them. Its lines are package=module@version.
  *
  * --names makes the fields of Minecraft readable, for versions that run with SRG names such as f_19853_. Each line of the
  * file is Class@name=Class@f_19853_, the same format that the mapping plugins of Eclipse MAT read. Lines without a SRG name
@@ -638,6 +650,7 @@ public class HeapLeaks {
         if (sumIn.get() != sumOut.get()) throw new IllegalStateException("references changed while sorting");
         save();
         phase("3 sort references by target");
+        references = total;
         System.out.printf("INDEX objects %d, references %d, roots %d, classes %d, ascending %s, files %.2f GB, temporary %.2f GB%n", n, total,
                 rootObj.n, classes.size(), ascending, (4 * total + 8L * n + (ascending ? 0 : 8L * n) + Files.size(dir.resolve("meta"))) / 1e9, end.get() / 1e9);
     }
@@ -716,7 +729,9 @@ public class HeapLeaks {
 
     String text(Ref r) { return r.declared == null ? "[" + r.slot + "]" : "." + string(r.nameId); }
     String full(Ref r) { return r.holder < 0 ? className(r.declared.id) + text(r) : name(r.holder) + text(r); }
-    String exact(Ref r) { return "@" + Long.toHexString(d.i8(offset(r.holder) + 1)) + text(r); }
+    String exact(Ref r) { return id(r.holder) + text(r); }
+    /** The address of an object, unique in its heap dump. Other tools that read it show the same one */
+    String id(int i) { return "@" + Long.toHexString(d.i8(offset(i) + 1)); }
 
     // ---- ignored references ----
     final HashMap<Integer, Set<Long>> ignoredFields = new HashMap<>(); // class number to declaring class number and name
@@ -843,6 +858,9 @@ public class HeapLeaks {
         phase("find leaked objects");
         var count = new TreeMap<String, Integer>();
         for (int i : leaked) count.merge(name(i), 1, Integer::sum);
+        leakedCount = count;
+        leakedIds.clear();
+        for (int i : leaked) leakedIds.computeIfAbsent(name(i), z -> new ArrayList<>()).add(id(i));
         System.out.println("LEAKED " + leaked.size() + " objects" + (cls == null ? " in " + trackers.length + " tracker sets" : ""));
         count.forEach((k, v) -> System.out.println("  " + v + " " + k));
         rootsOf = new Longs();
@@ -1002,7 +1020,7 @@ public class HeapLeaks {
         return refs.size() - 1;
     }
 
-    record Fix(String text, String path, Runnable apply) { }
+    record Fix(String text, String path, Trace trace, Runnable apply) { }
 
     Fix fix(Path1 p, int[] instances) {
         // refs.get(0) is the static, or null for other roots. refs.get(i) points to objects[i]
@@ -1012,12 +1030,15 @@ public class HeapLeaks {
         int b = blame(refs, p.objects, instances);
         String root = rootName(p.root) + (rootA.a[p.root] == 0 ? " " + name(p.objects[0]) : "");
         var sb = new StringBuilder(b == 0 ? "**" + root + "**" : root);
+        var hops = new ArrayList<Hop>();
+        for (int i = 1; i < p.objects.length; i++) hops.add(hop(refs.get(i), i == b));
+        var trace = new Trace(root, b == 0, hops, simple(name(p.objects[p.objects.length - 1])), id(p.objects[p.objects.length - 1]), module(name(p.objects[p.objects.length - 1])));
         for (int i = 1; i < p.objects.length; i++) sb.append(i == b ? " -> **" : " -> ").append(simple(name(p.objects[i - 1]))).append(text(refs.get(i))).append(i == b ? "**" : "");
         sb.append(" -> ").append(simple(name(p.objects[p.objects.length - 1])));
         var r = refs.get(b);
-        if (r == null || r.holder < 0) return new Fix(root, sb.toString(), () -> ignoredRoots.add(root));
-        if (owner(r) == 0) return new Fix(full(r) + "  only in " + exact(r), sb.toString(), () -> ignoredExact.computeIfAbsent(r.holder, z -> new HashSet<>()).add(text(r)));
-        return new Fix(className(r.declared.id) + text(r), sb.toString(), () -> ignoreField(r.declared, r.declared, r.nameId));
+        if (r == null || r.holder < 0) return new Fix(root, sb.toString(), trace, () -> ignoredRoots.add(root));
+        if (owner(r) == 0) return new Fix(full(r) + "  only in " + exact(r), sb.toString(), trace, () -> ignoredExact.computeIfAbsent(r.holder, z -> new HashSet<>()).add(text(r)));
+        return new Fix(className(r.declared.id) + text(r), sb.toString(), trace, () -> ignoreField(r.declared, r.declared, r.nameId));
     }
 
     void fixList(Set<Integer> leaked, int maxNodes) {
@@ -1050,6 +1071,8 @@ public class HeapLeaks {
         boolean free = !stopped && shortest(leaked, maxNodes) == null && !cut;
         reset(fields, exact, roots, List.of()); // the holders listed after this are all of them
         phase("leave out what is not needed");
+        fixList = fixes;
+        fixListComplete = free;
         int c = 0;
         System.out.println("The paths are real, but which reference to blame (between **) is a GUESS. From the second one on, each is only what");
         System.out.println("is left if the guesses before it are right. Use --ignore to try another reference.");
@@ -1085,6 +1108,7 @@ public class HeapLeaks {
     // ---- metrics ----
     static final long T0 = System.nanoTime();
     static long last = T0;
+    static final List<String> PHASES = new ArrayList<>(); // rows of the report
 
     static long peak() {
         long s = 0;
@@ -1094,35 +1118,300 @@ public class HeapLeaks {
     static void phase(String s) {
         long t = System.nanoTime();
         System.out.printf("PHASE %-32s %7.1fs  peak heap %5d MB%n", s, (t - last) / 1e9, peak());
+        PHASES.add(String.format(Locale.ROOT, "| %s | %.1fs | %d MB |", s.strip(), (t - last) / 1e9, peak()));
         last = t;
     }
 
-    /** index, fix list and holders in one go, written to a file */
+    // ---- report ----
+    /** One reference of a path. inner when it is only a part of a collection or of a library */
+    record Hop(String text, String module, boolean inner, boolean suspect) { }
+
+    record Trace(String root, boolean rootSuspect, List<Hop> hops, String leaked, String leakedId, String leakedModule) { }
+
+    /** In a code block, module is null for the inside of a collection. FindLeaks only copies member classes, so it can't be local */
+    record Line(String text, String module, String note) { }
+
+    static final int MAX_IDS = 9; // a class with more shows none, there can be hundreds of chunks
+    Map<String, Integer> leakedCount = Map.of();
+    final Map<String, List<String>> leakedIds = new HashMap<>();
+    List<Fix> fixList = List.of();
+    boolean fixListComplete;
+    long references;
+
+    Hop hop(Ref r, boolean suspect) { return new Hop(simple(name(r.holder)) + text(r), module(r), owner(r) == 0, suspect); }
+
+    final Map<String, String> modules = new HashMap<>(); // by package
+
+    void readModules(Path file) throws IOException {
+        for (var line : Files.readAllLines(file)) {
+            int cut = line.indexOf('=');
+            if (cut > 0) modules.put(line.substring(0, cut), line.substring(cut + 1));
+        }
+    }
+
+    /** The module of a class, or of the elements of an array. Empty when it is not known */
+    String module(String cls) {
+        int start = 0;
+        while (start < cls.length() && cls.charAt(start) == '[') start++;
+        if (start > 0 && start < cls.length() && cls.charAt(start) == 'L') start++;
+        int end = cls.lastIndexOf('.');
+        return end < start ? "" : shortModule(modules.getOrDefault(cls.substring(start, end), ""));
+    }
+
+    /** Fields that a mixin added to a class of the game belong to a mod, their names usually start with its id: gtceu$orePlacer */
+    String module(Ref r) {
+        var module = module(name(r.holder));
+        return owner(r) == 2 && in(className(r.declared.id), GAME) ? mixinModule(string(r.nameId), module) : module;
+    }
+
+    String mixinModule(String field, String target) {
+        var mod = field.substring(0, field.indexOf('$')) + "@";
+        return modules.values().stream().filter(m -> m.startsWith(mod)).findFirst().orElse("unknown mod") + ", mixin" + (target.isEmpty() ? "" : " in " + target);
+    }
+
+    String rootModule(String root) {
+        // STATIC full.Name.field, or ROOT kind full.Name
+        return module(root.startsWith("STATIC ") ? root.substring(7, root.lastIndexOf('.')) : root.substring(root.lastIndexOf(' ') + 1));
+    }
+
+    /** All modules of Java have the version of Java */
+    static String shortModule(String module) { return module.replaceFirst("^((?:java|jdk)\\..*)@.*", "$1"); }
+
+    static final int TOP_CLASSES = 100;
+    static final Pattern HISTOGRAM_ROW = Pattern.compile("\\s*\\d+:\\s+(\\d+)\\s+(\\d+)\\s+(\\S+)(?:\\s+\\((.+)\\))?\\s*");
+
+    static String code(String s) { return "`" + s.replace("`", "'").replace("|", "\\|") + "`"; }
+
+    static String plural(long n, String word) { return String.format(Locale.ROOT, "%,d %s%s", n, word, n == 1 ? "" : "s"); }
+
+    static String size(long bytes) {
+        return bytes < 100_000 ? String.format(Locale.ROOT, "%.1f\u00a0KB", bytes / 1e3) : String.format(Locale.ROOT, "%,.1f\u00a0MB", bytes / 1e6);
+    }
+
+    /**
+     * The name of a class that the JVM made while the game runs, without its number and address: Foo$$Lambda$12/0x0123,
+     * LambdaForm$MH/0x0123, $Proxy12 or GeneratedMethodAccessor12. Each lambda in the code has a class of its own
+     */
+    static String withoutNumber(String s) {
+        if (s.indexOf('$') < 0 && !s.contains("Accessor")) return s;
+        return s.replaceAll("\\$\\$Lambda[^.;\\s\\[]*", Matcher.quoteReplacement("$$Lambda")).replaceAll("[/+]0x[0-9a-f]+", "")
+                .replaceAll("(\\$Proxy|\\bGenerated\\w*Accessor)\\d+", "$1");
+    }
+
+    /** Names of arrays as in Java, and generated classes without their number */
+    static String readable(String s) {
+        s = withoutNumber(s);
+        int dims = 0;
+        while (dims < s.length() && s.charAt(dims) == '[') dims++;
+        // simple() leaves "Node;" of "[Ljava.util.HashMap$Node;", with the slot behind it in a path
+        if (dims == 0) return s.replace(";[", "[").replace(";", "[]");
+        var type = s.substring(dims);
+        var name = type.startsWith("L") ? type.substring(1).replace(";", "") : switch (type) {
+            case "B" -> "byte";
+            case "C" -> "char";
+            case "D" -> "double";
+            case "F" -> "float";
+            case "I" -> "int";
+            case "J" -> "long";
+            case "S" -> "short";
+            case "Z" -> "boolean";
+            default -> type;
+        };
+        return name + "[]".repeat(dims);
+    }
+
+    static String readableRoot(String root) {
+        if (root.startsWith("STATIC ")) return "static " + readable(root.substring(7));
+        int space = root.lastIndexOf(' ');
+        return root.substring(5, space) + " root, " + readable(root.substring(space + 1));
+    }
+
+    /**
+     * A code block with one reference in each line, and the module of its class behind it. Those inside of collections
+     * share a line, they are never the cause
+     */
+    void trace(PrintStream out, Trace t) {
+        var lines = new ArrayList<Line>();
+        lines.add(new Line(readableRoot(t.root), rootModule(t.root), t.rootSuspect ? "<== SUSPECT" : ""));
+        var inside = new ArrayList<String>();
+        for (var hop : t.hops) {
+            if (hop.inner && !hop.suspect) {
+                inside.add(readable(hop.text));
+                continue;
+            }
+            if (!inside.isEmpty()) lines.add(new Line("     . " + String.join(" -> ", inside), null, ""));
+            inside.clear();
+            lines.add(new Line("  -> " + readable(hop.text), hop.module, hop.suspect ? "<== SUSPECT" : ""));
+        }
+        if (!inside.isEmpty()) lines.add(new Line("     . " + String.join(" -> ", inside), null, ""));
+        lines.add(new Line("  => " + readable(t.leaked) + " " + t.leakedId, t.leakedModule, "(leaked)"));
+        int width = lines.stream().filter(line -> line.module != null).mapToInt(line -> line.text.length()).max().orElse(0);
+        out.println("```text");
+        for (var line : lines) {
+            var module = line.module == null || line.module.isEmpty() ? "" : "[" + line.module + "]";
+            var end = module + (module.isEmpty() || line.note.isEmpty() ? "" : "  ") + line.note;
+            out.println(end.isEmpty() ? line.text : line.text + " ".repeat(width - line.text.length() + 3) + end);
+        }
+        out.println("```");
+        out.println();
+    }
+
+    static String ids(List<String> ids) {
+        return ids.size() > MAX_IDS ? "" : String.join(" ", ids.stream().map(HeapLeaks::code).toList());
+    }
+
+    void writeReport(PrintStream out, Map<String, String> info, Path histogram, Path previous) throws IOException {
+        int leaked = leakedCount.values().stream().mapToInt(i -> i).sum();
+        out.println("# AllTheLeaks report\n");
+        if (!info.isEmpty()) {
+            out.println("| " + String.join(" | ", info.keySet()) + " |");
+            out.println("|" + " --- |".repeat(info.size()));
+            out.println("| " + String.join(" | ", info.values()) + " |\n");
+        }
+        if (leaked == 0) out.println("**No leaked object was in the heap dump.**\n");
+        else {
+            var found = plural(leaked, "leaked object") + (leaked == 1 ? " is" : " are") + " still in memory";
+            if (!fixList.isEmpty()) out.println("**" + found + ", held through " + plural(fixList.size(), "suspect") + ".**\n");
+            else out.println("**" + found + ", " + (fixListComplete ? "but nothing holds " + (leaked == 1 ? "it" : "them") + " any more" : "what holds "
+                    + (leaked == 1 ? "it" : "them") + " was not found") + ".**\n");
+        }
+        if (!fixListComplete) out.println("> The search stopped at its limit, there can be more suspects. It goes further with more free memory. The HOLDER lines of process.log, next to this report, show more of what holds them.\n");
+
+        if (leaked > 0) {
+            out.println("## What leaked\n");
+            out.println("| Count | Class | Objects |\n| ---: | --- | --- |");
+            leakedCount.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                    .forEach(e -> out.println("| " + e.getValue() + " | " + code(readable(e.getKey())) + " | " + ids(leakedIds.get(e.getKey())) + " |"));
+            out.println();
+        }
+        if (!fixList.isEmpty()) {
+            out.println("## Suspects\n");
+            int c = 0;
+            for (var f : fixList) {
+                out.println("### " + ++c + ". " + code(readable(f.text.startsWith("ROOT ") || f.text.startsWith("STATIC ") ? readableRoot(f.text) : f.text)) + "\n");
+                trace(out, f.trace);
+            }
+            if (fixListComplete) out.println("Checked in this heap dump: without " + (fixList.size() == 1 ? "this reference" : "these references") + " nothing holds the leaked objects.\n");
+        }
+        out.println("## About the analysis\n");
+        out.println("<details>\n<summary>" + String.format(Locale.ROOT, "%.1fs", (System.nanoTime() - T0) / 1e9) + " for a heap dump of " + String.format(Locale.ROOT, "%.1f GB", d.size / 1e9) + "</summary>\n");
+        out.println(plural(n, "object") + ", " + plural(references, "reference") + ", " + plural(rootObj.n, "root") + ", " + String.format(Locale.ROOT, "%,d classes", classes.size()) + ".\n");
+        out.println("| Step | Time | Peak memory |\n| --- | ---: | ---: |");
+        PHASES.forEach(out::println);
+        out.println("\n</details>\n");
+        if (histogram != null && Files.exists(histogram)) writeHistogram(out, Files.readAllLines(histogram),
+                previous != null && Files.exists(previous) ? Files.readAllLines(previous) : null, previous == null ? "" : previous.toAbsolutePath().getParent().getFileName().toString());
+    }
+
+    static final int TOP_GROWTH = 20;
+
+    /** Lines of a class histogram. Classes with the same name share one: those of other class loaders and generated ones */
+    record Row(String name, String module, int classes, long instances, long bytes) {
+        String key() { return name + " " + module; }
+
+        Row plus(Row o) { return new Row(name, module, classes + o.classes, instances + o.instances, bytes + o.bytes); }
+    }
+
+    /** The biggest first */
+    static List<Row> histogramRows(List<String> lines) {
+        var rows = new LinkedHashMap<String, Row>();
+        for (var line : lines) {
+            var m = HISTOGRAM_ROW.matcher(line);
+            if (!m.matches()) continue;
+            var row = new Row(withoutNumber(m.group(3)), m.group(4) == null ? "" : m.group(4), 1, Long.parseLong(m.group(1)), Long.parseLong(m.group(2)));
+            rows.merge(row.key(), row, Row::plus);
+        }
+        return rows.values().stream().sorted(Comparator.comparingLong(Row::bytes).reversed()).toList();
+    }
+
+    static String sizeChange(long bytes) { return bytes == 0 ? "" : (bytes > 0 ? "+" : "-") + size(Math.abs(bytes)); }
+
+    static String countChange(long count) { return count == 0 ? "" : String.format(Locale.ROOT, "%+,d", count); }
+
+    static void histogramTable(PrintStream out, List<Row> rows, Map<String, Row> old) {
+        boolean diff = !old.isEmpty();
+        out.println(diff ? "| # | Size | Change | Instances | Change | Class | Module |\n| ---: | ---: | ---: | ---: | ---: | --- | --- |"
+                : "| # | Size | Instances | Class | Module |\n| ---: | ---: | ---: | --- | --- |");
+        int i = 0;
+        for (var row : rows) {
+            var last = old.get(row.key());
+            var size = size(row.bytes) + (!diff ? "" : " | " + (last == null ? "new" : sizeChange(row.bytes - last.bytes)));
+            var count = String.format(Locale.ROOT, "%,d", row.instances) + (!diff ? "" : " | " + (last == null ? "new" : countChange(row.instances - last.instances)));
+            out.println("| " + ++i + " | " + size + " | " + count + " | " + code(readable(row.name)) + (row.classes == 1 ? "" : String.format(Locale.ROOT, " (%,d classes)", row.classes))
+                    + " | " + (row.module.isEmpty() ? "" : code(shortModule(row.module))) + " |");
+        }
+        out.println("\n</details>\n");
+    }
+
+    /** @param before lines of the histogram to compare with, or null. compared is the name of its folder */
+    static void writeHistogram(PrintStream out, List<String> lines, List<String> before, String compared) {
+        var rows = histogramRows(lines);
+        if (rows.isEmpty()) return;
+        var old = new HashMap<String, Row>();
+        if (before != null) for (var row : histogramRows(before)) old.put(row.key(), row);
+        long bytes = rows.stream().mapToLong(Row::bytes).sum(), instances = rows.stream().mapToLong(Row::instances).sum();
+        var change = "";
+        if (!old.isEmpty()) {
+            long bytesChange = bytes - old.values().stream().mapToLong(Row::bytes).sum();
+            change = " (" + (bytesChange == 0 ? "no change" : sizeChange(bytesChange)) + ")";
+            var growth = new HashMap<Row, Long>();
+            for (var row : rows) {
+                // Gaps that the garbage collector left, they are not objects
+                if (row.name.contains("jdk.internal.vm.Filler")) continue;
+                var last = old.get(row.key());
+                long grown = row.bytes - (last == null ? 0 : last.bytes);
+                if (grown > 0) growth.put(row, grown);
+            }
+            var grew = growth.entrySet().stream().sorted(Map.Entry.<Row, Long>comparingByValue().reversed()).limit(TOP_GROWTH).map(Map.Entry::getKey).toList();
+            out.println("## What grew the most\n");
+            out.println("Compared with " + code(compared) + ", the check before this one in the same session.\n");
+            if (grew.isEmpty()) out.println("No class uses more memory than before.\n");
+            else {
+                out.println("<details>\n<summary>" + (grew.size() == 1 ? "1 class" : grew.size() + " classes") + "</summary>\n");
+                histogramTable(out, grew, old);
+            }
+        }
+        int top = Math.min(TOP_CLASSES, rows.size());
+        out.println("## Top " + top + " classes by memory\n");
+        out.println("<details>\n<summary>Of " + String.format(Locale.ROOT, "%,d", rows.stream().mapToInt(Row::classes).sum()) + " classes, which use " + size(bytes)
+                + change + " with " + plural(instances, "instance") + "</summary>\n");
+        out.println("The size is only of the objects themselves, not of what they hold." + (old.isEmpty() ? "" : " The changes are since " + code(compared) + ".") + "\n");
+        histogramTable(out, rows.subList(0, top), old);
+    }
+
+    /** index, fix list and holders in one go, written to a Markdown file */
     static void report(String[] a) throws Exception {
         Path dump = Path.of(a[1]), dir = Path.of(a[2]);
         int threads = Math.min(4, Runtime.getRuntime().availableProcessors());
         boolean delete = false;
-        Path names = null;
-        for (int i = 4; i < a.length; i++) {
-            if (a[i].equals("--threads")) threads = Integer.parseInt(a[++i]);
-            else if (a[i].equals("--delete")) delete = true;
-            else if (a[i].equals("--names")) names = Path.of(a[++i]);
-            else throw new IllegalArgumentException(a[i]);
+        Path names = null, histogram = null, previous = null, modules = null;
+        var info = new LinkedHashMap<String, String>();
+        for (int i = 4; i < a.length; i++) switch (a[i]) {
+            case "--threads" -> threads = Integer.parseInt(a[++i]);
+            case "--delete" -> delete = true;
+            case "--names" -> names = Path.of(a[++i]);
+            case "--histogram" -> histogram = Path.of(a[++i]);
+            case "--previous" -> previous = Path.of(a[++i]);
+            case "--modules" -> modules = Path.of(a[++i]);
+            case "--info" -> {
+                var pair = a[++i].split("=", 2);
+                info.put(pair[0], pair[1]);
+            }
+            default -> throw new IllegalArgumentException(a[i]);
         }
         HeapLeaks x = null;
-        try (var out = new PrintStream(Files.newOutputStream(Path.of(a[3])), true, StandardCharsets.UTF_8)) {
-            System.setOut(out);
-            try {
-                x = new HeapLeaks(dump, dir);
-                if (names != null) x.readNames(names);
-                x.index(threads);
-                x.query(null, List.of(), true, 0, 60);
-                x.query(null, List.of(), false, 0, 60);
-                System.out.printf("DONE in %.1fs%n", (System.nanoTime() - T0) / 1e9);
-            } catch (Throwable e) {
-                e.printStackTrace(out);
-                throw e;
+        System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8));
+        try {
+            x = new HeapLeaks(dump, dir);
+            if (names != null) x.readNames(names);
+            if (modules != null) x.readModules(modules);
+            x.index(threads);
+            x.query(null, List.of(), true, 0, 60);
+            x.query(null, List.of(), false, 0, 60);
+            try (var out = new PrintStream(new BufferedOutputStream(Files.newOutputStream(Path.of(a[3]))), false, StandardCharsets.UTF_8)) {
+                x.writeReport(out, info, histogram, previous);
             }
+            System.out.printf("DONE in %.1fs%n", (System.nanoTime() - T0) / 1e9);
         } finally {
             if (x != null) x.close();
             if (delete) { delete(dir); Files.deleteIfExists(dump); }

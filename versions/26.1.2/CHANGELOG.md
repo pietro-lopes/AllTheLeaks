@@ -13,6 +13,7 @@ First release for 26.1.2.
 - Memory leaks of other mods: Bad Packets, The Bumblezone, Reliquary Reincarnations and Serene Seasons
 
 ### Added
-- `/atl find_leaks` takes a heap dump and reports what is holding the leaked objects
+- `/atl find_leaks` takes a heap dump and reports what is holding the leaked objects, with a link to share the report. It asks to confirm when the freeze could disconnect players
+- `/atl upload_report` uploads an earlier report again
 - `/atl prune_dumps` deletes the heap dumps that `/atl find_leaks` kept
 - `skipMods` in the config skips the fixes of the listed mods, for example `"skipMods": ["jade"]`

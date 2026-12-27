@@ -5,7 +5,8 @@ The workflow publishes the section that matches `modVersion`, without the part a
 ## 2.0.0
 
 ### Added
-- `/atl find_leaks` takes a heap dump and reports what is holding the leaked objects
+- `/atl find_leaks` takes a heap dump and reports what is holding the leaked objects, with a link to share the report. It asks to confirm when the freeze could disconnect players
+- `/atl upload_report` uploads an earlier report again
 - `/atl prune_dumps` deletes the heap dumps that `/atl find_leaks` kept
 - `heapDumpDirectory` in the config puts the heap dumps in another folder
 - `skipMods` in the config skips the fixes of the listed mods, for example `"skipMods": ["create"]`

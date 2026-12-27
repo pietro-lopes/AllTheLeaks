@@ -1,5 +1,7 @@
 package dev.uncandango.alltheleaks.heap;
 
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.sun.management.HotSpotDiagnosticMXBean;
 import com.sun.management.OperatingSystemMXBean;
 import dev.uncandango.alltheleaks.AllTheLeaks;
@@ -8,33 +10,59 @@ import dev.uncandango.alltheleaks.mixin.Trackable;
 import dev.uncandango.heapleaks.HeapLeaks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+//? if <=1.20.1 {
+/*import net.minecraftforge.fml.ModList;
+*///?} else {
+import net.neoforged.fml.ModList;
+//?}
 
 import javax.management.JMException;
 import javax.management.ObjectName;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 /**
  * The find_leaks command: dumps the heap and runs {@link HeapLeaks} on it in another process, so its memory and its
- * crashes stay out of the game. The dump and its index are kept to query them later, prune_dumps deletes them.
+ * crashes stay out of the game. The report is uploaded to pastes.dev, to share it with a link. The dump and its index are kept to query them later, prune_dumps deletes them.
  */
 public final class FindLeaks {
     private static final AtomicBoolean RUNNING = new AtomicBoolean();
     private static final String DUMP = "temporary.hprof", INDEX = "temporary-index";
     private static final String KEPT_DUMP = "heap.hprof", KEPT_INDEX = "index";
-    private static final int MAX_LINES = 10;
+    private static final String HISTOGRAM = "class_histogram.txt", LOG = "process.log", MODULES = "modules.txt", REPORT = "report.md";
     private static final long MAX_MEMORY = 4096; // MB
+    // The viewer renders the Markdown of a paste, pastes.dev only shows its source
+    private static final String UPLOAD = "https://api.pastes.dev/post", VIEWER = "https://mods.uncandango.dev/pastes/";
+
+    // Of the last run in this session, the next one compares its own with it
+    private static volatile Path lastHistogram;
 
     private final CommandSourceStack source;
     private final Executor mainThread;
@@ -51,12 +79,17 @@ public final class FindLeaks {
      *
      * @param mainThread runs the messages, they are sent minutes later from another thread
      * @param maxTickTime of the watchdog of a dedicated server, which also counts the time of the heap dump. 0 when there is none
+     * @param risk who can lose the connection while the heap is dumped, null when nobody can or when it was confirmed
      */
-    public static int run(CommandSourceStack source, Executor mainThread, long maxTickTime, boolean keepDump) {
+    public static int run(CommandSourceStack source, Executor mainThread, long maxTickTime, boolean keepDump, String risk) {
         if (Trackable.getSummary().values().stream().allMatch(Map::isEmpty)) return 1;
         if (maxTickTime > 0) {
             source.sendFailure(Component.literal("The heap dump freezes the server, and its watchdog would stop it after "
                     + maxTickTime / 1000 + "s. Set max-tick-time=-1 in server.properties and restart to use this command."));
+            return 0;
+        }
+        if (risk != null) {
+            askToConfirm(source, risk, "/atl find_leaks " + (keepDump ? "" : "delete_dump ") + "confirm");
             return 0;
         }
         if (!RUNNING.compareAndSet(false, true)) {
@@ -67,6 +100,27 @@ public final class FindLeaks {
         return 1;
     }
 
+    private static void askToConfirm(CommandSourceStack source, String risk, String command) {
+        source.sendSystemMessage(Component.literal(risk + " It can take minutes on a slow disk. To do it anyway: ").withStyle(ChatFormatting.GOLD)
+                .append(commandLink(command)));
+    }
+
+    /** Points to the command after a refresh, when there is something to find */
+    public static void suggest(CommandSourceStack source) {
+        if (Trackable.getSummary().values().stream().allMatch(Map::isEmpty)) return;
+        source.sendSystemMessage(Component.literal("To find what holds them: ").withStyle(ChatFormatting.GOLD).append(commandLink("/atl find_leaks")));
+    }
+
+    /** Only fills in the chat, sending it is up to the player */
+    private static Component commandLink(String command) {
+        //? if <=1.21.1 {
+        var click = new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, command);
+        //?} else {
+        /*var click = new ClickEvent.SuggestCommand(command);
+        *///?}
+        return Component.literal(command).withStyle(style -> style.withClickEvent(click).withColor(ChatFormatting.AQUA).withUnderlined(true));
+    }
+
     /** Deletes the heap dumps and indexes of earlier runs, the reports stay */
     public static int prune(CommandSourceStack source, Executor mainThread) {
         if (!RUNNING.compareAndSet(false, true)) {
@@ -75,6 +129,42 @@ public final class FindLeaks {
         }
         start(new FindLeaks(source, mainThread, true)::pruneDumps);
         return 1;
+    }
+
+    /** The argument of upload_report, for reports that were not uploaded because it failed or the game was closed */
+    public static RequiredArgumentBuilder<CommandSourceStack, String> reportArgument(Function<CommandSourceStack, Executor> mainThread) {
+        return Commands.argument("report", StringArgumentType.greedyString())
+                .suggests((context, builder) -> SharedSuggestionProvider.suggest(reports(), builder))
+                .executes(context -> upload(context.getSource(), mainThread.apply(context.getSource()), StringArgumentType.getString(context, "report")));
+    }
+
+    private static int upload(CommandSourceStack source, Executor mainThread, String report) {
+        // Only what is suggested, the path must not reach any other file
+        if (!reports().contains(report)) {
+            source.sendFailure(Component.literal("There is no report " + report + " in " + root()));
+            return 0;
+        }
+        if (!RUNNING.compareAndSet(false, true)) {
+            source.sendFailure(Component.literal("Looking for leaks right now, wait for its result."));
+            return 0;
+        }
+        var upload = new FindLeaks(source, mainThread, true);
+        start(() -> upload.upload(root().resolve(report)));
+        return 1;
+    }
+
+    /** Paths of the reports, from the folder with all runs */
+    private static List<String> reports() {
+        try {
+            return runs(root()).stream().filter(run -> Files.isRegularFile(run.resolve(REPORT))).map(FindLeaks::reportName).sorted().toList();
+        } catch (IOException e) {
+            AllTheLeaks.LOGGER.warn("Failed to list the reports", e);
+            return List.of();
+        }
+    }
+
+    private static String reportName(Path run) {
+        return run.getFileName() + "/" + REPORT;
     }
 
     private static void start(Runnable task) {
@@ -164,11 +254,11 @@ public final class FindLeaks {
             Files.createDirectories(dumpDir);
             var dump = dumpDir.resolve(keepDump ? KEPT_DUMP : DUMP);
             var index = dumpDir.resolve(keepDump ? KEPT_INDEX : INDEX);
-            var report = dir.resolve("report.txt");
+            var report = dir.resolve(REPORT);
             say(ChatFormatting.YELLOW, "Dumping the heap, the game FREEZES until it is done. This can take minutes on a slow disk.");
             Thread.sleep(1500); // let the message show up
 
-            writeClassHistogram(dir.resolve("class_histogram.txt"));
+            writeClassHistogram(dir.resolve(HISTOGRAM));
 
             var start = System.nanoTime();
             ManagementFactory.getPlatformMXBean(HotSpotDiagnosticMXBean.class).dumpHeap(dump.toString(), true);
@@ -178,10 +268,14 @@ public final class FindLeaks {
             start = System.nanoTime();
             var exit = analyse(dir, dump, index, report);
             if (exit != 0) {
-                say(ChatFormatting.RED, "The analysis failed, see " + report + " and process.log next to it.");
+                say(ChatFormatting.RED, "The analysis failed, see " + dir.resolve(LOG));
                 return;
             }
-            show(Files.readAllLines(report), report, seconds(start));
+            // Decoded like this it can't fail, the JVM can write its own warnings to it in another charset
+            var log = new String(Files.readAllBytes(dir.resolve(LOG)), StandardCharsets.UTF_8);
+            log.lines().filter(line -> line.startsWith("FIX") || line.startsWith("LEAKED")).forEach(AllTheLeaks.LOGGER::info);
+            AllTheLeaks.LOGGER.info("Find leaks: analysed in {}, wrote {}", seconds(start), report);
+            upload(report);
             if (keepDump) say(ChatFormatting.GRAY, "The heap dump and its index were kept, they use " + gb(dumpSize(dir)) + " in " + dumpDir + ". Delete them with /atl prune_dumps");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -254,36 +348,115 @@ public final class FindLeaks {
                 String.valueOf(Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() / 2)))));
         // The process deletes them itself, the game can be closed before it is done
         if (!keepDump) command.add("--delete");
+        var histogram = dir.resolve(HISTOGRAM);
+        var previous = lastHistogram;
+        if (Files.exists(histogram)) {
+            command.addAll(List.of("--histogram", histogram.toString()));
+            if (previous != null) command.addAll(List.of("--previous", previous.toString()));
+            lastHistogram = histogram;
+        }
+        var modules = dir.resolve(MODULES);
+        Files.write(modules, modules());
+        command.addAll(List.of("--modules", modules.toString()));
+        info().forEach((name, value) -> command.addAll(List.of("--info", name + "=" + value)));
         if (Files.exists(names())) command.addAll(List.of("--names", names().toString()));
         try {
-            return new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(dir.resolve("process.log").toFile()).start().waitFor();
+            return new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(dir.resolve(LOG).toFile()).start().waitFor();
         } finally {
+            Files.delete(modules);
             HeapLeaks.delete(pack);
             for (var p = pack.getParent(); !p.equals(dir); p = p.getParent()) Files.delete(p);
         }
     }
 
-    private void show(List<String> lines, Path report, String time) {
-        lines.stream().filter(line -> line.startsWith("FIX") || line.startsWith("LEAKED")).forEach(AllTheLeaks.LOGGER::info);
-        var fixes = lines.stream().filter(line -> line.startsWith("FIX ")).map(line -> line.substring(4)).toList();
-        var incomplete = lines.stream().anyMatch(line -> line.startsWith("FIXLIST") && line.contains("INCOMPLETE"));
-        if (fixes.isEmpty() && incomplete) {
-            say(ChatFormatting.RED, "The search stopped at its limit before it found what holds the leaked objects (" + time + "). It goes further with more free memory.");
-        } else if (fixes.isEmpty()) {
-            say(ChatFormatting.GREEN, "Nothing holds the leaked objects any more (" + time + ").");
-        } else {
-            say(ChatFormatting.YELLOW, "What to fix, analysed in " + time + ". These are GUESSES, each one only counts if the ones before it are right:");
-            fixes.stream().limit(MAX_LINES).forEach(fix -> say(ChatFormatting.WHITE, fix));
-            if (fixes.size() > MAX_LINES) say(ChatFormatting.WHITE, "... and " + (fixes.size() - MAX_LINES) + " more");
-            if (incomplete)
-                say(ChatFormatting.RED, "The search stopped at a limit, there can be more.");
+    /** Lines of package=module@version, for every module the game can see. Mods and most libraries are modules */
+    private static List<String> modules() {
+        var found = new LinkedHashMap<String, String>();
+        var layers = new ArrayDeque<ModuleLayer>();
+        var own = FindLeaks.class.getModule().getLayer();
+        if (own != null) layers.add(own);
+        layers.add(ModuleLayer.boot());
+        var seen = new HashSet<ModuleLayer>();
+        while (!layers.isEmpty()) {
+            var layer = layers.remove();
+            if (!seen.add(layer)) continue;
+            layers.addAll(layer.parents());
+            for (var module : layer.modules()) {
+                var name = module.getName() + module.getDescriptor().rawVersion().map(version -> "@" + version).orElse("");
+                for (var pack : module.getPackages()) found.putIfAbsent(pack, name);
+            }
         }
-        say(ChatFormatting.GRAY, "Full paths: " + report);
+        return found.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue()).toList();
+    }
+
+    /** The table at the top of the report. It gets public, so nothing about the player or the computer */
+    private static Map<String, String> info() {
+        var info = new LinkedHashMap<String, String>();
+        info.put("Minecraft", version("minecraft"));
+        //? if <=1.20.1 {
+        /*info.put("Forge", version("forge"));
+        *///?} else {
+        info.put("NeoForge", version("neoforge"));
+        //?}
+        info.put("AllTheLeaks", version(AllTheLeaks.MOD_ID));
+        info.put("Java", String.valueOf(Runtime.version().feature()));
+        info.put("Date (UTC)", LocalDate.now(ZoneOffset.UTC).toString());
+        return info;
+    }
+
+    private static String version(String mod) {
+        return ModList.get().getModContainerById(mod).map(container -> container.getModInfo().getVersion().toString()).orElse("unknown");
+    }
+
+    /** The player asked for the report with the command, pastes.dev does not allow automatic uploads */
+    private void upload(Path report) {
+        try {
+            var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build();
+            var request = HttpRequest.newBuilder(URI.create(UPLOAD)).timeout(Duration.ofSeconds(60))
+                    .header("Content-Type", "text/markdown")
+                    .header("User-Agent", "AllTheLeaks/" + version(AllTheLeaks.MOD_ID) + " (https://github.com/pietro-lopes/AllTheLeaks)")
+                    .POST(HttpRequest.BodyPublishers.ofFile(report)).build();
+            var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            var key = response.headers().firstValue("Location").orElse("");
+            if (response.statusCode() / 100 != 2 || !key.matches("[A-Za-z0-9]{1,64}"))
+                throw new IOException("HTTP " + response.statusCode() + ", key \"" + key + "\"");
+            var link = URI.create(VIEWER + key);
+            AllTheLeaks.LOGGER.info("Find leaks: uploaded the report to {}", link);
+            //? if <=1.21.1 {
+            var click = new ClickEvent(ClickEvent.Action.OPEN_URL, link.toString());
+            //?} else {
+            /*var click = new ClickEvent.OpenUrl(link);
+            *///?}
+            send(Component.literal("Report to share: ").withStyle(ChatFormatting.GREEN).append(Component.literal(link.toString())
+                    .withStyle(style -> style.withClickEvent(click).withColor(ChatFormatting.AQUA).withUnderlined(true))));
+        } catch (IOException e) {
+            AllTheLeaks.LOGGER.warn("Failed to upload the report", e);
+            send(Component.literal("The report could not be uploaded, see the log. Try again with /atl upload_report " + reportName(report.getParent())
+                    + " or share the file: ").withStyle(ChatFormatting.GOLD).append(fileLink(report)));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private Component fileLink(Path file) {
+        var text = Component.literal(file.toString());
+        // The file of a server is not on the computer of the player, and servers can't send links to files
+        if (mainThread instanceof MinecraftServer) return text;
+        //? if <=1.21.1 {
+        var click = new ClickEvent(ClickEvent.Action.OPEN_FILE, file.toString());
+        //?} else {
+        /*var click = new ClickEvent.OpenFile(file.toString());
+        *///?}
+        return text.withStyle(style -> style.withClickEvent(click).withColor(ChatFormatting.AQUA).withUnderlined(true));
     }
 
     private void say(ChatFormatting color, String text) {
         AllTheLeaks.LOGGER.info("Find leaks: {}", text);
-        mainThread.execute(() -> source.sendSystemMessage(Component.literal(text).withStyle(color)));
+        send(Component.literal(text).withStyle(color));
+    }
+
+    private void send(Component message) {
+        mainThread.execute(() -> source.sendSystemMessage(message));
     }
 
     /** Bytes of memory another process can get now */

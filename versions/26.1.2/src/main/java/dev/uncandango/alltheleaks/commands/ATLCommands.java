@@ -66,15 +66,23 @@ public final class ATLCommands {
                                 .executes(cmd -> clearNativeImages(cmd.getSource())))
                         .then(
                                 Commands.literal("force_refresh")
-                                        .executes(cmd -> checkLeaking(cmd.getSource(), true)))
+                                        .executes(cmd -> forceRefresh(cmd.getSource(), true)))
                         .then(
                                 Commands.literal("find_leaks")
-                                        .executes(cmd -> findLeaksOnClient(cmd.getSource(), true))
+                                        .executes(cmd -> findLeaksOnClient(cmd.getSource(), true, false))
+                                        .then(Commands.literal("confirm")
+                                                .executes(cmd -> findLeaksOnClient(cmd.getSource(), true, true)))
                                         .then(Commands.literal("delete_dump")
-                                                .executes(cmd -> findLeaksOnClient(cmd.getSource(), false))))
+                                                .executes(cmd -> findLeaksOnClient(cmd.getSource(), false, false))
+                                                .then(Commands.literal("confirm")
+                                                        .executes(cmd -> findLeaksOnClient(cmd.getSource(), false,
+                                                                true)))))
                         .then(
                                 Commands.literal("prune_dumps")
                                         .executes(cmd -> FindLeaks.prune(cmd.getSource(), Minecraft.getInstance())))
+                        .then(
+                                Commands.literal("upload_report")
+                                        .then(FindLeaks.reportArgument(source -> Minecraft.getInstance())))
                         .then(
                                 Commands.literal("reset_statistics")
                                         .executes(cmd -> resetStatistics(cmd.getSource())))
@@ -160,17 +168,27 @@ public final class ATLCommands {
                                         .executes(cmd -> runGc(cmd.getSource())))
                         .then(
                                 Commands.literal("force_refresh")
-                                        .executes(cmd -> checkLeaking(cmd.getSource(), true)))
+                                        .executes(cmd -> forceRefresh(cmd.getSource(),
+                                                Commands.LEVEL_GAMEMASTERS.check(cmd.getSource().permissions()))))
                         .then(
                                 Commands.literal("find_leaks")
                                         .requires(source -> Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
-                                        .executes(cmd -> findLeaksOnServer(cmd.getSource(), true))
+                                        .executes(cmd -> findLeaksOnServer(cmd.getSource(), true, false))
+                                        .then(Commands.literal("confirm")
+                                                .executes(cmd -> findLeaksOnServer(cmd.getSource(), true, true)))
                                         .then(Commands.literal("delete_dump")
-                                                .executes(cmd -> findLeaksOnServer(cmd.getSource(), false))))
+                                                .executes(cmd -> findLeaksOnServer(cmd.getSource(), false, false))
+                                                .then(Commands.literal("confirm")
+                                                        .executes(cmd -> findLeaksOnServer(cmd.getSource(), false,
+                                                                true)))))
                         .then(
                                 Commands.literal("prune_dumps")
                                         .requires(source -> Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
                                         .executes(cmd -> FindLeaks.prune(cmd.getSource(), cmd.getSource().getServer())))
+                        .then(
+                                Commands.literal("upload_report")
+                                        .requires(source -> Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
+                                        .then(FindLeaks.reportArgument(CommandSourceStack::getServer)))
                         .then(
                                 Commands.literal("reset_statistics")
                                         .executes(cmd -> resetStatistics(cmd.getSource())))
@@ -292,19 +310,38 @@ public final class ATLCommands {
         return 1;
     }
 
-    private static int findLeaksOnClient(CommandSourceStack source, boolean keepDump) {
-        if (checkLeaking(source, true) == 0)
-            return 0;
-        return FindLeaks.run(source, Minecraft.getInstance(), 0, keepDump);
+    /** @param canFindLeaks on a server not everybody can */
+    private static int forceRefresh(CommandSourceStack source, boolean canFindLeaks) {
+        var result = checkLeaking(source, true);
+        if (result != 0 && canFindLeaks)
+            FindLeaks.suggest(source);
+        return result;
     }
 
-    private static int findLeaksOnServer(CommandSourceStack source, boolean keepDump) {
+    private static int findLeaksOnClient(CommandSourceStack source, boolean keepDump, boolean confirmed) {
+        if (checkLeaking(source, true) == 0)
+            return 0;
+        String risk = null;
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        if (server == null) {
+            risk = "You are playing on a server. The heap dump freezes your game, and the server may disconnect you.";
+        } else if (server.getPlayerCount() > 1) {
+            risk = "Other players are in your world. The heap dump freezes your game, and may disconnect all of them.";
+        }
+        return FindLeaks.run(source, Minecraft.getInstance(), 0, keepDump, confirmed ? null : risk);
+    }
+
+    private static int findLeaksOnServer(CommandSourceStack source, boolean keepDump, boolean confirmed) {
         if (checkLeaking(source, true) == 0)
             return 0;
         var server = source.getServer();
+        var risk = server.getPlayerCount() == 0
+                ? null
+                : "Players online: " + server.getPlayerCount()
+                        + ". The heap dump freezes the server, and may disconnect all of them.";
         return FindLeaks.run(source, server,
                 server instanceof DedicatedServer dedicated ? dedicated.getMaxTickLength() : 0,
-                keepDump);
+                keepDump, confirmed ? null : risk);
     }
 
     public static int checkLeaking(CommandSourceStack source, boolean shouldRunGc) {
