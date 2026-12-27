@@ -5,7 +5,7 @@ The workflow publishes the section that matches `modVersion`, without the part a
 ## 2.1.0
 
 ### Fixed
-- Memory leaks of CFM Refurbished: Watt About Power?, Custom NPCs, DeceasedCraftSharp, Diegesis, Emberlens with Flywheel, Immersive Engineering, JEI, The Lost Cities, Nameless Trinkets, Physics Mod, Quark, Slot Machine, Steam 'n' Rails, Structurify, Tree Harvester and Undead Revamped
+- Memory leaks of BetterEnd, Cerulean, CFM Refurbished: Watt About Power?, Custom NPCs, DeceasedCraftSharp, Diegesis, Emberlens with Flywheel, FancyMenu, Immersive Engineering, JEI, L_Ender's Cataclysm, The Lost Cities, Moog's Glow Up, Mowzie's Mobs, Nameless Trinkets, Physics Mod, Quark, Slot Machine, Steam 'n' Rails, Structurify, Tree Harvester, Undead Revamped and VanillaBackport
 - Stopped servers held by Forgified Fabric API through the fake players of other mods
 - The warning about a skipped fix with Entity Model Features 3.3.4 and newer, which doesn't need it
 

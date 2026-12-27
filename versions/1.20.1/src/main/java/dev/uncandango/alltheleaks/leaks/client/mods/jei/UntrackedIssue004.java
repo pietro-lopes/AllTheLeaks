@@ -8,7 +8,7 @@ import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.common.MinecraftForge;
 
-@Issue(modId = "jei", versionRange = "[15.59.0.210,)", mixins = "main.RecipeTransferManagerMixin", description = "Clears `AnvilHelper#ANVIL_MENU`, `GrindstoneHelper#GRINDSTONE_MENU` and `RecipeTransferManager#unsupportedContainers` on client player update")
+@Issue(modId = "jei", versionRange = "[15.59.0.210,)", description = "Clears `AnvilHelper#ANVIL_MENU` and `GrindstoneHelper#GRINDSTONE_MENU` on client player update")
 public class UntrackedIssue004 {
     private static final VarHandle ANVIL_MENU = ReflectionHelper.getFieldFromClass(
             ReflectionHelper.getClass("mezz.jei.library.plugins.vanilla.anvil.AnvilHelper"), "ANVIL_MENU",
