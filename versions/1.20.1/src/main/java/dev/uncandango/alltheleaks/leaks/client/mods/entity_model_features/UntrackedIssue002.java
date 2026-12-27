@@ -9,7 +9,7 @@ import traben.entity_model_features.models.animation.EMFAnimationEntityContext;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "entity_model_features", versionRange = "[3.0.0,)", description = "Clears `LivingEntityRenderer#emf$heldIteration` after rendering")
+@Issue(modId = "entity_model_features", versionRange = "[3.0.0,3.3.4)", description = "Clears `LivingEntityRenderer#emf$heldIteration` after rendering")
 public class UntrackedIssue002 {
     public static final VarHandle EMF$HELDITERATION;
 
