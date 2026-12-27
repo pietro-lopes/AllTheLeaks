@@ -10,7 +10,7 @@ import net.p3pp3rf1y.sophisticatedcore.upgrades.crafting.ICraftingUIPart;
 import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "sophisticatedcore", versionRange = "[1.5.44.2519,)", description = "Clears the last screen of `StorageScreenBase#craftingUIPart` on clone and logout")
+@Issue(modId = "sophisticatedcore", versionRange = "[1.5.44.2519,1.5.49.2538)", description = "Clears the last screen of `StorageScreenBase#craftingUIPart` on clone and logout")
 public class UntrackedIssue002 {
     public static final VarHandle CRAFTING_UI_PART;
 
