@@ -27,6 +27,7 @@
     "main.BannerRendererMixin",
     "main.BasePreviewRendererMixin",
     "main.CapeLayerMixin",
+    "main.ChunkRenderInfoMixin",
     "main.ClientPacketListenerMixin",
     "main.ConverterRendererMixin",
     "main.CopperGolemModelMixin",
@@ -81,6 +82,7 @@
     "main.WorldAttachedMixin"
   ],
   "mixins": [
+    "accessor.BulkSectionAccessAccessor",
     "accessor.CapabilityProviderAccessor",
     "accessor.CitadelServerDataAccessor",
     "accessor.ConnectionAccessor",
@@ -173,6 +175,7 @@
     "main.SmithingCategoryExtensionMixin",
     "main.SoulGemItemMixin",
     "main.StackFixRecipeCrawlHandlerMixin",
+    "main.SurfaceIndicatorGeneratorMixin",
     "main.VillagesTradelistMixin",
     "main.WrappedEnchanterRecipeMixin",
     "main.WrapperWorldMixin"
