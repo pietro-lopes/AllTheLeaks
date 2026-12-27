@@ -12,7 +12,7 @@
     "accessor.CameraControllerAccessor",
     "accessor.ClientLevelAccessor",
     "accessor.ClientMagicDataAccessor",
-    "accessor.EnderDragonRendererModelAccessor",
+    "main.accessor.EnderDragonRendererModelAccessor",
     "accessor.EntityComparatorAccessor",
     "accessor.LevelRendererAccessor",
     "accessor.OpenGuideHotkeyAccessor",
