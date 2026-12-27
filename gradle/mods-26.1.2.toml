@@ -95,6 +95,7 @@ xycraft = { module = "curse.maven:xycraft-653786", version = "8201469" } # xycra
 compile = [
     "badpackets",
     "collective",
+    "connectivity",
     "dimstorage",
     "easy-npc",
     "easy-villagers",
