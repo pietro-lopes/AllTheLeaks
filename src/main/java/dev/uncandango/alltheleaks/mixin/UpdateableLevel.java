@@ -1,15 +1,25 @@
 package dev.uncandango.alltheleaks.mixin;
 
+import com.google.common.base.Stopwatch;
+import dev.uncandango.alltheleaks.AllTheLeaks;
 import net.minecraft.client.multiplayer.ClientLevel;
+//? if <=1.20.1 {
+/*import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+*///?} else {
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+//?}
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 public interface UpdateableLevel<T> {
 	List<WeakReference<UpdateableLevel<?>>> INSTANCES = new ArrayList<>();
@@ -41,22 +51,27 @@ public interface UpdateableLevel<T> {
 		}
 	}
 
+	//? if <=1.20.1 {
+	/*@Mod.EventBusSubscriber(Dist.CLIENT)
+	*///?} else {
 	@EventBusSubscriber(Dist.CLIENT)
+	//?}
 	class Manager {
 
 		@SubscribeEvent
 		static public void onLevelLoad(RenderEnginesUpdated event) {
 			synchronized (INSTANCES) {
-				var it = INSTANCES.iterator();
-				while (it.hasNext()) {
-					var instance = it.next().get();
+				var watch = Stopwatch.createStarted();
+				// A copy, because updating an instance can create and register others
+				for (var reference : List.copyOf(INSTANCES)) {
+					var instance = reference.get();
 					if (instance != null) {
 						instance.atl$onClientLevelUpdated(event.getLevel());
-					} else {
-						it.remove();
 					}
 				}
-				((ArrayList) INSTANCES).trimToSize();
+				clearNullReferences();
+				((ArrayList<?>) INSTANCES).trimToSize();
+				AllTheLeaks.LOGGER.debug("Updated {} level instances in {}ms", INSTANCES.size(), watch.stop().elapsed(TimeUnit.MILLISECONDS));
 			}
 		}
 	}

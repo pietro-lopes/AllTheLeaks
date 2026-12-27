@@ -5,14 +5,18 @@ import com.bawnorton.mixinsquared.adjuster.tools.AdjustableOverwriteNode;
 import com.bawnorton.mixinsquared.adjuster.tools.type.MethodListAnnotationNode;
 import com.bawnorton.mixinsquared.api.MixinAnnotationAdjuster;
 import com.google.common.collect.Sets;
-import cpw.mods.modlauncher.Launcher;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.annotation.CompatibleHashes;
-import dev.uncandango.alltheleaks.config.ATLProperties;
 import dev.uncandango.alltheleaks.utils.MethodNodeHasher;
+//? if <=1.20.1 {
+/*import cpw.mods.modlauncher.Launcher;
+import dev.uncandango.alltheleaks.config.ATLProperties;
 import net.minecraftforge.common.util.Lazy;
 import net.minecraftforge.fml.loading.LoadingModList;
 import org.embeddedt.modernfix.core.ModernFixMixinPlugin;
+*///?} else {
+import net.neoforged.neoforge.common.util.Lazy;
+//?}
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.spongepowered.asm.mixin.Unique;
@@ -26,17 +30,24 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ATLMixinAdjuster implements MixinAnnotationAdjuster {
-    private static final boolean IS_SRG = Launcher.INSTANCE.environment().findNameMapping("srg").isPresent();
+    //? if <=1.20.1
+    /*private static final boolean IS_SRG = Launcher.INSTANCE.environment().findNameMapping("srg").isPresent();*/
     private static final AdjustableAnnotationNode UNIQUE = AdjustableAnnotationNode
             .fromNode(new AnnotationNode(Unique.class.descriptorString()));
+    private static final String ATL_PREFIX = "dev.uncandango.alltheleaks.mixin.core.";
 
     @Override
     public AdjustableAnnotationNode adjust(List<String> targetClassNames, String mixinClassName, MethodNode handlerNode,
             AdjustableAnnotationNode annotationNode) {
-        if (!IS_SRG && mixinClassName.startsWith("dev.uncandango.alltheleaks.mixin.core.")) {
+        //? if <=1.20.1 {
+        /*if (!IS_SRG && mixinClassName.startsWith(ATL_PREFIX)) {
+        *///?} else {
+        if (mixinClassName.startsWith(ATL_PREFIX)) {
+        //?}
             return processHashes(targetClassNames, mixinClassName, annotationNode, handlerNode);
         }
-        if (isModernfixFeatureOn("main.IngredientWithCountMixin", mixinClassName,
+        //? if <=1.20.1 {
+        /*if (isModernfixFeatureOn("main.IngredientWithCountMixin", mixinClassName,
                 "perf.faster_ingredients.IngredientMixin"))
             return UNIQUE;
         if (isModernfixFeatureOn("main.IngredientItemValueMixin", mixinClassName,
@@ -45,31 +56,31 @@ public class ATLMixinAdjuster implements MixinAnnotationAdjuster {
         if (isATLFeatureOn(Set.of("main.IngredientSetMixin", "main.NormalizedTypedItemStackMixin"), mixinClassName,
                 !ATLProperties.get().ingredientDedupe))
             return UNIQUE;
+        *///?}
         return annotationNode;
     }
 
-    private boolean isModernfixFeatureOn(String myMixin, String currentMixin, String modernfixMixin) {
-        if (("dev.uncandango.alltheleaks.mixin.core." + myMixin).equals(currentMixin)) {
-            if (LoadingModList.get().getModFileById("modernfix") != null) {
-                return ModernFixMixinPlugin.instance.isOptionEnabled(modernfixMixin);
-            }
+    //? if <=1.20.1 {
+    /*private boolean isModernfixFeatureOn(String myMixin, String currentMixin, String modernfixMixin) {
+        if ((ATL_PREFIX + myMixin).equals(currentMixin) && LoadingModList.get().getModFileById("modernfix") != null) {
+            return ModernFixMixinPlugin.instance.isOptionEnabled(modernfixMixin);
         }
         return false;
     }
 
     private boolean isATLFeatureOn(Set<String> myMixin, String currentMixin, boolean feature) {
-        if (myMixin.stream()
-                .anyMatch(mixin -> ("dev.uncandango.alltheleaks.mixin.core." + mixin).equals(currentMixin))) {
+        if (myMixin.stream().anyMatch(mixin -> (ATL_PREFIX + mixin).equals(currentMixin))) {
             return feature;
         }
         return false;
     }
+    *///?}
 
-    public static final Map<String, Lazy<Integer>> hashCodes = new ConcurrentHashMap<>();
-    public static final Map<MethodNode, List<Integer>> compatibleHashes = new ConcurrentHashMap<>();
-    public static final Set<String> computingHashes = Sets.newConcurrentHashSet();
+    private static final Map<String, Lazy<Integer>> hashCodes = new ConcurrentHashMap<>();
+    private static final Map<MethodNode, List<Integer>> compatibleHashes = new ConcurrentHashMap<>();
+    private static final Set<String> computingHashes = Sets.newConcurrentHashSet();
 
-    private synchronized static AdjustableAnnotationNode processHashes(List<String> targetClassNames,
+    private static synchronized AdjustableAnnotationNode processHashes(List<String> targetClassNames,
             String mixinClassName, AdjustableAnnotationNode annotationNode, MethodNode handlerNode) {
         if (annotationNode.desc.equals(CompatibleHashes.class.descriptorString())) {
             if (targetClassNames.size() > 1)
@@ -95,9 +106,11 @@ public class ATLMixinAdjuster implements MixinAnnotationAdjuster {
 
         List<String> methods = null;
         if (annotationNode instanceof MethodListAnnotationNode methodListAnnotationNode) {
-            if (!IS_SRG) {
+            //? if <=1.20.1 {
+            /*if (!IS_SRG) {
                 methodListAnnotationNode.applyRefmap();
             }
+            *///?}
             methods = methodListAnnotationNode.getMethod();
         }
         if (annotationNode instanceof AdjustableOverwriteNode) {

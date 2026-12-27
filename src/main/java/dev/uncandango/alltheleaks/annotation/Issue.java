@@ -19,9 +19,7 @@ public @interface Issue {
 
 	String[] mixins() default {};
 
-	//? if >1.20.1 {
 	boolean solved() default false;
-	//?}
 
 	String[] extraModDep() default {};
 
