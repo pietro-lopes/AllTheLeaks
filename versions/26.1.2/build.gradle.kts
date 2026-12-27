@@ -84,6 +84,8 @@ base {
     archivesName = modId
 }
 
+apply(from = rootProject.file("gradle/open-issues.gradle.kts"))
+
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {

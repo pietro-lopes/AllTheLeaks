@@ -26,7 +26,8 @@ on:
         default: false
 
 permissions:
-  contents: read
+  # To commit OPEN_ISSUES.md
+  contents: write
 
 jobs:
   publish:
@@ -64,13 +65,30 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Build
-        run: ./gradlew ":$MINECRAFT:assemble"
+        run: ./gradlew ":$MINECRAFT:assemble" ":$MINECRAFT:generateOpenIssues"
 
       - uses: actions/upload-artifact@v7
         with:
           name: alltheleaks-${{ inputs.minecraft }}
           path: versions/${{ inputs.minecraft }}/build/libs/*.jar
           if-no-files-found: error
+
+      # Before publishing, so the changelog can link the list as it was for this release
+      - name: Commit open issues
+        if: ${{ !inputs.dry-run }}
+        run: |
+          file="versions/$MINECRAFT/OPEN_ISSUES.md"
+          git add "$file"
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update the open issues of $MINECRAFT"
+            # The branch may have new commits since the run started
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+          fi
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$(git rev-parse HEAD)/$file"
+          printf '\n[Memory leaks still open in the newest version of each mod](%s)\n' "$url" >> changelog.md
 
       # Pinned to a commit because it receives the CurseForge token
       - name: Publish

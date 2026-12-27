@@ -33,14 +33,9 @@ import java.util.stream.Stream;
 public class IssueManager {
     private static final List<String> constructors = new ArrayList<>();
     private static Set<String> mixinAllowed;
-    private static final List<ModFileScanData.AnnotationData> annotations = new ArrayList<>();
     private static Set<String> mixinToCancel;
 
     /** Only filled in dev, see {@link AllTheLeaks#INDEV} */
-    public static List<ModFileScanData.AnnotationData> getAnnotations() {
-        return annotations;
-    }
-
     private static LoadingModList modList() {
         //? if <=1.21.1 {
         return LoadingModList.get();
@@ -79,9 +74,6 @@ public class IssueManager {
             var scanData = modList().getModFileById(AllTheLeaks.MOD_ID).getFile().getScanResult();
             var dedicatedServer = isDedicatedServer();
             getIssues(scanData).forEach(annotation -> {
-                if (AllTheLeaks.INDEV) {
-                    annotations.add(annotation);
-                }
                 String issueId = AnnotationHelper.getValue(annotation, "issueId");
                 String modId = AnnotationHelper.getValue(annotation, "modId");
                 String flag = AnnotationHelper.getValue(annotation, "config");

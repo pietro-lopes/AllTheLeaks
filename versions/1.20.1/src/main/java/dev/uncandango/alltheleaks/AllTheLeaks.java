@@ -2,7 +2,6 @@ package dev.uncandango.alltheleaks;
 
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.SaveWithLoadedChunks;
 import dev.uncandango.alltheleaks.leaks.IssueManager;
-import dev.uncandango.alltheleaks.leaks.IssueSummary;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -31,9 +30,6 @@ public final class AllTheLeaks {
     private void instantiateIssues(FMLCommonSetupEvent event) {
         event.enqueueWork(SaveWithLoadedChunks::registerChunkLoader);
         event.enqueueWork(IssueManager::initiateIssues);
-        if (AllTheLeaks.INDEV) {
-            IssueSummary.generate();
-        }
     }
 
     public static Path getLocal() {

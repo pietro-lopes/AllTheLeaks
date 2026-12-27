@@ -130,6 +130,8 @@ base {
     version = modVersion
 }
 
+apply(from = rootProject.file("gradle/open-issues.gradle.kts"))
+
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 sourceSets.named("main") {
