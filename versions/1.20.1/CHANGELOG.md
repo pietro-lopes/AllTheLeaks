@@ -4,6 +4,12 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 
 ## [Unreleased]
 
+### Added
+- The debug screen shows the memory that the game uses in the OS, on Windows and without BetterF3
+
+### Changed
+- The explicit garbage collection also gives unused memory back to Windows
+
 ## 2.1.0
 
 ### Added

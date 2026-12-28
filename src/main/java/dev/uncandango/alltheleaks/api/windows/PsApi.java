@@ -3,16 +3,17 @@ package dev.uncandango.alltheleaks.api.windows;
 import org.lwjgl.system.APIUtil;
 import org.lwjgl.system.NativeType;
 import org.lwjgl.system.SharedLibrary;
-import org.lwjgl.system.windows.Kernel32;
 
 import static org.lwjgl.system.APIUtil.apiGetFunctionAddress;
 import static org.lwjgl.system.Checks.CHECKS;
 import static org.lwjgl.system.Checks.check;
+import static org.lwjgl.system.JNI.callP;
 import static org.lwjgl.system.JNI.callPI;
 import static org.lwjgl.system.JNI.callPPPI;
 
 public class PsApi {
 	private static final SharedLibrary PSAPI = APIUtil.apiCreateLibrary("psapi");
+	private static final SharedLibrary KERNEL32 = APIUtil.apiCreateLibrary("kernel32");
 
 	public static final class Functions {
 
@@ -21,11 +22,24 @@ public class PsApi {
 
 		public static final long
 			EmptyWorkingSet = apiGetFunctionAddress(PSAPI, "EmptyWorkingSet"),
-			GetProcessMemoryInfo = apiGetFunctionAddress(PSAPI, "GetProcessMemoryInfo");
+			GetProcessMemoryInfo = apiGetFunctionAddress(PSAPI, "GetProcessMemoryInfo"),
+			GetCurrentProcess = apiGetFunctionAddress(KERNEL32, "GetCurrentProcess");
 	}
 
 	public static SharedLibrary getLibrary() {
 		return PSAPI;
+	}
+
+	/**
+	 * LWJGL has its own {@code Kernel32} class, but not in the version of 1.20.1.
+	 */
+	@NativeType("HANDLE")
+	public static long GetCurrentProcess() {
+		long __functionAddress = Functions.GetCurrentProcess;
+		if (CHECKS) {
+			check(__functionAddress);
+		}
+		return callP(__functionAddress);
 	}
 
 	@NativeType("BOOL")
@@ -39,7 +53,7 @@ public class PsApi {
 	}
 
 	public static boolean EmptyWorkingSetOfCurrentProcess() {
-		return nEmptyWorkingSet(Kernel32.GetCurrentProcess());
+		return nEmptyWorkingSet(GetCurrentProcess());
 	}
 
 	@NativeType("BOOL")

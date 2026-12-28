@@ -3,14 +3,12 @@ package dev.uncandango.alltheleaks.feature.common.mods.minecraft;
 import com.sun.management.HotSpotDiagnosticMXBean;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.annotation.Issue;
-//? if >1.20.1
 import dev.uncandango.alltheleaks.api.windows.PsApi;
 import dev.uncandango.alltheleaks.commands.ATLCommands;
 import dev.uncandango.alltheleaks.config.ATLProperties;
 import dev.uncandango.alltheleaks.exceptions.ATLIllegalState;
 import dev.uncandango.alltheleaks.mixin.Trackable;
 import dev.uncandango.alltheleaks.report.ReportManager;
-//? if >1.20.1
 import dev.uncandango.alltheleaks.utils.MemoryStats;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -80,11 +78,9 @@ public class MemoryMonitor {
                 return false;
             }
         }
-        //? if >1.20.1 {
         if (MemoryStats.ENABLED) {
             PsApi.EmptyWorkingSetOfCurrentProcess();
         }
-        //?}
         LAST_RUN_GC.set(Util.getMillis());
         return true;
     }

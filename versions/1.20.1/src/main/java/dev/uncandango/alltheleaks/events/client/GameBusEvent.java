@@ -8,6 +8,7 @@ import dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor;
 import dev.uncandango.alltheleaks.mixin.Trackable;
 import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import dev.uncandango.alltheleaks.report.ReportManager;
+import dev.uncandango.alltheleaks.utils.MemoryStats;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.DatapackLoadFailureScreen;
@@ -92,6 +93,15 @@ public class GameBusEvent {
     }
 
     private static final boolean IS_BETTERF3_LOADED = LoadingModList.get().getModFileById("betterf3") != null;
+
+    @SubscribeEvent
+    public static void addDebugOSMemoryUsed(CustomizeGuiOverlayEvent.DebugText event) {
+        // Forge also posts this event while the debug screen is closed
+        if (MemoryStats.ENABLED && !IS_BETTERF3_LOADED && Minecraft.getInstance().options.renderDebug) {
+            var right = event.getRight();
+            right.add(Math.min(4, right.size()), MemoryStats.getMemoryWorkingSetSize());
+        }
+    }
 
     @SubscribeEvent
     public static void onDebugRender(CustomizeGuiOverlayEvent.DebugText event) {

@@ -1,4 +1,3 @@
-//? if >1.20.1 {
 package dev.uncandango.alltheleaks.utils;
 
 import dev.uncandango.alltheleaks.AllTheLeaks;
@@ -9,10 +8,13 @@ import dev.uncandango.alltheleaks.api.windows.PsApi;
 *///?} else {
 import net.minecraft.util.Util;
 //?}
+//? if <=1.20.1 {
+/*import net.minecraftforge.fml.loading.FMLEnvironment;
+*///?} else {
 import net.neoforged.fml.loading.FMLEnvironment;
+//?}
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.Platform;
-import org.lwjgl.system.windows.Kernel32;
 
 import java.util.Locale;
 
@@ -32,7 +34,7 @@ public class MemoryStats {
             if (status) {
                 try {
                     PsApi.getLibrary();
-                    Kernel32.GetCurrentProcess();
+                    PsApi.GetCurrentProcess();
                 } catch (Throwable e) {
                     AllTheLeaks.LOGGER.error("Error while instancing PsApi: {}", e.getMessage());
                     status = false;
@@ -55,9 +57,8 @@ public class MemoryStats {
     private static long fetchMemorySize() {
         try (var stack = MemoryStack.stackPush()) {
             var report = ProcessMemoryCounter.malloc(stack);
-            PsApi.GetProcessMemoryInfo(Kernel32.GetCurrentProcess(), report.address(), report.sizeof());
+            PsApi.GetProcessMemoryInfo(PsApi.GetCurrentProcess(), report.address(), report.sizeof());
             return report.workingSetSize();
         }
     }
 }
-//?}

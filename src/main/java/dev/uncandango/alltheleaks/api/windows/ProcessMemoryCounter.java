@@ -31,7 +31,11 @@ import static org.lwjgl.system.MemoryUtil.memGetInt;
  * }</code></pre>
  */
 @NativeType("struct PROCESS_MEMORY_COUNTERS")
+//? if <=1.20.1 {
+/*public class ProcessMemoryCounter extends Struct implements NativeResource {
+*///?} else {
 public class ProcessMemoryCounter extends Struct<ProcessMemoryCounter> implements NativeResource {
+//?}
     /**
      * The struct size in bytes.
      */
@@ -97,6 +101,7 @@ public class ProcessMemoryCounter extends Struct<ProcessMemoryCounter> implement
         super(memAddress(container), __checkContainer(container, SIZEOF));
     }
 
+    //? if >1.20.1
     @Override
     protected ProcessMemoryCounter create(long address, @Nullable ByteBuffer container) {
         return new ProcessMemoryCounter(address, container);
