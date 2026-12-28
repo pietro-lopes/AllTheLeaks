@@ -4,6 +4,9 @@ Write changes under `[Unreleased]`. The publish workflow raises `mod_version` an
 
 ## [Unreleased]
 
+### Added
+- The mod has an icon in the mod list
+
 ## 1.0.0
 
 First release for 26.1.2.
