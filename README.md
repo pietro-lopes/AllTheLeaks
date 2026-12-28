@@ -36,6 +36,8 @@ active version.
 - `src/main/` contains common code and [Stonecutter conditions](https://stonecutter.kikugie.dev/wiki/v2/guides/start/comment-overview).
   Use `forge` and `neoforge` for differences between the loaders, like `//? if forge {`, and versions for the rest.
 - `src/neoforge/java/` contains code shared by both NeoForge versions, also with conditions.
+- `src/leaktest/java/` contains the leak test driver, also with conditions. Its mixins, resources and README are in
+  `versions/<version>/src/leaktest/`.
 - `versions/<version>/src/main/` contains the remaining loader or version
   code, mixin configuration and metadata.
 

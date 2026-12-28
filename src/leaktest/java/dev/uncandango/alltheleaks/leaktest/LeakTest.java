@@ -9,7 +9,24 @@ import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelResource;
+//? if <=1.21.1 {
+/*import net.minecraft.client.gui.screens.TitleScreen;
+*///?}
+//? if forge {
+/*import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientChatReceivedEvent;
+import net.minecraftforge.client.event.RegisterClientCommandsEvent;
+import net.minecraftforge.common.ForgeConfig;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+*///?} else {
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
@@ -17,6 +34,15 @@ import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
+//?}
+//? if 1.21.1 {
+/*import net.minecraft.client.gui.screens.GenericMessageScreen;
+import net.neoforged.neoforge.common.NeoForgeConfig;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+*///?}
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,13 +60,33 @@ import java.util.TreeSet;
  * <p>
  * It only touches the world it created itself, see {@link #inTestWorld}.
  */
+//? if forge {
+/*@Mod("atlleaktest")
+*///?} else {
 @Mod(value = "atlleaktest", dist = Dist.CLIENT)
+//?}
 public class LeakTest {
     private static final Logger LOGGER = LoggerFactory.getLogger("AtlLeakTest");
     private static final String WORLD = "atl-leaktest";
     private static final String MARKER = "created-by-atlleaktest";
     private static final Path STEPS_FILE = Path.of("atltest.txt");
     private static final String FTB_BYPASS = "ftbchunks admin bypass_protection";
+    //? if <=1.20.1 {
+    /*private static final String BYPASS_ANSWER = "bypass_protection = ";
+    private static final String BYPASS_ON = "true";
+    private static final String BYPASS_OFF = "false";
+    *///?} else {
+    private static final String BYPASS_ANSWER = "Bypass Protection:";
+    private static final String BYPASS_ON = "Enabled";
+    private static final String BYPASS_OFF = "Disabled";
+    //?}
+    //? if <=1.21.1 {
+    /*private static final String TOLERANT = "tolerant\n";
+    private static final String MOB_SPAWNING = "doMobSpawning";
+    *///?} else {
+    private static final String TOLERANT = "";
+    private static final String MOB_SPAWNING = "spawn_mobs";
+    //?}
     // These work outside of the test world
     private static final Set<String> ANYWHERE = Set.of("run", "wait", "world", "create", "joined", "leave", "release",
             "stop");
@@ -62,10 +108,11 @@ public class LeakTest {
             wait 100
             world
             joined
+            """ + TOLERANT + """
             wait 200
             tp minecraft:overworld
             bypass
-            s gamerule spawn_mobs false
+            """ + "s gamerule " + MOB_SPAWNING + " false\n" + """
             inventory
             wait 40
             close
@@ -93,6 +140,7 @@ public class LeakTest {
     private static int deadTicks;
     private static int screenTicks;
     private static Screen lastScreen;
+    private static String lastServerError;
     private static String targetDimension;
     private static String bypassAnswer = "";
     private static boolean creating;
@@ -105,10 +153,19 @@ public class LeakTest {
     private static Object held;
 
     public LeakTest() {
+        //? if forge {
+        /*if (FMLEnvironment.dist != Dist.CLIENT)
+            return;
+        var gameBus = MinecraftForge.EVENT_BUS;
+        *///?} else {
         var gameBus = NeoForge.EVENT_BUS;
+        //?}
         gameBus.addListener(LeakTest::tick);
         gameBus.addListener(LeakTest::readBypassAnswer);
         gameBus.addListener(LeakTest::registerCommands);
+        //? if 1.21.1 {
+        /*gameBus.addListener(LeakTest::fixDatabankRace);
+        *///?}
     }
 
     public static void log(String message) {
@@ -117,6 +174,22 @@ public class LeakTest {
 
     static void logError(String message, Throwable error) {
         LOGGER.error(message, error);
+    }
+
+    /** The same error can come back every tick until its block is removed, so it is only logged once in a row */
+    public static void serverError(RuntimeException error) {
+        var cause = String.valueOf(error.getCause() == null ? error : error.getCause());
+        if (!cause.equals(lastServerError))
+            logError("SERVER ERROR", error);
+        lastServerError = cause;
+    }
+
+    static String dimensionId(ResourceKey<Level> dimension) {
+        //? if <=1.21.1 {
+        /*return dimension.location().toString();
+        *///?} else {
+        return dimension.identifier().toString();
+        //?}
     }
 
     /** True only in the world that has the marker file, which is written when this mod creates the world */
@@ -169,7 +242,9 @@ public class LeakTest {
     }
 
     private static void addFirst(String steps) {
-        steps.lines().toList().reversed().forEach(STEPS::addFirst);
+        var lines = steps.lines().toList();
+        for (int i = lines.size() - 1; i >= 0; i--)
+            STEPS.addFirst(lines.get(i));
     }
 
     private static void readStepsFile() throws IOException {
@@ -196,7 +271,13 @@ public class LeakTest {
         Files.delete(STEPS_FILE);
     }
 
+    //? if <=1.20.1 {
+    /*private static void tick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END)
+            return;
+    *///?} else {
     private static void tick(ClientTickEvent.Post event) {
+    //?}
         var minecraft = Minecraft.getInstance();
         try {
             if (ticks++ % 20 == 0)
@@ -212,6 +293,8 @@ public class LeakTest {
                     log("LEFT THE WORLD during a test");
                     pass = null;
                     STEPS.clear();
+                    // When the server crashed, the game ends a moment later and goes on after the next start
+                    STEPS.add("wait 200");
                     STEPS.add("run");
                 }
                 targetDimension = null;
@@ -238,7 +321,7 @@ public class LeakTest {
                 return;
             }
             if (targetDimension != null) {
-                if (minecraft.level.dimension().identifier().toString().equals(targetDimension)) {
+                if (dimensionId(minecraft.level.dimension()).equals(targetDimension)) {
                     pause = 100;
                 } else if (++waited < 2400) {
                     return;
@@ -306,11 +389,19 @@ public class LeakTest {
                 } else if (Files.exists(folder.resolve(MARKER))) {
                     if (resetOverworld)
                         resetOverworld(folder);
+                    //? if <=1.20.1 {
+                    /*minecraft.createWorldOpenFlows().loadLevel(new TitleScreen(), WORLD);
+                    *///?} else {
                     minecraft.createWorldOpenFlows().openWorld(WORLD, () -> log("open cancelled"));
+                    //?}
                 } else if (Files.exists(folder)) {
                     throw new IllegalStateException(folder + " was not created by this mod");
                 } else {
+                    //? if <=1.21.1 {
+                    /*CreateWorldScreen.openFresh(minecraft, new TitleScreen());
+                    *///?} else {
                     CreateWorldScreen.openFresh(minecraft, () -> log("create cancelled"));
+                    //?}
                     STEPS.addFirst("create");
                 }
             }
@@ -319,9 +410,13 @@ public class LeakTest {
                     var state = screen.getUiState();
                     state.setName(WORLD);
                     state.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
+                    //? if <=1.20.1 {
+                    /*state.setAllowCheats(true);
+                    *///?} else {
                     state.setAllowCommands(true);
+                    //?}
                     creating = true;
-                    findButton(screen, Component.translatable("selectWorld.create").getString()).onPress(null);
+                    press(findButton(screen, Component.translatable("selectWorld.create").getString()));
                 } else {
                     STEPS.addFirst(line);
                     pause = 20;
@@ -334,8 +429,23 @@ public class LeakTest {
                 }
             }
             case "leave" -> {
-                if (joined)
+                if (joined) {
+                    //? if <=1.21.1 {
+                    /*// Same as the button of the pause menu
+                    minecraft.level.disconnect();
+                    *///?} else {
                     minecraft.disconnectFromWorld(Component.literal("Leak test"));
+                    //?}
+                    //? if 1.21.1 {
+                    /*minecraft.disconnect(new GenericMessageScreen(Component.translatable("menu.savingLevel")));
+                    *///?}
+                    //? if <=1.20.1 {
+                    /*minecraft.clearLevel(new GenericDirtMessageScreen(Component.translatable("menu.savingLevel")));
+                    *///?}
+                    //? if <=1.21.1 {
+                    /*minecraft.setScreen(new TitleScreen());
+                    *///?}
+                }
             }
             case "s" -> serverCommand(argument);
             case "c" -> minecraft.player.connection.sendCommand(argument);
@@ -345,7 +455,7 @@ public class LeakTest {
             }
             // High in the air, on the ground there can be water, which washes blocks away. Entities can't break bedrock
             case "platform" -> {
-                var dimension = minecraft.level.dimension().identifier();
+                var dimension = dimensionId(minecraft.level.dimension());
                 serverCommand("execute in " + dimension + " run fill 0 199 0 16 199 16 bedrock");
                 serverCommand("execute in " + dimension + " run fill 0 200 0 16 206 16 air");
                 serverCommand("execute in " + dimension + " run tp @a 8 200 8");
@@ -357,7 +467,7 @@ public class LeakTest {
                 var dimensions = new TreeSet<String>();
                 STEPS.addFirst("toured");
                 minecraft.getSingleplayerServer().levelKeys().forEach(
-                        key -> dimensions.add(key.identifier().toString()));
+                        key -> dimensions.add(dimensionId(key)));
                 dimensions.stream().map(dimension -> "dimension " + dimension).filter(
                         key -> !skipped.test(key) && !passed.contains(key)).forEach(
                                 key -> STEPS.addFirst((scouting ? "scout " : "") + key));
@@ -381,13 +491,28 @@ public class LeakTest {
                 }
             }
             case "bypassed" -> {
-                if (bypassAnswer.contains("Enabled"))
+                if (bypassAnswer.contains(BYPASS_ON))
                     return;
                 if (++waited > 60)
                     throw new IllegalStateException("no bypass: " + bypassAnswer);
                 STEPS.addFirst(line);
                 pause = 20;
             }
+            //? if forge {
+            /*// What fails to tick is removed, instead of crashing the game. It is a server config, so only of this world
+            case "tolerant" -> {
+                ForgeConfig.SERVER.removeErroringEntities.set(true);
+                ForgeConfig.SERVER.removeErroringBlockEntities.set(true);
+            }
+            *///?}
+            //? if 1.21.1 {
+            /*// What fails to tick is removed, instead of crashing the game. The config is shared by all worlds, so this
+            // is not saved and only lasts until the game is closed
+            case "tolerant" -> {
+                NeoForgeConfig.SERVER.removeErroringEntities.set(true);
+                NeoForgeConfig.SERVER.removeErroringBlockEntities.set(true);
+            }
+            *///?}
             case "inventory" -> minecraft.setScreen(new InventoryScreen(minecraft.player));
             case "close" -> {
                 minecraft.player.closeContainer();
@@ -402,11 +527,38 @@ public class LeakTest {
         }
     }
 
+    //? if 1.21.1 {
+    /*// Databank shares this map between the client and the server. When both use it at once, the player never gets
+    // into the world and the game waits forever. The data packs, which replace the map, are loaded by now
+    @SuppressWarnings("unchecked")
+    private static void fixDatabankRace(ServerAboutToStartEvent event) {
+        if (!creating && !inTestWorld())
+            return;
+        if (!ModList.get().isLoaded("databank"))
+            return;
+        try {
+            var field = Class.forName("com.cmdpro.databank.hidden.HiddenManager").getField("hidden");
+            var map = (Map<Object, Object>) field.get(null);
+            if (!(map instanceof ConcurrentHashMap)) {
+                field.set(null, new ConcurrentHashMap<>(map));
+                log("made the hidden map of Databank concurrent");
+            }
+        } catch (ReflectiveOperationException e) {
+            logError("could not fix the race of Databank", e);
+        }
+    }
+    *///?}
+
     // What crashed can be saved in the chunks and would crash the game again
     private static void resetOverworld(Path world) throws IOException {
         log("reset the overworld of the test world");
+        //? if <=1.21.1 {
+        /*var overworld = world;
+        *///?} else {
+        var overworld = world.resolve("dimensions/minecraft/overworld");
+        //?}
         for (var name : List.of("region", "entities", "poi")) {
-            var folder = world.resolve("dimensions/minecraft/overworld").resolve(name);
+            var folder = overworld.resolve(name);
             if (!Files.isDirectory(folder))
                 continue;
             try (var files = Files.list(folder)) {
@@ -419,10 +571,10 @@ public class LeakTest {
 
     private static void readBypassAnswer(ClientChatReceivedEvent event) {
         var message = event.getMessage().getString();
-        if (STEPS.isEmpty() || !message.contains("Bypass Protection:") || !inTestWorld())
+        if (STEPS.isEmpty() || !message.contains(BYPASS_ANSWER) || !inTestWorld())
             return;
         bypassAnswer = message;
-        if (message.contains("Disabled")) {
+        if (message.contains(BYPASS_OFF)) {
             var minecraft = Minecraft.getInstance();
             minecraft.execute(() -> minecraft.player.connection.sendCommand(FTB_BYPASS));
         }
@@ -442,8 +594,16 @@ public class LeakTest {
         var button = findButton(screen, null);
         if (button != null) {
             log("press " + button.getMessage().getString());
-            button.onPress(null);
+            press(button);
         }
+    }
+
+    private static void press(Button button) {
+        //? if <=1.21.1 {
+        /*button.onPress();
+        *///?} else {
+        button.onPress(null);
+        //?}
     }
 
     private static Button findButton(ContainerEventHandler parent, String text) {

@@ -10,6 +10,23 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+//? if <=1.21.1 {
+/*import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Clearable;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+*///?}
+//? if 1.21.1 {
+/*import dev.uncandango.alltheleaks.leaktest.mixin.EntityRenderDispatcherAccessor;
+*///?}
+//? if forge {
+/*import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+
+import java.util.Map;
+*///?}
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -49,7 +66,7 @@ class ItemPass {
         this.scouting = scouting;
         home = minecraft.player.position();
         pos = minecraft.player.blockPosition().offset(2, 0, 0);
-        dimension = minecraft.level.dimension().identifier().toString();
+        dimension = LeakTest.dimensionId(minecraft.level.dimension());
 
         int from = 0;
         int to = Integer.MAX_VALUE;
@@ -79,7 +96,12 @@ class ItemPass {
         var ids = new LinkedHashSet<String>();
         var seen = new HashSet<List<Object>>();
         BuiltInRegistries.BLOCK_ENTITY_TYPE.forEach(type -> {
-            for (var block : type.getValidBlocks()) {
+            //? if forge {
+            /*Set<Block> blocks = ObfuscationReflectionHelper.getPrivateValue(BlockEntityType.class, type, "f_58915_"); // validBlocks
+            *///?} else {
+            var blocks = type.getValidBlocks();
+            //?}
+            for (var block : blocks) {
                 if (block.asItem() != Items.AIR && seen.add(List.of(type, block.getClass()))) {
                     ids.add(BuiltInRegistries.BLOCK.getKey(block).toString());
                 }
@@ -90,8 +112,25 @@ class ItemPass {
 
     private static List<String> entitiesToTest() {
         var ids = new ArrayList<String>();
-        BuiltInRegistries.ENTITY_TYPE.stream().filter(EntityType::canSummon).forEach(
-                type -> ids.add(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString()));
+        // The game crashes when it renders an entity that has no renderer
+        //? if forge {
+        /*Map<EntityType<?>, EntityRenderer<?>> renderers = ObfuscationReflectionHelper.getPrivateValue(
+                EntityRenderDispatcher.class, Minecraft.getInstance().getEntityRenderDispatcher(), "f_114362_"); // renderers
+        *///?}
+        //? if 1.21.1 {
+        /*var dispatcher = (EntityRenderDispatcherAccessor) Minecraft.getInstance().getEntityRenderDispatcher();
+        var renderers = dispatcher.atlleaktest$getRenderers();
+        *///?}
+        BuiltInRegistries.ENTITY_TYPE.stream().filter(EntityType::canSummon).forEach(type -> {
+            var id = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+            //? if <=1.21.1 {
+            /*if (!renderers.containsKey(type)) {
+                LeakTest.log("NO RENDERER " + id);
+                return;
+            }
+            *///?}
+            ids.add(id);
+        });
         return ids;
     }
 
@@ -121,7 +160,7 @@ class ItemPass {
 
     private void test(Minecraft minecraft, String id) throws IOException {
         // A block or an entity can send the player to another dimension
-        var current = minecraft.level.dimension().identifier().toString();
+        var current = LeakTest.dimensionId(minecraft.level.dimension());
         if (!current.equals(dimension)) {
             LeakTest.log("DIMENSION CHANGED to " + current + " by " + id + ", back to " + dimension);
             closeMenu(minecraft);
@@ -247,11 +286,39 @@ class ItemPass {
 
     private void clear() {
         if (blocks) {
+            //? if <=1.21.1 {
+            /*var level = Minecraft.getInstance().level.dimension();
+            var server = Minecraft.getInstance().getSingleplayerServer();
+            if (LeakTest.dimensionId(level).equals(dimension))
+                server.execute(() -> removeBlock(server.getLevel(level)));
+            else
+                inDimension("setblock " + coordinates(pos) + " air");
+            *///?} else {
             inDimension("setblock " + coordinates(pos) + " air");
+            //?}
         } else {
             LeakTest.serverCommand(KILL);
         }
     }
+
+    //? if <=1.21.1 {
+    /*// Same as the setblock command, which leaves the block there when its container throws while it is emptied
+    private void removeBlock(ServerLevel level) {
+        try {
+            Clearable.tryClear(level.getBlockEntity(pos));
+        } catch (RuntimeException e) {
+            LeakTest.log(
+                    "CAN'T EMPTY " + BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()) + ": " + e);
+        }
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.blockUpdated(pos, Blocks.AIR);
+        // Some blocks leave their block entity behind, and the next block would get it
+        if (level.getBlockEntity(pos) != null) {
+            LeakTest.log("LEFT ITS BLOCK ENTITY " + level.getBlockEntity(pos).getClass().getName());
+            level.removeBlockEntity(pos);
+        }
+    }
+    *///?}
 
     private void goHome() {
         inDimension("tp @a " + home.x + " " + home.y + " " + home.z);
