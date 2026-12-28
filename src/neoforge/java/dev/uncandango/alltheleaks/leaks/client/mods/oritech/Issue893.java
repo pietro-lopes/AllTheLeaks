@@ -9,8 +9,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(modId = "oritech", versionRange = "[1.2.8,)", description = "Clears `ZiplineFxHandler#ACTIVE_SOUNDS` on client level update and removes the old player from it on clone")
-public class UntrackedIssue002 {
+@Issue(issueId = "#893", modId = "oritech", versionRange = "[1.2.8,)", description = "Clears `ZiplineFxHandler#ACTIVE_SOUNDS` on client level update and removes the old player from it on clone")
+public class Issue893 {
     public static final VarHandle ACTIVE_SOUNDS;
 
     static {
@@ -19,7 +19,7 @@ public class UntrackedIssue002 {
         ACTIVE_SOUNDS = ReflectionHelper.getFieldFromClass(clazz, "ACTIVE_SOUNDS", Map.class, true);
     }
 
-    public UntrackedIssue002() {
+    public Issue893() {
         var gameBus = NeoForge.EVENT_BUS;
         gameBus.addListener(this::clearSounds);
         gameBus.addListener(this::removeOldPlayer);
