@@ -151,6 +151,7 @@
     "main.LocationModuleMixin",
     "main.LongArrayTagMixin",
     "main.MinecraftServerMixin",
+    "main.ModernFixSparkPluginMixin",
     "main.NeoForgeEventHandlerMixin",
     "main.NormalizedTypedItemStackMixin",
     "main.OccultismCapabilitiesMixin",
