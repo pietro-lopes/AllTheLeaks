@@ -164,6 +164,7 @@
     "main.RecipeCrawlHandlerMixin",
     "main.RecipeFluidContainerCombinationMixin",
     "main.ResourceLocationMixin",
+    "main.SavedDataMixin",
     "main.ServerPhysicsModMixin",
     "main.ServerPlayerEventsMixin",
     "main.ServerPlayerMixin",

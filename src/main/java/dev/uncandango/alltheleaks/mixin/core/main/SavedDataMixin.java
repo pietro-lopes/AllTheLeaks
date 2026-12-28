@@ -1,4 +1,3 @@
-//? if >1.20.1 {
 package dev.uncandango.alltheleaks.mixin.core.main;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -15,7 +14,11 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
+//? if <=1.20.1 {
+/*import java.io.File;
+*///?} else {
 import java.nio.file.Path;
+//?}
 
 //? if <=1.21.1 {
 /*@Mixin(SavedData.class)
@@ -27,6 +30,17 @@ public class SavedDataMixin {
     @Final
     private static Logger LOGGER;
 
+    //? if <=1.20.1 {
+    /*@WrapOperation(method = "save(Ljava/io/File;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/NbtIo;writeCompressed(Lnet/minecraft/nbt/CompoundTag;Ljava/io/File;)V"))
+    private void logFileIfError(CompoundTag tag, File file, Operation<Void> original) {
+        try {
+            original.call(tag, file);
+        } catch (Throwable e) {
+            LOGGER.error("File " + file.getName() + " not saved...", e);
+            throw e;
+        }
+    }
+    *///?} else {
     //? if <=1.21.1 {
     /*@WrapOperation(method = "lambda$save$0", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/common/IOUtilities;writeNbtCompressed(Lnet/minecraft/nbt/CompoundTag;Ljava/nio/file/Path;)V"))
     *///?} else {
@@ -40,5 +54,5 @@ public class SavedDataMixin {
             throw e;
         }
     }
+    //?}
 }
-//?}
