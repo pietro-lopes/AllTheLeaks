@@ -157,15 +157,13 @@ public class CommonEvents {
         }
     }
 
-    public static int reports = 0;
-
     private static String generateReportForCrashReport() {
-        reports++;
-        if (reports % 2 == 1) {
+        ReportManager.crashReports++;
+        if (ReportManager.crashReports % 2 == 1) {
             MemoryMonitor.runExplicitGc();
         }
         Trackable.clearNullReferences();
-        // if (reports % 2 == 0) MemoryMonitor.dumpHeap();
+        // if (ReportManager.crashReports % 2 == 0) MemoryMonitor.dumpHeap();
         var sb = new StringBuilder();
         sb.append("\n");
         if (ATLProperties.get().ingredientDedupe) {

@@ -6,6 +6,15 @@ import dev.uncandango.alltheleaks.config.ATLProperties;
 import dev.uncandango.alltheleaks.diag.server.mods.minecraft.DebugThreadsHooks;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor;
 import dev.uncandango.alltheleaks.report.ReportManager;
+//? if <=1.20.1 {
+/*import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+*///?} else {
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -13,17 +22,25 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+//?}
 
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import static dev.uncandango.alltheleaks.events.CommonEvents.reports;
-
+//? if <=1.20.1 {
+/*@Mod.EventBusSubscriber(modid = AllTheLeaks.MOD_ID, value = Dist.DEDICATED_SERVER)
+*///?} else {
 @EventBusSubscriber(modid = AllTheLeaks.MOD_ID, value = Dist.DEDICATED_SERVER)
+//?}
 public class ServerEvents {
 
 	@SubscribeEvent
+	//? if <=1.20.1 {
+	/*public static void onServerTick(TickEvent.ServerTickEvent event){
+		if (event.phase != TickEvent.Phase.END) return;
+	*///?} else {
 	public static void onServerTick(ServerTickEvent.Post event){
+	//?}
 		ReportManager.tick();
 	}
 
@@ -77,7 +94,7 @@ public class ServerEvents {
 						if (!ATLProperties.get().debugThreadsStuck) {
 							AllTheLeaks.LOGGER.warn("If you did *NOT CRASH*, consider activating \"debugThreadsStuck\" at \"config/alltheleaks.json\" to find where those stuck threads are from");
 						}
-						if (reports > 0) {
+						if (ReportManager.crashReports > 0) {
 							AllTheLeaks.LOGGER.warn("Seems like you crashed and the server got stuck, you might need to terminate the process!");
 						} else {
 							AllTheLeaks.LOGGER.warn("Seems like server is stuck while trying to close. Read messages above about stuck threads!");

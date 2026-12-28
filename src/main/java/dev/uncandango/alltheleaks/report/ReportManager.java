@@ -7,6 +7,9 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public class ReportManager {
+	/** How many times a crash report was generated */
+	public static int crashReports = 0;
+
 	static int currentTick;
 	static final Map<String, ReportTask> tasks = new HashMap<>();
 
