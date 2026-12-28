@@ -4,6 +4,14 @@ The workflow publishes the section that matches `modVersion`, without the part a
 
 ## 2.1.0
 
+### Added
+- `/atl upload_report` uploads an earlier report of `/atl find_leaks` again
+
+### Changed
+- `/atl find_leaks` gives a link to share its report, which is easier to read and shows the mod of each suspect. It asks to confirm when the freeze could disconnect players
+- `/atl find_leaks` compares the biggest classes with the check before it in the same session
+- `/atl force_refresh` suggests `/atl find_leaks` when something leaked
+
 ### Fixed
 - Memory leaks of BetterEnd, Cerulean, CFM Refurbished: Watt About Power?, Custom NPCs, DeceasedCraftSharp, Diegesis, Emberlens with Flywheel, FancyMenu, Immersive Engineering, JEI, L_Ender's Cataclysm, The Lost Cities, Moog's Glow Up, Mowzie's Mobs, Nameless Trinkets, Physics Mod, Quark, Slot Machine, Steam 'n' Rails, Structurify, Tree Harvester, Undead Revamped and VanillaBackport
 - Stopped servers held by Forgified Fabric API through the fake players of other mods
