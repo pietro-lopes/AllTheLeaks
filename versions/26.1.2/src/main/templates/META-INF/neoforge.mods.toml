@@ -11,6 +11,10 @@ displayName="${mod_name}" #mandatory
 
 authors="Uncandango"
 
+# Newer versions of NeoForge use iconFile, the older ones only know logoFile
+iconFile="icon.png"
+logoFile="icon.png"
+
 description='''
 This mod fixes memory leaks when needed!
 '''
