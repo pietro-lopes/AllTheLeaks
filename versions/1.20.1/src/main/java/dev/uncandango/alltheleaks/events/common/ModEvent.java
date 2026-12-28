@@ -4,6 +4,8 @@ import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.config.ATLProperties;
 import dev.uncandango.alltheleaks.exceptions.ATLUnsupportedOperation;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor;
+import dev.uncandango.alltheleaks.feature.common.mods.minecraft.SaveWithLoadedChunks;
+import dev.uncandango.alltheleaks.leaks.IssueManager;
 import dev.uncandango.alltheleaks.mixin.Trackable;
 import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import dev.uncandango.alltheleaks.report.ReportManager;
@@ -17,6 +19,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.CrashReportCallables;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.server.ServerLifecycleHooks;
@@ -33,6 +36,12 @@ import java.util.Set;
 
 @Mod.EventBusSubscriber(modid = AllTheLeaks.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class ModEvent {
+
+    @SubscribeEvent
+    public static void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(SaveWithLoadedChunks::registerChunkLoader);
+        event.enqueueWork(IssueManager::initiateIssues);
+    }
 
     @SubscribeEvent
     public static void onModLoadComplete(FMLLoadCompleteEvent event) {
