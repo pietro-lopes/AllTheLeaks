@@ -1,0 +1,9 @@
+{
+  "$schema": "https://stonecutter.kikugie.dev/settings-schema/latest.json",
+  "vcs": "26.1.2",
+  "versions": [
+    "26.1.2::versions/26.1.2/build.gradle.kts",
+    "1.21.1::versions/1.21.1/build.gradle.kts",
+    "1.20.1::versions/1.20.1/build.gradle.kts"
+  ]
+}
