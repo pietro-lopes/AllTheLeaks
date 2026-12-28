@@ -10,6 +10,7 @@ plugins {
 val minecraftVersion = property("minecraft_version") as String
 val minecraftVersionRange = property("minecraft_version_range") as String
 val neoVersion = property("neo_version") as String
+val neoVersionRange = property("neo_version_range") as String
 val modId = property("mod_id") as String
 val modName = property("mod_name") as String
 val modLicense = property("mod_license") as String
@@ -329,7 +330,7 @@ val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata"
     val replaceProperties = mapOf(
         "minecraft_version" to minecraftVersion,
         "minecraft_version_range" to minecraftVersionRange,
-        "neo_version" to neoVersion,
+        "neo_version_range" to neoVersionRange,
         "mod_id" to modId,
         "mod_name" to modName,
         "mod_license" to modLicense,
