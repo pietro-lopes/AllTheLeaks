@@ -56,8 +56,10 @@ import java.util.regex.Pattern;
  *
  * report writes Markdown. What it prints meanwhile is the same as index and query, with every holder and more technical details.
  * --histogram adds the biggest classes of a jcmd GC.class_histogram to it, --info a value to the table at the top.
+ * Minecraft and Forge or NeoForge are also in the YAML front matter.
  * --previous compares that histogram with an older one, the name of its folder is in the report.
  * --modules says which module each class is from, a heap dump does not have them. Its lines are package=module@version.
+ * --mixins says which mixin added a field, its lines are full.Name.field=full.name.of.Mixin.
  *
  * --names makes the fields of Minecraft readable, for versions that run with SRG names such as f_19853_. Each line of the
  * file is Class@name=Class@f_19853_, the same format that the mapping plugins of Eclipse MAT read. Lines without a SRG name
@@ -276,12 +278,16 @@ public class HeapLeaks {
     }
 
     String string(long id) {
+        var s = rawString(id);
+        return s.startsWith("f_") ? readableNames.getOrDefault(s, s) : s;
+    }
+
+    String rawString(long id) {
         long p = strings.get(id);
         if (p < 0) return "?";
         byte[] b = new byte[d.i4(p + 5) - 8];
         for (int i = 0; i < b.length; i++) b[i] = (byte) d.u1(p + 17 + i);
-        var s = new String(b, StandardCharsets.UTF_8);
-        return s.startsWith("f_") ? readableNames.getOrDefault(s, s) : s;
+        return new String(b, StandardCharsets.UTF_8);
     }
     String className(long id) { return string(classNames.get(id)).replace('/', '.'); }
 
@@ -739,7 +745,7 @@ public class HeapLeaks {
     final Set<String> ignoredRoots = new HashSet<>(); // names given by rootName, with the object when it is not a static
     final HashMap<String, Long> fieldNumbers = new HashMap<>();
 
-    long fieldKey(Cls declared, long nameId) { return (long) declared.num << 32 | fieldNumbers.computeIfAbsent(string(nameId), z -> (long) fieldNumbers.size()); }
+    long fieldKey(Cls declared, long nameId) { return (long) declared.num << 32 | fieldNumbers.computeIfAbsent(rawString(nameId), z -> (long) fieldNumbers.size()); }
 
     boolean isIgnored(Ref r, Set<Long> fields, Set<String> exact) {
         return exact != null && exact.contains(text(r)) || fields != null && r.declared != null && fields.contains(fieldKey(r.declared, r.nameId));
@@ -986,12 +992,16 @@ public class HeapLeaks {
 
     static boolean in(String s, String[] list) { for (var l : list) if (s.startsWith(l)) return true; return s.indexOf('.') < 0; }
 
+    /** Fabric API is a mod on Forge and NeoForge, the rest of net.fabricmc is not */
+    static boolean inGame(String cls) { return in(cls, GAME) && !cls.startsWith("net.fabricmc.fabric."); }
+
     /** 2: the field belongs to a mod, also when a mixin added it to a game class. 1: to the game. 0: to a library or an array */
     int owner(Ref r) {
         if (r.declared == null) return 0;
         String c = className(r.declared.id), f = string(r.nameId);
         if (in(c, LIBRARIES)) return 0;
-        if (!in(c, GAME)) return 2;
+        if (!inGame(c) || mixinOf(r) != null) return 2;
+        // Without a list of the fields that mixins added there is only the name to go by
         return f.indexOf('$') > 0 && !f.startsWith("this$") && !f.startsWith("val$") && !f.startsWith("arg$") ? 2 : 1;
     }
 
@@ -1000,7 +1010,7 @@ public class HeapLeaks {
         int k = kinds.i4(4L * i);
         if (k < 0) return false;
         var c = className(classList.get(k).id);
-        if (!in(c, LIBRARIES) && !in(c, GAME) && !c.endsWith("[]") && !c.startsWith("[") && instances[k] == 1) return true;
+        if (!in(c, LIBRARIES) && !inGame(c) && !c.endsWith("[]") && !c.startsWith("[") && instances[k] == 1) return true;
         for (int r = (int) rootsOf.get(i + 1L); r >= 0; r = prevRoot[r])
             if (rootA.a[r] != 0 && extendsFrom(classList.get(k), classes.get(rootA.a[r]))) return true;
         return false;
@@ -1149,6 +1159,19 @@ public class HeapLeaks {
         }
     }
 
+    final Map<String, String> mixinFields = new HashMap<>(); // full.Name.field that a mixin added -> class of the mixin
+
+    /** @param file lines of "full.Name.field=full.name.of.Mixin", with the names that the game runs with */
+    void readMixins(Path file) throws IOException {
+        for (var line : Files.readAllLines(file)) {
+            int cut = line.indexOf('=');
+            if (cut > 0) mixinFields.put(line.substring(0, cut), line.substring(cut + 1));
+        }
+    }
+
+    /** The mixin that added the field, or null. Its raw name, a field of the game can have the same readable name */
+    String mixinOf(Ref r) { return r.declared == null ? null : mixinFields.get(className(r.declared.id) + "." + rawString(r.nameId)); }
+
     /** The module of a class, or of the elements of an array. Empty when it is not known */
     String module(String cls) {
         int start = 0;
@@ -1158,20 +1181,28 @@ public class HeapLeaks {
         return end < start ? "" : shortModule(modules.getOrDefault(cls.substring(start, end), ""));
     }
 
-    /** Fields that a mixin added to a class of the game belong to a mod, their names usually start with its id: gtceu$orePlacer */
+    /** Fields that a mixin added belong to the mod of the mixin, not to the one of the class */
     String module(Ref r) {
-        var module = module(name(r.holder));
-        return owner(r) == 2 && in(className(r.declared.id), GAME) ? mixinModule(string(r.nameId), module) : module;
+        var mixin = mixinOf(r);
+        if (mixin == null && (owner(r) != 2 || !inGame(className(r.declared.id)))) return module(name(r.holder));
+        return mixinModule(mixin, string(r.nameId), module(className(r.declared.id)));
     }
 
-    String mixinModule(String field, String target) {
-        var mod = field.substring(0, field.indexOf('$')) + "@";
-        return modules.values().stream().filter(m -> m.startsWith(mod)).findFirst().orElse("unknown mod") + ", mixin" + (target.isEmpty() ? "" : " in " + target);
+    /** Without the mixin, the name of the field usually starts with the id of the mod: gtceu$orePlacer */
+    String mixinModule(String mixin, String field, String target) {
+        var mod = mixin == null ? "" : module(mixin);
+        if (mod.isEmpty() && field.indexOf('$') > 0) {
+            var prefix = field.substring(0, field.indexOf('$')) + "@";
+            mod = modules.values().stream().filter(m -> m.startsWith(prefix)).findFirst().orElse("");
+        }
+        return (mod.isEmpty() ? "unknown mod" : mod) + ", mixin" + (target.isEmpty() ? "" : " in " + target);
     }
 
     String rootModule(String root) {
         // STATIC full.Name.field, or ROOT kind full.Name
-        return module(root.startsWith("STATIC ") ? root.substring(7, root.lastIndexOf('.')) : root.substring(root.lastIndexOf(' ') + 1));
+        if (!root.startsWith("STATIC ")) return module(root.substring(root.lastIndexOf(' ') + 1));
+        String field = root.substring(7), cls = field.substring(0, field.lastIndexOf('.')), mixin = mixinFields.get(field);
+        return mixin == null ? module(cls) : mixinModule(mixin, field.substring(cls.length() + 1), module(cls));
     }
 
     /** All modules of Java have the version of Java */
@@ -1226,6 +1257,24 @@ public class HeapLeaks {
         return root.substring(5, space) + " root, " + readable(root.substring(space + 1));
     }
 
+    /** YAML for programs that read the report, it has to be the first thing in the file */
+    void frontMatter(PrintStream out, Map<String, String> info, int leaked) {
+        out.println("---\nreport_type: alltheleaks");
+        if (info.containsKey("Minecraft")) out.println("minecraft_version: " + yaml(info.get("Minecraft")));
+        for (var loader : List.of("Forge", "NeoForge")) {
+            if (!info.containsKey(loader)) continue;
+            out.println("mod_loader: " + yaml(loader) + "\nmod_loader_version: " + yaml(info.get(loader)));
+            break;
+        }
+        out.println("leaked_objects: " + leaked + "\nsuspects: " + fixList.size() + "\n---\n");
+    }
+
+    /** In quotes, or a version such as 1.20 would be a number */
+    static String yaml(String s) {
+        return '"' + s.replace("\\", "\\\\").replace("\"", "\\\"")
+                .replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t") + '"';
+    }
+
     /**
      * A code block with one reference in each line, and the module of its class behind it. Those inside of collections
      * share a line, they are never the cause
@@ -1262,6 +1311,7 @@ public class HeapLeaks {
 
     void writeReport(PrintStream out, Map<String, String> info, Path histogram, Path previous) throws IOException {
         int leaked = leakedCount.values().stream().mapToInt(i -> i).sum();
+        frontMatter(out, info, leaked);
         out.println("# AllTheLeaks report\n");
         if (!info.isEmpty()) {
             out.println("| " + String.join(" | ", info.keySet()) + " |");
@@ -1384,7 +1434,7 @@ public class HeapLeaks {
         Path dump = Path.of(a[1]), dir = Path.of(a[2]);
         int threads = Math.min(4, Runtime.getRuntime().availableProcessors());
         boolean delete = false;
-        Path names = null, histogram = null, previous = null, modules = null;
+        Path names = null, histogram = null, previous = null, modules = null, mixins = null;
         var info = new LinkedHashMap<String, String>();
         for (int i = 4; i < a.length; i++) switch (a[i]) {
             case "--threads" -> threads = Integer.parseInt(a[++i]);
@@ -1393,6 +1443,7 @@ public class HeapLeaks {
             case "--histogram" -> histogram = Path.of(a[++i]);
             case "--previous" -> previous = Path.of(a[++i]);
             case "--modules" -> modules = Path.of(a[++i]);
+            case "--mixins" -> mixins = Path.of(a[++i]);
             case "--info" -> {
                 var pair = a[++i].split("=", 2);
                 info.put(pair[0], pair[1]);
@@ -1405,6 +1456,7 @@ public class HeapLeaks {
             x = new HeapLeaks(dump, dir);
             if (names != null) x.readNames(names);
             if (modules != null) x.readModules(modules);
+            if (mixins != null) x.readMixins(mixins);
             x.index(threads);
             x.query(null, List.of(), true, 0, 60);
             x.query(null, List.of(), false, 0, 60);

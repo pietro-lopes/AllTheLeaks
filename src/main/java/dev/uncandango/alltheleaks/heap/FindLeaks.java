@@ -21,6 +21,12 @@ import net.minecraft.server.MinecraftServer;
 import net.neoforged.fml.ModList;
 //?}
 
+import org.objectweb.asm.ClassReader;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+import org.spongepowered.asm.mixin.transformer.Config;
+import org.spongepowered.asm.util.Annotations;
+
 import javax.management.JMException;
 import javax.management.ObjectName;
 import java.io.IOException;
@@ -56,7 +62,7 @@ public final class FindLeaks {
     private static final AtomicBoolean RUNNING = new AtomicBoolean();
     private static final String DUMP = "temporary.hprof", INDEX = "temporary-index";
     private static final String KEPT_DUMP = "heap.hprof", KEPT_INDEX = "index";
-    private static final String HISTOGRAM = "class_histogram.txt", LOG = "process.log", MODULES = "modules.txt", REPORT = "report.md";
+    private static final String HISTOGRAM = "class_histogram.txt", LOG = "process.log", MODULES = "modules.txt", MIXINS = "mixins.txt", REPORT = "report.md";
     private static final long MAX_MEMORY = 4096; // MB
     // The viewer renders the Markdown of a paste, pastes.dev only shows its source
     private static final String UPLOAD = "https://api.pastes.dev/post", VIEWER = "https://mods.uncandango.dev/pastes/";
@@ -357,13 +363,16 @@ public final class FindLeaks {
         }
         var modules = dir.resolve(MODULES);
         Files.write(modules, modules());
-        command.addAll(List.of("--modules", modules.toString()));
+        var mixins = dir.resolve(MIXINS);
+        Files.write(mixins, mixinFields());
+        command.addAll(List.of("--modules", modules.toString(), "--mixins", mixins.toString()));
         info().forEach((name, value) -> command.addAll(List.of("--info", name + "=" + value)));
         if (Files.exists(names())) command.addAll(List.of("--names", names().toString()));
         try {
             return new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(dir.resolve(LOG).toFile()).start().waitFor();
         } finally {
             Files.delete(modules);
+            Files.delete(mixins);
             HeapLeaks.delete(pack);
             for (var p = pack.getParent(); !p.equals(dir); p = p.getParent()) Files.delete(p);
         }
@@ -387,6 +396,41 @@ public final class FindLeaks {
             }
         }
         return found.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue()).toList();
+    }
+
+    /**
+     * Lines of full.Name.field=full.name.of.Mixin, for the fields that mixins added. Not all mods put their id in the name,
+     * and a missing SRG name is no proof on 1.20.1, as Forge adds fields too
+     */
+    private static List<String> mixinFields() {
+        var found = new ArrayList<String>();
+        try {
+            // Mixins.getConfigs() only has the ones that are not loaded yet
+            var configs = Config.class.getDeclaredField("allConfigs");
+            configs.setAccessible(true);
+            for (var config : ((Map<?, ?>) configs.get(null)).values()) {
+                // Target class -> its mixins. The public getAppliedMixins() of a target is always empty, Mixin fills in the
+                // one of the mixin class
+                var mixinConfig = ((Config) config).getConfig();
+                var mapping = mixinConfig.getClass().getDeclaredField("mixinMapping");
+                mapping.setAccessible(true);
+                for (var entry : ((Map<?, ?>) mapping.get(mixinConfig)).entrySet()) {
+                    for (var each : (Iterable<?>) entry.getValue()) {
+                        var mixin = (IMixinInfo) each;
+                        for (var field : mixin.getClassNode(ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG).fields) {
+                            // A shadow is a field that was already there
+                            if (Annotations.getVisible(field, Shadow.class) == null && Annotations.getInvisible(field, Shadow.class) == null)
+                                found.add(entry.getKey().toString().replace('/', '.') + "." + field.name + "=" + mixin.getClassName());
+                        }
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            // Internals of Mixin, and the game still runs. The report is only less exact
+            AllTheLeaks.LOGGER.warn("Failed to get all the fields that mixins added", e);
+        }
+        AllTheLeaks.LOGGER.info("Find leaks: mixins added {} fields", found.size());
+        return found;
     }
 
     /** The table at the top of the report. It gets public, so nothing about the player or the computer */
