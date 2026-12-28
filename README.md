@@ -36,8 +36,7 @@ active version.
 - `src/main/` contains common code and [Stonecutter conditions](https://stonecutter.kikugie.dev/wiki/v2/guides/start/comment-overview).
 - `src/neoforge/java/` contains code shared by both NeoForge versions.
 - `versions/<version>/src/main/` contains the remaining loader or version
-  code, mixin configuration and metadata. The 1.20.1 `refactor/` directory
-  remains outside the Java source set, as in the original project.
+  code, mixin configuration and metadata.
 
 Put each class in only one source directory per target. Keep version
 properties and build scripts in each target's version directory.

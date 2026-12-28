@@ -2,6 +2,9 @@ package dev.uncandango.alltheleaks.utils;
 
 import com.google.common.collect.Maps;
 import dev.uncandango.alltheleaks.AllTheLeaks;
+//? if <=1.20.1 {
+/*import net.minecraftforge.fml.loading.FMLEnvironment;
+*///?}
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.invoke.MethodHandle;
@@ -15,6 +18,12 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 public class ReflectionHelper {
+	//? if <=1.20.1 {
+	/*// Whether Minecraft members have obfuscated names. FMLEnvironment.production is not enough, the dev runs with
+	// -Dproduction still use the readable names
+	public static final boolean SRG_NAMES = "srg".equals(FMLEnvironment.naming);
+
+	*///?}
 	public static final MethodHandles.Lookup LOOKUP = MethodHandles.lookup();
 	public static final Map<Class<?>, MethodHandles.Lookup> PRIVATE_LOOKUP = Maps.newHashMap();
 
@@ -111,6 +120,11 @@ public class ReflectionHelper {
 			}
 		}
 		throw new RuntimeException("Sub class not found!");
+	}
+
+	@SuppressWarnings("unchecked")
+	public static <T> T cast(Object o) {
+		return (T) o;
 	}
 
 	public static Object getFieldValue(VarHandle handle) {

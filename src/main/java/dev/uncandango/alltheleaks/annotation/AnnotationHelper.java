@@ -7,7 +7,6 @@ import dev.uncandango.alltheleaks.utils.ReflectionHelper;
 /*import net.minecraftforge.forgespi.language.ModFileScanData;
 *///?} else {
 import net.neoforged.neoforgespi.language.ModFileScanData;
-import org.apache.logging.log4j.util.Cast;
 //?}
 
 import java.lang.reflect.Method;
@@ -23,11 +22,7 @@ public class AnnotationHelper {
 	public static <T> T getValue(ModFileScanData.AnnotationData annotation, String fieldName) {
 		Class<?> annotationClass = ReflectionHelper.getClass(annotation.annotationType().getClassName());
 		Object defaultValue = getDefaultValue(annotationClass, fieldName);
-		//? if <=1.20.1 {
-		/*return ReflectionHelper.cast(annotation.annotationData().getOrDefault(fieldName, defaultValue));
-		*///?} else {
-		return Cast.cast(annotation.annotationData().getOrDefault(fieldName, defaultValue));
-		//?}
+		return ReflectionHelper.cast(annotation.annotationData().getOrDefault(fieldName, defaultValue));
 	}
 
 	private static Object getDefaultValue(Class<?> annotation, String fieldName) {
