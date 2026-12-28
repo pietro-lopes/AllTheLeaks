@@ -4,7 +4,7 @@ import com.google.common.base.Stopwatch;
 import com.google.common.collect.HashMultimap;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import net.minecraft.client.player.LocalPlayer;
-//? if <=1.20.1 {
+//? if forge {
 /*import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;

@@ -3,7 +3,7 @@ package dev.uncandango.alltheleaks.leaks.client.mods.minecraft;
 import dev.uncandango.alltheleaks.annotation.Issue;
 import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import net.minecraft.client.Minecraft;
-//? if <=1.20.1 {
+//? if forge {
 /*import net.minecraftforge.common.MinecraftForge;
 *///?} else {
 import net.neoforged.neoforge.common.NeoForge;
@@ -17,7 +17,7 @@ import net.neoforged.neoforge.common.NeoForge;
 //?}
 public class UntrackedIssue001 {
     public UntrackedIssue001() {
-        //? if <=1.20.1 {
+        //? if forge {
         /*var gameBus = MinecraftForge.EVENT_BUS;
         *///?} else {
         var gameBus = NeoForge.EVENT_BUS;

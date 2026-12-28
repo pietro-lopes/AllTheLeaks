@@ -24,7 +24,7 @@ public class UntrackedIssue002 {
     public static final VarHandle EMF$HELDITERATION;
 
     public UntrackedIssue002() {
-        //? if <=1.20.1 {
+        //? if forge {
         /^var gameBus = MinecraftForge.EVENT_BUS;
         ^///?} else {
         var gameBus = NeoForge.EVENT_BUS;

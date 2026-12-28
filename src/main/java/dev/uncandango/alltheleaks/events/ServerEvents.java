@@ -6,7 +6,7 @@ import dev.uncandango.alltheleaks.config.ATLProperties;
 import dev.uncandango.alltheleaks.diag.server.mods.minecraft.DebugThreadsHooks;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor;
 import dev.uncandango.alltheleaks.report.ReportManager;
-//? if <=1.20.1 {
+//? if forge {
 /*import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;

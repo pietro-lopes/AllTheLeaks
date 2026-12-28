@@ -18,7 +18,7 @@ import java.lang.invoke.MethodType;
 @Issue(modId = "watut", versionRange = "*", description = "Updates level at `CustomParticleEngine` on client level update")
 public class UntrackedIssue001 {
     public UntrackedIssue001() {
-        //? if <=1.20.1 {
+        //? if forge {
         /^var gameBus = MinecraftForge.EVENT_BUS;
         ^///?} else {
         var gameBus = NeoForge.EVENT_BUS;

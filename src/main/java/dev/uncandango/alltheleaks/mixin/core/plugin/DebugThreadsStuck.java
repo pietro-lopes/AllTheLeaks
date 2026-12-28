@@ -6,7 +6,7 @@ import com.google.gson.JsonObject;
 import dev.uncandango.alltheleaks.diag.server.mods.minecraft.DebugThreadsHooks;
 import jdk.jfr.consumer.RecordedEvent;
 import jdk.jfr.consumer.RecordingStream;
-//? if <=1.20.1 {
+//? if forge {
 /*import net.minecraftforge.fml.loading.FMLPaths;
 *///?} else {
 import net.neoforged.fml.loading.FMLPaths;

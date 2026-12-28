@@ -41,7 +41,7 @@ public class UntrackedIssue001 {
     //?}
 
     public UntrackedIssue001() {
-        //? if <=1.20.1 {
+        //? if forge {
         /*var gameBus = MinecraftForge.EVENT_BUS;
         *///?} else {
         var gameBus = NeoForge.EVENT_BUS;

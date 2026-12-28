@@ -6,7 +6,7 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import jdk.jfr.consumer.RecordedClass;
 import jdk.jfr.consumer.RecordedEvent;
 import jdk.jfr.consumer.RecordedStackTrace;
-//? if <=1.20.1 {
+//? if forge {
 /*import net.minecraftforge.fml.ModList;
 *///?} else {
 import net.neoforged.fml.ModList;

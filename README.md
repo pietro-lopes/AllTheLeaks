@@ -34,7 +34,8 @@ in shared files. Building an individual target works independently of the
 active version.
 
 - `src/main/` contains common code and [Stonecutter conditions](https://stonecutter.kikugie.dev/wiki/v2/guides/start/comment-overview).
-- `src/neoforge/java/` contains code shared by both NeoForge versions.
+  Use `forge` and `neoforge` for differences between the loaders, like `//? if forge {`, and versions for the rest.
+- `src/neoforge/java/` contains code shared by both NeoForge versions, also with conditions.
 - `versions/<version>/src/main/` contains the remaining loader or version
   code, mixin configuration and metadata.
 

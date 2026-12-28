@@ -21,7 +21,8 @@ version = modVersion
 group = modGroupId
 
 sourceSets.named("main") {
-    java.srcDir(rootProject.file("src/neoforge/java"))
+    // Relative to this version, so Stonecutter adds src/neoforge/java of the root project and processes it
+    java.srcDir("src/neoforge/java")
     resources {
         srcDir("src/generated/resources")
         exclude("src/generated/**/.cache")

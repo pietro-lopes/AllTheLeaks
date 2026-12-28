@@ -2,7 +2,7 @@ package dev.uncandango.alltheleaks.utils;
 
 import com.google.common.collect.Maps;
 import dev.uncandango.alltheleaks.AllTheLeaks;
-//? if <=1.20.1 {
+//? if forge {
 /*import net.minecraftforge.fml.loading.FMLEnvironment;
 *///?}
 import org.jetbrains.annotations.Nullable;
@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 public class ReflectionHelper {
-	//? if <=1.20.1 {
+	//? if forge {
 	/*// Whether Minecraft members have obfuscated names. FMLEnvironment.production is not enough, the dev runs with
 	// -Dproduction still use the readable names
 	public static final boolean SRG_NAMES = "srg".equals(FMLEnvironment.naming);

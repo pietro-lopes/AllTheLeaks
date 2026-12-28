@@ -18,7 +18,7 @@ import net.minecraft.network.chat.Component;
 *///?} else {
 import net.minecraft.util.Util;
 //?}
-//? if <=1.20.1 {
+//? if forge {
 /*import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.server.ServerLifecycleHooks;

@@ -15,7 +15,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-//? if <=1.20.1 {
+//? if forge {
 /*import net.minecraftforge.fml.ModList;
 *///?} else {
 import net.neoforged.fml.ModList;
@@ -437,7 +437,7 @@ public final class FindLeaks {
     private static Map<String, String> info() {
         var info = new LinkedHashMap<String, String>();
         info.put("Minecraft", version("minecraft"));
-        //? if <=1.20.1 {
+        //? if forge {
         /*info.put("Forge", version("forge"));
         *///?} else {
         info.put("NeoForge", version("neoforge"));

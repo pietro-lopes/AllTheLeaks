@@ -3,7 +3,7 @@ package dev.uncandango.alltheleaks.mixin;
 import com.google.common.base.Stopwatch;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import net.minecraft.client.multiplayer.ClientLevel;
-//? if <=1.20.1 {
+//? if forge {
 /*import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;

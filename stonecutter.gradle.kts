@@ -5,3 +5,8 @@ plugins {
 }
 
 stonecutter active "26.1.2"
+
+// For conditions about the loader and not the Minecraft version, like "//? if forge {"
+stonecutter parameters {
+    constants.match(node.project.property("loader") as String, "forge", "neoforge")
+}

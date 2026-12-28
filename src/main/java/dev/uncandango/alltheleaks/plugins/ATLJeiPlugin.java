@@ -7,7 +7,7 @@ import mezz.jei.api.JeiPlugin;
 *///?} else {
 import net.minecraft.resources.Identifier;
 //?}
-//? if <=1.20.1 {
+//? if forge {
 /*import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.Event;
 *///?} else {
@@ -32,7 +32,7 @@ public class ATLJeiPlugin implements IModPlugin {
 
     @Override
     public void onRuntimeUnavailable() {
-        //? if <=1.20.1 {
+        //? if forge {
         /*MinecraftForge.EVENT_BUS.post(new RuntimeUnavailableEvent());
         *///?} else {
         NeoForge.EVENT_BUS.post(new RuntimeUnavailableEvent());

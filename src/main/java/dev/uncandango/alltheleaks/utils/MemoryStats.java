@@ -8,7 +8,7 @@ import dev.uncandango.alltheleaks.api.windows.PsApi;
 *///?} else {
 import net.minecraft.util.Util;
 //?}
-//? if <=1.20.1 {
+//? if forge {
 /*import net.minecraftforge.fml.loading.FMLEnvironment;
 *///?} else {
 import net.neoforged.fml.loading.FMLEnvironment;
