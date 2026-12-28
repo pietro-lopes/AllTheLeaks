@@ -22,7 +22,6 @@ public class ATLProperties {
     private static ATLProperties INSTANCE;
     private static JsonObject properties;
     public boolean ingredientDedupe;
-    public boolean debugItemStackModifications;
     public boolean debugNativeImage;
     public boolean disableSearchTree;
     public int logIntervalInMinutes;
@@ -66,7 +65,6 @@ public class ATLProperties {
     private static JsonObject getDefaultProperties() {
         var properties = new JsonObject();
         properties.addProperty("ingredientDedupe", false);
-        properties.addProperty("debugItemStackModifications", false);
         properties.addProperty("version", 1);
         properties.addProperty("debugNativeImage", false);
         properties.addProperty("disableSearchTree", false);
@@ -97,8 +95,6 @@ public class ATLProperties {
             } else {
                 this.ingredientDedupe = GsonHelper.getAsBoolean(properties, "ingredientDedupe", false);
             }
-            this.debugItemStackModifications = GsonHelper.getAsBoolean(properties, "debugItemStackModifications",
-                    false);
             this.debugNativeImage = GsonHelper.getAsBoolean(properties, "debugNativeImage", false);
             this.disableSearchTree = GsonHelper.getAsBoolean(properties, "disableSearchTree", false);
             this.logIntervalInMinutes = GsonHelper.getAsInt(properties, "logIntervalInMinutes", 10);

@@ -25,7 +25,6 @@ public class ATLProperties {
     public boolean preventSearchIgnoredItems;
     public boolean ingredientDedupe;
     public boolean resourceLocationDedupe;
-    public boolean debugItemStackModifications;
     public int logIntervalInMinutes;
     public boolean showSummaryOnDebugScreen;
     public int memoryUsageWarningPercentage;
@@ -51,7 +50,6 @@ public class ATLProperties {
         properties.addProperty("preventSearchIgnoredItems", false);
         properties.addProperty("ingredientDedupe", false);
         properties.addProperty("resourceLocationDedupe", false);
-        properties.addProperty("debugItemStackModifications", false);
         properties.addProperty("logIntervalInMinutes", 10);
         properties.addProperty("showSummaryOnDebugScreen", true);
         properties.addProperty("memoryUsageWarningPercentage", 90);
@@ -70,8 +68,6 @@ public class ATLProperties {
             properties = GSON.fromJson(reader, JsonObject.class);
             this.preventSearchIgnoredItems = GsonHelper.getAsBoolean(properties, "preventSearchIgnoredItems", false);
             this.ingredientDedupe = GsonHelper.getAsBoolean(properties, "ingredientDedupe", false);
-            this.debugItemStackModifications = GsonHelper.getAsBoolean(properties, "debugItemStackModifications",
-                    false);
             this.resourceLocationDedupe = GsonHelper.getAsBoolean(properties, "resourceLocationDedupe", false);
             this.logIntervalInMinutes = GsonHelper.getAsInt(properties, "logIntervalInMinutes", 10);
             this.showSummaryOnDebugScreen = GsonHelper.getAsBoolean(properties, "showSummaryOnDebugScreen", true);

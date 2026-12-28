@@ -21,7 +21,6 @@ public class ATLProperties {
     private static final JsonObject defaultProperties = getDefaultProperties();
     private static ATLProperties INSTANCE;
     private static JsonObject properties;
-    public boolean debugItemStackModifications;
     public boolean debugNativeImage;
     public int logIntervalInMinutes;
     public boolean showSummaryOnDebugScreen;
@@ -61,7 +60,6 @@ public class ATLProperties {
 
     private static JsonObject getDefaultProperties() {
         var properties = new JsonObject();
-        properties.addProperty("debugItemStackModifications", false);
         properties.addProperty("version", 1);
         properties.addProperty("debugNativeImage", false);
         properties.addProperty("logIntervalInMinutes", 10);
@@ -82,8 +80,6 @@ public class ATLProperties {
         try (var reader = Files.newBufferedReader(path)) {
             properties = GSON.fromJson(reader, JsonObject.class);
             version = GsonHelper.getAsInt(properties, "version", 0);
-            this.debugItemStackModifications = GsonHelper.getAsBoolean(properties, "debugItemStackModifications",
-                    false);
             this.debugNativeImage = GsonHelper.getAsBoolean(properties, "debugNativeImage", false);
             this.logIntervalInMinutes = GsonHelper.getAsInt(properties, "logIntervalInMinutes", 10);
             this.showSummaryOnDebugScreen = GsonHelper.getAsBoolean(properties, "showSummaryOnDebugScreen", true);
