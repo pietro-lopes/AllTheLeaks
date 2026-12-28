@@ -1,11 +1,7 @@
 package dev.uncandango.alltheleaks.events;
 
 import dev.uncandango.alltheleaks.AllTheLeaks;
-import dev.uncandango.alltheleaks.commands.ATLCommands;
 import dev.uncandango.alltheleaks.config.ATLProperties;
-import dev.uncandango.alltheleaks.exceptions.ATLIllegalState;
-import dev.uncandango.alltheleaks.exceptions.ATLUnsupportedOperation;
-import dev.uncandango.alltheleaks.feature.common.mods.minecraft.IngredientDedupe;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.SaveWithLoadedChunks;
 import dev.uncandango.alltheleaks.leaks.IssueManager;
@@ -13,32 +9,37 @@ import dev.uncandango.alltheleaks.mixin.Trackable;
 import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import dev.uncandango.alltheleaks.report.ReportManager;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
+//? if <=1.21.1 {
+/*import dev.uncandango.alltheleaks.exceptions.ATLUnsupportedOperation;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.world.level.block.Block;
-import net.neoforged.bus.api.EventPriority;
+*///?} else {
+import net.minecraft.util.Util;
+//?}
+//? if forge {
+/*import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.CrashReportCallables;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.server.ServerLifecycleHooks;
+*///?} else {
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.CrashReportCallables;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.fml.event.lifecycle.InterModProcessEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.level.ChunkEvent;
-import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.event.server.ServerStoppingEvent;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+//?}
+//? if 1.21.1 {
+/*import net.neoforged.neoforge.server.ServerLifecycleHooks;
+*///?}
 import org.spongepowered.asm.logging.ILogger;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.throwables.ClassAlreadyLoadedException;
@@ -48,37 +49,53 @@ import org.spongepowered.asm.util.perf.Profiler;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodType;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
 
+// Events of the mod bus, the ones of the game bus are in CommonEvents
+//? if <=1.20.1 {
+/*@Mod.EventBusSubscriber(modid = AllTheLeaks.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
+*///?} else {
 @EventBusSubscriber(modid = AllTheLeaks.MOD_ID)
-public class CommonEvents {
+//?}
+public class ModEvents {
 
+    //? if forge {
+    /*@SubscribeEvent
+    public static void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(SaveWithLoadedChunks::registerChunkLoader);
+        event.enqueueWork(IssueManager::initiateIssues);
+    }
+    *///?} else {
     @SubscribeEvent
     public static void commonSetup(InterModProcessEvent event) {
         event.enqueueWork(IssueManager::initiateIssues);
     }
 
     @SubscribeEvent
+    public static void registerChunkLoader(RegisterTicketControllersEvent event) {
+        event.register(SaveWithLoadedChunks.ATL_CHUNKLOADER);
+    }
+    //?}
+
+    @SubscribeEvent
     public static void onModLoadComplete(FMLLoadCompleteEvent event) {
         event.enqueueWork(() -> {
-            if (ATLProperties.get().ingredientDedupe) {
+            //? if <=1.21.1 {
+            /*if (ATLProperties.get().ingredientDedupe) {
                 ReportManager.registerTask("ingame_ingredient_dedupe_errors", 300,
-                        CommonEvents::reportIngameIngredientDedupeErrors);
+                        ModEvents::reportIngameIngredientDedupeErrors);
             }
+            *///?}
             ReportManager.registerTask("clear_memory_leak_map", 6000, Trackable::clearNullReferences);
-            if (FMLEnvironment.dist.isClient()) {
-                ReportManager.registerTask("clear_updateable_level_refs", 6000, UpdateableLevel::clearNullReferences);
-            }
-            CrashReportCallables.registerCrashCallable("AllTheLeaks", CommonEvents::generateReportForCrashReport);
+            CrashReportCallables.registerCrashCallable("AllTheLeaks", ModEvents::generateReportForCrashReport);
             var logIntervalInTicks = ATLProperties.get().logIntervalInMinutes * 60 * 20;
             ReportManager.registerTask("passive_memory_leak_report", logIntervalInTicks,
                     () -> MemoryMonitor.logFullSummary(AllTheLeaks.LOGGER::info));
-            if (FMLEnvironment.dist.isClient()) {
+            if (isClient()) {
+                ReportManager.registerTask("clear_updateable_level_refs", 6000, UpdateableLevel::clearNullReferences);
                 ReportManager.registerTask("update_leak_summary", 100, MemoryMonitor::updateLeakSummary,
-                        () -> Minecraft.getInstance().getDebugOverlay().showDebugScreen());
+                        ClientEvents::isDebugScreenOpen);
             }
 
             if (ATLProperties.get().memoryUsageWarningPercentage > 0) {
@@ -86,9 +103,18 @@ public class CommonEvents {
             }
 
             if (AllTheLeaks.INDEV) {
+                AllTheLeaks.LOGGER.info("Dev args is ON");
                 auditMyMixinsOnly();
             }
         });
+    }
+
+    private static boolean isClient() {
+        //? if <=1.21.1 {
+        /*return FMLEnvironment.dist.isClient();
+        *///?} else {
+        return FMLEnvironment.getDist().isClient();
+        //?}
     }
 
     private static void auditMyMixinsOnly() {
@@ -97,7 +123,7 @@ public class CommonEvents {
                     .getClass("org.spongepowered.asm.mixin.transformer.MixinConfig");
             MethodHandle unhandledMixinsMH = ReflectionHelper.getMethodFromClass(MIXIN_CONFIG_CLASS,
                     "getUnhandledTargets", MethodType.methodType(Set.class), false);
-            var config = Config.create("alltheleaks.mixins.json", MixinEnvironment.getCurrentEnvironment(), null);
+            var config = Config.create("alltheleaks.mixins.json", MixinEnvironment.getCurrentEnvironment());
             Set<String> unhandled = (Set<String>) unhandledMixinsMH.invoke(config.getConfig());
             var unhandledCopy = new HashSet<>(unhandled);
             ILogger auditLogger = MixinService.getService().getLogger("mixin.audit");
@@ -125,7 +151,8 @@ public class CommonEvents {
         }
     }
 
-    private static final ClickEvent LINK_TO_REPORT = new ClickEvent(ClickEvent.Action.OPEN_URL,
+    //? if <=1.21.1 {
+    /*private static final ClickEvent LINK_TO_REPORT = new ClickEvent(ClickEvent.Action.OPEN_URL,
             "https://github.com/pietro-lopes/AllTheLeaks/issues/5");
     private static final HoverEvent HOVER_LINK = new HoverEvent(HoverEvent.Action.SHOW_TEXT,
             Component.literal("Click here").withStyle(ChatFormatting.GREEN));
@@ -133,7 +160,7 @@ public class CommonEvents {
             style -> style.withClickEvent(LINK_TO_REPORT).withHoverEvent(HOVER_LINK).withColor(ChatFormatting.GREEN));
 
     private static void reportIngameIngredientDedupeErrors() {
-        if (FMLEnvironment.dist.isClient()) {
+        if (isClient()) {
             var player = Minecraft.getInstance().player;
             if (player != null) {
                 var count = ATLUnsupportedOperation.getUnreportedErrorCount();
@@ -156,6 +183,7 @@ public class CommonEvents {
             }
         }
     }
+    *///?}
 
     private static String generateReportForCrashReport() {
         ReportManager.crashReports++;
@@ -166,9 +194,11 @@ public class CommonEvents {
         // if (ReportManager.crashReports % 2 == 0) MemoryMonitor.dumpHeap();
         var sb = new StringBuilder();
         sb.append("\n");
-        if (ATLProperties.get().ingredientDedupe) {
+        //? if <=1.21.1 {
+        /*if (ATLProperties.get().ingredientDedupe) {
             sb.append("\t\tIngredient Dedupe Errors: ").append(ATLUnsupportedOperation.getErrorCount()).append("\n");
         }
+        *///?}
 
         sb.append("\t\tEvents:\n");
         MemoryMonitor.getEventsSummary().forEach(line -> {
@@ -191,83 +221,5 @@ public class CommonEvents {
             });
         });
         return sb.toString();
-    }
-
-    @SubscribeEvent
-    public static void onShutdownServer(ServerStoppingEvent event) {
-        Trackable.startTracking(event.getServer());
-    }
-
-    @SubscribeEvent
-    public static void onClosedServer(ServerStoppedEvent event) {
-        MemoryMonitor.runExplicitGc();
-        Trackable.clearNullReferences();
-        MemoryMonitor.EventStatistics.SERVER_STOP.increment();
-    }
-
-    @SubscribeEvent
-    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        Trackable.startTracking(event.getEntity());
-        MemoryMonitor.EventStatistics.SERVER_PLAYER_LOGOUT.increment();
-    }
-
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onPlayerCloneLowest(PlayerEvent.Clone event) {
-        if (event.getOriginal().getRemovalReason() == null) {
-            if (ModList.get().isLoaded("playerrevive"))
-                return; // we skip if this mod is loaded
-            var error = new ATLIllegalState(ATLIllegalState.TYPE.NO_REMOVAL_REASON,
-                    "Cannot have null removal reason on Clone event!");
-            AllTheLeaks.LOGGER.warn(error.getMessage());
-        }
-    }
-
-    @SubscribeEvent
-    public static void onPlayerClone(PlayerEvent.Clone event) {
-        Trackable.startTracking(event.getOriginal());
-        MemoryMonitor.EventStatistics.SERVER_PLAYER_CLONE.increment();
-    }
-
-    @SubscribeEvent
-    public static void onUnloadChunk(ChunkEvent.Unload event) {
-        Trackable.startTracking(event.getChunk());
-    }
-
-    @SubscribeEvent
-    public static void onUnloadLevel(LevelEvent.Unload event) {
-        Trackable.startTracking(event.getLevel());
-    }
-
-    @SubscribeEvent
-    public static void registerCommonCommands(RegisterCommandsEvent event) {
-        ATLCommands.registerCommonCommands(event.getDispatcher(), event.getBuildContext());
-    }
-
-    @SubscribeEvent
-    public static void onReloadListener(AddReloadListenerEvent event) {
-        if (ATLProperties.get().ingredientDedupe) {
-            event.addListener(IngredientDedupe.getInstance());
-        }
-    }
-
-    @SubscribeEvent
-    public static void registerChunkLoader(RegisterTicketControllersEvent event) {
-        event.register(SaveWithLoadedChunks.ATL_CHUNKLOADER);
-    }
-
-    @SubscribeEvent
-    public static void onServerStart(ServerStartedEvent event) {
-        if (AllTheLeaks.INDEV) {
-            AllTheLeaks.LOGGER.info("Logging blockstate counts...");
-            Map<String, Long> blockStateCount = new HashMap<>();
-            for (var blockState : Block.BLOCK_STATE_REGISTRY) {
-                var modId = BuiltInRegistries.BLOCK.getKey(blockState.getBlock()).getNamespace();
-                blockStateCount.compute(modId, (k, v) -> v == null ? 1L : v + 1L);
-            }
-            var list = blockStateCount.entrySet().stream().sorted(Map.Entry.comparingByValue()).toList();
-            list.forEach(entry -> {
-                AllTheLeaks.LOGGER.info("Mod \"{}\" has {} blockstates.", entry.getKey(), entry.getValue());
-            });
-        }
     }
 }

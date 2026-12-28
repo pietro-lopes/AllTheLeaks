@@ -125,7 +125,7 @@ public class ClientEvents {
         }
     }
 
-    private static boolean isDebugScreenOpen() {
+    static boolean isDebugScreenOpen() {
         //? if <=1.20.1 {
         /*return Minecraft.getInstance().options.renderDebug;
         *///?} else {
