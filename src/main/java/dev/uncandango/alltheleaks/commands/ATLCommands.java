@@ -2,11 +2,9 @@ package dev.uncandango.alltheleaks.commands;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.datafixers.util.Pair;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.config.ATLProperties;
-import dev.uncandango.alltheleaks.diag.common.mods.minecraft.DebugChunkLoading;
 import dev.uncandango.alltheleaks.diag.common.mods.minecraft.DebugNativeImage;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.SaveWithLoadedChunks;
@@ -17,23 +15,41 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.dedicated.DedicatedServer;
+import net.minecraft.world.level.block.Block;
+//? if <=1.21.1 {
+/*import net.minecraft.resources.ResourceLocation;
+*///?} else {
+import net.minecraft.resources.Identifier;
+//?}
+//? if forge {
+/*import dev.uncandango.alltheleaks.diag.common.mods.minecraft.DumpIngredientDuplicates;
+import dev.uncandango.alltheleaks.feature.common.mods.minecraft.ClearLeakedLevelChunks;
+import dev.uncandango.alltheleaks.utils.ReflectionHelper;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.server.ServerLifecycleHooks;
+*///?} else {
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import dev.uncandango.alltheleaks.diag.common.mods.minecraft.DebugChunkLoading;
+import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
+//?}
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.embeddedt.modernfix.world.ThreadDumper;
 import org.jetbrains.annotations.Nullable;
@@ -48,12 +64,41 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 public final class ATLCommands {
+
+    private static boolean isGameMaster(CommandSourceStack source) {
+        //? if <=1.21.1 {
+        /*return source.hasPermission(2);
+        *///?} else {
+        // TODO: For review: CommandSourceStack.hasPermission(int) was replaced by
+        // PermissionCheck in 26.1.2.
+        return Commands.LEVEL_GAMEMASTERS.check(source.permissions());
+        //?}
+    }
+
+    //? if <=1.21.1 {
+    /*private static @Nullable ResourceLocation parseId(String id) {
+        return ResourceLocation.tryParse(id);
+    }
+
+    private static ResourceLocation getId(ResourceKey<?> key) {
+        return key.location();
+    }
+    *///?} else {
+    private static @Nullable Identifier parseId(String id) {
+        return Identifier.tryParse(id);
+    }
+
+    private static Identifier getId(ResourceKey<?> key) {
+        return key.identifier();
+    }
+    //?}
 
     public static void registerClientCommands(CommandDispatcher<CommandSourceStack> dispatcher,
             CommandBuildContext context) {
@@ -64,6 +109,10 @@ public final class ATLCommands {
                                         .executes(cmd -> runGc(cmd.getSource())))
                         .then(Commands.literal("clear_native_images")
                                 .executes(cmd -> clearNativeImages(cmd.getSource())))
+                        //? if forge {
+                        /*.then(Commands.literal("dump_ingredient_duplicates").requires(source -> AllTheLeaks.INDEV)
+                                .executes(cmd -> DumpIngredientDuplicates.execute(cmd.getSource())))
+                        *///?}
                         .then(
                                 Commands.literal("force_refresh")
                                         .executes(cmd -> forceRefresh(cmd.getSource(), true)))
@@ -107,6 +156,7 @@ public final class ATLCommands {
             CommandBuildContext context) {
         dispatcher.register(
                 Commands.literal("atl")
+                        //? if neoforge {
                         .then(
                                 Commands.literal("track_chunk")
                                         .requires(source -> ATLProperties.get().debugChunkLoading)
@@ -140,17 +190,20 @@ public final class ATLCommands {
                                                                                                                 .getDimension(
                                                                                                                         cmd,
                                                                                                                         "dimension")))))))
+                        //?}
                         .then(
                                 Commands.literal("place_all_block_entities")
                                         .requires(source -> AllTheLeaks.INDEV && source.getServer().isSingleplayer())
                                         .executes(cmd -> placeAllBes(cmd.getSource())))
                         .then(
-                                Commands.literal("backup_with_loaded_chunks").requires(
-                                        source -> source.getServer().isSingleplayer() || source.hasPermission(2))
+                                Commands.literal("backup_with_loaded_chunks")
+                                        .requires(source -> source.getServer().isSingleplayer()
+                                                || isGameMaster(source))
                                         .executes(cmd -> SaveWithLoadedChunks.saveWorld(cmd.getSource())))
                         .then(
-                                Commands.literal("load_chunks_from_backup").requires(
-                                        source -> source.getServer().isSingleplayer() || source.hasPermission(2))
+                                Commands.literal("load_chunks_from_backup")
+                                        .requires(source -> source.getServer().isSingleplayer()
+                                                || isGameMaster(source))
                                         .executes(
                                                 cmd -> SaveWithLoadedChunks.loadChunksFromSaveFile(cmd.getSource()))));
     }
@@ -164,11 +217,11 @@ public final class ATLCommands {
                                         .executes(cmd -> runGc(cmd.getSource())))
                         .then(
                                 Commands.literal("force_refresh")
-                                        .executes(
-                                                cmd -> forceRefresh(cmd.getSource(), cmd.getSource().hasPermission(2))))
+                                        .executes(cmd -> forceRefresh(cmd.getSource(),
+                                                isGameMaster(cmd.getSource()))))
                         .then(
                                 Commands.literal("find_leaks")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(ATLCommands::isGameMaster)
                                         .executes(cmd -> findLeaksOnServer(cmd.getSource(), true, false))
                                         .then(Commands.literal("confirm")
                                                 .executes(cmd -> findLeaksOnServer(cmd.getSource(), true, true)))
@@ -179,11 +232,11 @@ public final class ATLCommands {
                                                                 true)))))
                         .then(
                                 Commands.literal("prune_dumps")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(ATLCommands::isGameMaster)
                                         .executes(cmd -> FindLeaks.prune(cmd.getSource(), cmd.getSource().getServer())))
                         .then(
                                 Commands.literal("upload_report")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(ATLCommands::isGameMaster)
                                         .then(FindLeaks.reportArgument(CommandSourceStack::getServer)))
                         .then(
                                 Commands.literal("reset_statistics")
@@ -194,7 +247,7 @@ public final class ATLCommands {
     }
 
     private static int placeAllBes(CommandSourceStack source) {
-        Set<ResourceLocation> ignoredBes = new HashSet<>();
+        Set<String> ignoredBes = new HashSet<>();
         Set<String> ignoredMods = new HashSet<>();
 
         Path ignoredFile = AllTheLeaks.getLocal().resolve("ignored_block_entities.txt");
@@ -203,8 +256,9 @@ public final class ATLCommands {
         if (Files.exists(ignoredFile)) {
             try {
                 Files.readAllLines(ignoredFile).stream()
-                        .map(ResourceLocation::tryParse)
+                        .map(ATLCommands::parseId)
                         .filter(Objects::nonNull)
+                        .map(Object::toString)
                         .forEach(ignoredBes::add);
             } catch (IOException e) {
                 AllTheLeaks.LOGGER.error("Error while trying to read file", e);
@@ -219,18 +273,25 @@ public final class ATLCommands {
             }
         }
 
+        //? if forge {
+        /*var validBlocks = ReflectionHelper.getFieldFromClass(BlockEntityType.class, "f_58915_", Set.class, false);
+        *///?}
         var validBes = source.registryAccess().lookupOrThrow(Registries.BLOCK_ENTITY_TYPE).listElements()
                 .map(Holder.Reference::value)
+                //? if forge {
+                /*.flatMap(bet -> ((Set<Block>) validBlocks.get(bet)).stream())
+                *///?} else {
                 .flatMap(bet -> bet.getValidBlocks().stream())
+                //?}
                 .map(Block::builtInRegistryHolder)
-                .map(Holder.Reference::getKey)
-                .filter(Objects::nonNull)
-                .map(ResourceKey::location)
-                .filter(rl -> !ignoredBes.contains(rl) && !ignoredMods.contains(rl.getNamespace()))
+                .map(Holder.Reference::unwrapKey)
+                .flatMap(Optional::stream)
+                .map(ATLCommands::getId)
+                .filter(id -> !ignoredBes.contains(id.toString()) && !ignoredMods.contains(id.getNamespace()))
                 .toList();
 
         var player = Objects.requireNonNull(source.getPlayer());
-        var dimension = player.level().dimension().location();
+        var dimension = getId(player.level().dimension());
         var server = source.getServer();
         int beIndex = 0;
         int spiralRadius = (int) Math.ceil((Math.sqrt(validBes.size()) - 1) / 2);
@@ -249,17 +310,30 @@ public final class ATLCommands {
 
         player.sendSystemMessage(Component.translatable("Placing %s block entities...", setBlocksQueue.size()));
 
+        //? if forge {
+        /*var gameBus = MinecraftForge.EVENT_BUS;
+        *///?} else {
+        var gameBus = NeoForge.EVENT_BUS;
+        //?}
         MutableObject<Object> eventListener = new MutableObject<>();
         eventListener.setValue(new Object() {
             final int initialValue = setBlocksQueue.size();
             int threshold = 1;
 
             @SubscribeEvent
+            //? if <=1.20.1 {
+            /*public void onLevelTick(TickEvent.LevelTickEvent event) {
+                if (event.phase != TickEvent.Phase.END || !event.level.equals(player.level())) {
+                    return;
+                }
+                while (event.haveTime() && !setBlocksQueue.isEmpty()) {
+            *///?} else {
             public void onLevelTick(LevelTickEvent.Post event) {
                 if (!event.getLevel().equals(player.level())) {
                     return;
                 }
                 while (event.hasTime() && !setBlocksQueue.isEmpty()) {
+            //?}
                     var job = setBlocksQueue.poll();
                     var pos = job.getFirst();
                     var be = job.getSecond();
@@ -271,7 +345,7 @@ public final class ATLCommands {
                 }
                 if (setBlocksQueue.isEmpty()) {
                     player.sendSystemMessage(Component.literal("Placing blocks finished!"));
-                    NeoForge.EVENT_BUS.unregister(eventListener.getValue());
+                    gameBus.unregister(eventListener.getValue());
                 } else {
                     if (setBlocksQueue.size() < initialValue * (1 - (threshold / 10.0))) {
                         player.sendSystemMessage(
@@ -282,11 +356,12 @@ public final class ATLCommands {
             }
         });
 
-        NeoForge.EVENT_BUS.register(eventListener.getValue());
+        gameBus.register(eventListener.getValue());
 
         return 0;
     }
 
+    //? if neoforge {
     public static int startTrackingChunks(CommandSourceStack source, int x, int z, @Nullable ServerLevel level) {
         if (level == null) {
             level = source.getLevel(); // Defaults to overworld if using server console
@@ -296,7 +371,7 @@ public final class ATLCommands {
         DebugChunkLoading.addTrackingChunk(dimension, chunkPos);
         source.sendSuccess(() -> Component.translatable("Starting to track events for chunk %s from dimension %s",
                 Component.literal(chunkPos.toString()).withStyle(ChatFormatting.GREEN),
-                Component.literal(dimension.location().toString()).withStyle(ChatFormatting.YELLOW)), true);
+                Component.literal(getId(dimension).toString()).withStyle(ChatFormatting.YELLOW)), true);
         return 1;
     }
 
@@ -305,6 +380,7 @@ public final class ATLCommands {
         source.sendSuccess(() -> Component.literal("Cleared tracking chunks, now tracking everything."), true);
         return 1;
     }
+    //?}
 
     /** @param canFindLeaks on a server not everybody can */
     private static int forceRefresh(CommandSourceStack source, boolean canFindLeaks) {
@@ -342,6 +418,10 @@ public final class ATLCommands {
 
     public static int checkLeaking(CommandSourceStack source, boolean shouldRunGc) {
         if (shouldRunGc) {
+            //? if forge {
+            /*// Before the GC, so that it can collect the chunks
+            ClearLeakedLevelChunks.execute();
+            *///?}
             if (runGc(source) == 0) {
                 return 0;
             }
@@ -350,6 +430,9 @@ public final class ATLCommands {
     }
 
     public static int checkLeaking(Consumer<Component> messageSink) {
+        //? if forge {
+        /*ClearLeakedLevelChunks.execute();
+        *///?}
         Trackable.clearNullReferences();
 
         // Events for logging
