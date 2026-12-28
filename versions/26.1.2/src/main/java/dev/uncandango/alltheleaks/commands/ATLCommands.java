@@ -324,7 +324,7 @@ public final class ATLCommands {
         String risk = null;
         var server = Minecraft.getInstance().getSingleplayerServer();
         if (server == null) {
-            risk = "You are playing on a server. The heap dump freezes your game, and the server may disconnect you.";
+            risk = "You are playing on a server. This checks your game, not the server. The heap dump freezes your game, and the server may disconnect you.";
         } else if (server.getPlayerCount() > 1) {
             risk = "Other players are in your world. The heap dump freezes your game, and may disconnect all of them.";
         }
