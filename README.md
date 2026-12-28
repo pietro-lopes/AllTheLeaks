@@ -34,7 +34,6 @@ in shared files. Building an individual target works independently of the
 active version.
 
 - `src/main/` contains common code and [Stonecutter conditions](https://stonecutter.kikugie.dev/wiki/v2/guides/start/comment-overview).
-- `src/legacy/` contains Java and resources used by 1.20.1 and 1.21.1.
 - `src/neoforge/java/` contains code shared by both NeoForge versions.
 - `versions/<version>/src/main/` contains the remaining loader or version
   code, mixin configuration and metadata. The 1.20.1 `refactor/` directory

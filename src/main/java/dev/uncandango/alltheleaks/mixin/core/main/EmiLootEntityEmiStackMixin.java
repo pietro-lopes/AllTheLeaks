@@ -1,3 +1,4 @@
+//? if <=1.21.1 {
 package dev.uncandango.alltheleaks.mixin.core.main;
 
 import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
@@ -48,3 +49,4 @@ public class EmiLootEntityEmiStackMixin implements UpdateableLevel<EmiStack> {
         this.entity = newEntity;
     }
 }
+//?}

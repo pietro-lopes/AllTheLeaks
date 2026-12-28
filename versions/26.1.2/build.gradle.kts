@@ -25,6 +25,8 @@ sourceSets.named("main") {
     resources {
         srcDir("src/generated/resources")
         exclude("src/generated/**/.cache")
+        // Only the older versions use it
+        exclude("icon.png")
     }
 }
 

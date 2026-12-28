@@ -1,3 +1,4 @@
+//? if <=1.21.1 {
 package dev.uncandango.alltheleaks.mixin.core.main;
 
 import dev.uncandango.alltheleaks.mixin.UpdateablePlayer;
@@ -28,3 +29,4 @@ public abstract class RecipeTransferButtonMixin implements UpdateablePlayer<Reci
         this.update(player.containerMenu, player);
     }
 }
+//?}

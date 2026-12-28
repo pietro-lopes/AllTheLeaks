@@ -132,11 +132,6 @@ apply(from = rootProject.file("gradle/open-issues.gradle.kts"))
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-sourceSets.named("main") {
-    java.srcDir(rootProject.file("src/legacy/java"))
-    resources.srcDir(rootProject.file("src/legacy/resources"))
-}
-
 sourceSets {
     main {
         resources.srcDir("src/generated/resources")

@@ -1,3 +1,4 @@
+//? if <=1.21.1 {
 package dev.uncandango.alltheleaks.mixin.core.main;
 
 import com.brandon3055.draconicevolution.client.render.entity.DraconicGuardianRenderer;
@@ -26,3 +27,4 @@ public class DraconicGuardianModelMixin implements UpdateableLevel<DraconicGuard
         this.entity = null;
     }
 }
+//?}

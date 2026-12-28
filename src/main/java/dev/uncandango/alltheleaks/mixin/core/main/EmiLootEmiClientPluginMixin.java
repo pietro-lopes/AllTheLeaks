@@ -1,3 +1,4 @@
+//? if <=1.21.1 {
 package dev.uncandango.alltheleaks.mixin.core.main;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,3 +22,4 @@ public class EmiLootEmiClientPluginMixin {
         mobFuture = null;
     }
 }
+//?}
