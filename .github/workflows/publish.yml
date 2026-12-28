@@ -11,6 +11,16 @@ on:
           - 1.21.1
           - 1.20.1
           - 26.1.2
+      bump:
+        description: Part of the mod version to raise, none publishes the current version again
+        type: choice
+        required: true
+        default: patch
+        options:
+          - patch
+          - minor
+          - major
+          - none
       release-type:
         description: Release type
         type: choice
@@ -21,12 +31,12 @@ on:
           - beta
           - alpha
       dry-run:
-        description: Only build the jar, do not publish it
+        description: Only build the jar and show what would be committed, do not publish it
         type: boolean
         default: false
 
 permissions:
-  # To commit OPEN_ISSUES.md
+  # To commit the new version, the changelog and OPEN_ISSUES.md
   contents: write
 
 jobs:
@@ -38,20 +48,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Before the build, so a forgotten changelog fails right away
-      - name: Read changelog
+      # Before the build, so the jar has the new version and a forgotten changelog fails right away
+      - name: Bump version
+        env:
+          BUMP: ${{ inputs.bump }}
         run: |
-          version=$(sed -n 's/^mod_\?[vV]ersion=\([^+[:space:]]*\).*/\1/p' "versions/$MINECRAFT/gradle.properties")
-          awk -v heading="## $version" '
-            { sub(/\r$/, "") }
-            /^## / { found = ($0 == heading); next }
-            found
-          ' "versions/$MINECRAFT/CHANGELOG.md" > changelog.md
-          if ! grep -q '[^[:space:]]' changelog.md; then
-            echo "::error::versions/$MINECRAFT/CHANGELOG.md has no text under \"## $version\""
-            exit 1
-          fi
-          cat changelog.md >> "$GITHUB_STEP_SUMMARY"
+          version=$(bash .github/scripts/bump-version.sh "$MINECRAFT" "$BUMP")
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          {
+            printf '# %s for %s\n\n' "$version" "$MINECRAFT"
+            cat changelog.md
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # 17, 21 and 25 compile the targets, the last one also runs Gradle
       - uses: actions/setup-java@v6
@@ -73,32 +80,42 @@ jobs:
           path: versions/${{ inputs.minecraft }}/build/libs/*.jar
           if-no-files-found: error
 
-      # Before publishing, so the changelog can link the list as it was for this release
-      # A dry run commits nothing, it links the current list and shows what would change in it
-      - name: Link open issues
+      # Before publishing, so the changelog can link the open issues as they were for this release
+      # A dry run commits nothing, it links the current list and shows what would be committed
+      - name: Commit release
         env:
+          BUMP: ${{ inputs.bump }}
           DRY_RUN: ${{ inputs.dry-run }}
         run: |
-          file="versions/$MINECRAFT/OPEN_ISSUES.md"
-          git add "$file"
-          if git diff --cached --quiet; then
-            echo "$file is up to date"
-          elif [ "$DRY_RUN" = true ]; then
-            {
-              printf '\nPublishing would update the open issues:\n\n```diff\n'
-              git diff --cached -- "$file"
-              printf '```\n'
-            } >> "$GITHUB_STEP_SUMMARY"
-          else
+          issues="versions/$MINECRAFT/OPEN_ISSUES.md"
+          git add "versions/$MINECRAFT/gradle.properties" "versions/$MINECRAFT/CHANGELOG.md" "$issues"
+          if [ "$DRY_RUN" != true ] && ! git diff --cached --quiet; then
+            if [ "$BUMP" = none ]; then
+              message="Update the open issues of $MINECRAFT"
+            else
+              message="Release $VERSION for $MINECRAFT"
+            fi
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Update the open issues of $MINECRAFT"
+            git commit -m "$message"
             # The branch may have new commits since the run started
             git pull --rebase origin "$GITHUB_REF_NAME"
             git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
           fi
-          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$(git rev-parse HEAD)/$file"
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$(git rev-parse HEAD)/$issues"
           printf '\n[Memory leaks still open in the newest version of each mod](%s)\n' "$url" | tee -a changelog.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "$DRY_RUN" = true ]; then
+            {
+              printf '\n# Dry run, not part of the changelog\n\n'
+              if git diff --cached --quiet; then
+                printf 'Publishing would commit nothing.\n'
+              else
+                printf 'Publishing would commit:\n\n````diff\n'
+                git diff --cached
+                printf '````\n'
+              fi
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       # Pinned to a commit because it receives the CurseForge token
       - name: Publish

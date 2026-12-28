@@ -1,6 +1,8 @@
 # Changelog of 26.1.2
 
-The workflow publishes the section that matches `mod_version`, without the part after the `+`.
+Write changes under `[Unreleased]`. The publish workflow raises `mod_version` and renames that section to the new version.
+
+## [Unreleased]
 
 ## 1.0.0
 

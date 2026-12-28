@@ -15,9 +15,15 @@ Run `./gradlew build` for all targets. Find each mod in
 
 ## Publishing
 
-Raise the mod version in `versions/<version>/gradle.properties` and describe it in
-`versions/<version>/CHANGELOG.md` under a heading like `## 2.0.0`. Then run the
-"Publish to CurseForge" workflow on GitHub, it fails when that heading is missing.
+Describe changes under `## [Unreleased]` in `versions/<version>/CHANGELOG.md`.
+Then run the "Publish to CurseForge" workflow on GitHub and pick which part of
+the mod version to raise: major, minor or patch. It updates `gradle.properties`,
+moves the unreleased changes under the new version, commits that and publishes.
+
+- A dry run commits and publishes nothing. Its summary shows the changelog and a
+  diff of what would be committed, the jar with the new version is in its artifacts.
+- `none` publishes the current version again, for when the release was committed
+  but the upload to CurseForge failed.
 
 ## Editing sources
 
