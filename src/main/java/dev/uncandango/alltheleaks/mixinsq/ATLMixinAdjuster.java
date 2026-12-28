@@ -31,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class ATLMixinAdjuster implements MixinAnnotationAdjuster {
     //? if <=1.20.1
-    /*private static final boolean IS_SRG = Launcher.INSTANCE.environment().findNameMapping("srg").isPresent();*/
+    //private static final boolean IS_SRG = Launcher.INSTANCE.environment().findNameMapping("srg").isPresent();
     private static final AdjustableAnnotationNode UNIQUE = AdjustableAnnotationNode
             .fromNode(new AnnotationNode(Unique.class.descriptorString()));
     private static final String ATL_PREFIX = "dev.uncandango.alltheleaks.mixin.core.";

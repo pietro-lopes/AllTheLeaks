@@ -1,5 +1,5 @@
 //? if <=1.21.1 {
-package dev.uncandango.alltheleaks.mixin.core.main;
+/*package dev.uncandango.alltheleaks.mixin.core.main;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.uncandango.alltheleaks.mixin.core.main.accessor.EnderDragonRendererModelAccessor;
@@ -27,4 +27,4 @@ public class EnderDragonRendererMixin {
         }
     }
 }
-//?}
+*///?}

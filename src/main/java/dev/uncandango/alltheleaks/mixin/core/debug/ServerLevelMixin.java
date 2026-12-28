@@ -34,10 +34,10 @@ public class ServerLevelMixin {
         if (atl$tickingBlockEntities != atl$previousTickingBlockEntities) {
             var dimension = ((ServerLevel) (Object) this).dimension();
             //? if <=1.21.1 {
-            var name = dimension.location();
-            //?} else {
-            /*var name = dimension.identifier();
-            *///?}
+            /*var name = dimension.location();
+            *///?} else {
+            var name = dimension.identifier();
+            //?}
             AllTheLeaks.LOGGER.info("Ticking block entities at {} is now {}", name, atl$tickingBlockEntities);
         }
         atl$previousTickingBlockEntities = atl$tickingBlockEntities;

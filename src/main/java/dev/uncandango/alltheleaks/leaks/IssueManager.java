@@ -16,7 +16,7 @@ import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.neoforgespi.language.ModFileScanData;
 //?}
 //? if >1.21.1
-/*import net.neoforged.fml.loading.FMLLoader;*/
+import net.neoforged.fml.loading.FMLLoader;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 import org.apache.maven.artifact.versioning.VersionRange;
 
@@ -38,18 +38,18 @@ public class IssueManager {
     /** Only filled in dev, see {@link AllTheLeaks#INDEV} */
     private static LoadingModList modList() {
         //? if <=1.21.1 {
-        return LoadingModList.get();
-        //?} else {
-        /*return FMLLoader.getCurrent().getLoadingModList();
-        *///?}
+        /*return LoadingModList.get();
+        *///?} else {
+        return FMLLoader.getCurrent().getLoadingModList();
+        //?}
     }
 
     private static boolean isDedicatedServer() {
         //? if <=1.21.1 {
-        return FMLEnvironment.dist.isDedicatedServer();
-        //?} else {
-        /*return FMLEnvironment.getDist().isDedicatedServer();
-        *///?}
+        /*return FMLEnvironment.dist.isDedicatedServer();
+        *///?} else {
+        return FMLEnvironment.getDist().isDedicatedServer();
+        //?}
     }
 
     private static Stream<ModFileScanData.AnnotationData> getIssues(ModFileScanData scanData) {

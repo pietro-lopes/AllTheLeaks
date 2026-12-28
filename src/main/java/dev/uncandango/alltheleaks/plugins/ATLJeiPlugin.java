@@ -3,10 +3,10 @@ package dev.uncandango.alltheleaks.plugins;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 //? if <=1.21.1 {
-import net.minecraft.resources.ResourceLocation;
-//?} else {
-/*import net.minecraft.resources.Identifier;
-*///?}
+/*import net.minecraft.resources.ResourceLocation;
+*///?} else {
+import net.minecraft.resources.Identifier;
+//?}
 //? if <=1.20.1 {
 /*import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.Event;
@@ -22,12 +22,12 @@ public class ATLJeiPlugin implements IModPlugin {
     /*public ResourceLocation getPluginUid() {
         return new ResourceLocation("jei:alltheleaks");
     *///?} else if <=1.21.1 {
-    public ResourceLocation getPluginUid() {
+    /*public ResourceLocation getPluginUid() {
         return ResourceLocation.parse("jei:alltheleaks");
-    //?} else {
-    /*public Identifier getPluginUid() {
+    *///?} else {
+    public Identifier getPluginUid() {
         return Identifier.parse("jei:alltheleaks");
-    *///?}
+    //?}
     }
 
     @Override

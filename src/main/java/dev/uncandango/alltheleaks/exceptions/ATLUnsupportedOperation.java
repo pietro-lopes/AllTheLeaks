@@ -1,5 +1,5 @@
 //? if <=1.21.1 {
-package dev.uncandango.alltheleaks.exceptions;
+/*package dev.uncandango.alltheleaks.exceptions;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -29,4 +29,4 @@ public class ATLUnsupportedOperation extends UnsupportedOperationException {
 		return 0;
 	}
 }
-//?}
+*///?}

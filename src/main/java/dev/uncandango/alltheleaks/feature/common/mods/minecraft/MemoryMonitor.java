@@ -16,10 +16,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 //? if <=1.21.1 {
-import net.minecraft.Util;
-//?} else {
-/*import net.minecraft.util.Util;
-*///?}
+/*import net.minecraft.Util;
+*///?} else {
+import net.minecraft.util.Util;
+//?}
 //? if <=1.20.1 {
 /*import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -263,10 +263,10 @@ public class MemoryMonitor {
 
     private static boolean isClient() {
         //? if <=1.21.1 {
-        return FMLEnvironment.dist.isClient();
-        //?} else {
-        /*return FMLEnvironment.getDist().isClient();
-        *///?}
+        /*return FMLEnvironment.dist.isClient();
+        *///?} else {
+        return FMLEnvironment.getDist().isClient();
+        //?}
     }
 
     public enum EventStatistics {

@@ -1,5 +1,5 @@
 //? if <=1.21.1 {
-package dev.uncandango.alltheleaks.leaks.client.mods.watut;
+/*package dev.uncandango.alltheleaks.leaks.client.mods.watut;
 
 import com.corosus.watut.PlayerStatusManagerClient;
 import com.corosus.watut.client.CustomParticleEngine;
@@ -8,8 +8,8 @@ import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
 import net.minecraft.client.multiplayer.ClientLevel;
 //? if <=1.20.1 {
-/*import net.minecraftforge.common.MinecraftForge;
-*///?} else {
+/^import net.minecraftforge.common.MinecraftForge;
+^///?} else {
 import net.neoforged.neoforge.common.NeoForge;
 //?}
 
@@ -19,8 +19,8 @@ import java.lang.invoke.MethodType;
 public class UntrackedIssue001 {
     public UntrackedIssue001() {
         //? if <=1.20.1 {
-        /*var gameBus = MinecraftForge.EVENT_BUS;
-        *///?} else {
+        /^var gameBus = MinecraftForge.EVENT_BUS;
+        ^///?} else {
         var gameBus = NeoForge.EVENT_BUS;
         //?}
         gameBus.addListener(this::updateLevel);
@@ -37,4 +37,4 @@ public class UntrackedIssue001 {
         PlayerStatusManagerClient.getParticleEngine().setLevel(event.getLevel());
     }
 }
-//?}
+*///?}

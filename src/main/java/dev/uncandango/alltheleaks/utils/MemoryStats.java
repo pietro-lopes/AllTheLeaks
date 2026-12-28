@@ -5,10 +5,10 @@ import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.api.windows.ProcessMemoryCounter;
 import dev.uncandango.alltheleaks.api.windows.PsApi;
 //? if <=1.21.1 {
-import net.minecraft.Util;
-//?} else {
-/*import net.minecraft.util.Util;
-*///?}
+/*import net.minecraft.Util;
+*///?} else {
+import net.minecraft.util.Util;
+//?}
 import net.neoforged.fml.loading.FMLEnvironment;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.Platform;
@@ -24,10 +24,10 @@ public class MemoryStats {
     static {
         var status = false;
         //? if <=1.21.1 {
-        if (!FMLEnvironment.dist.isDedicatedServer()) {
-        //?} else {
-        /*if (!FMLEnvironment.getDist().isDedicatedServer()) {
-        *///?}
+        /*if (!FMLEnvironment.dist.isDedicatedServer()) {
+        *///?} else {
+        if (!FMLEnvironment.getDist().isDedicatedServer()) {
+        //?}
             status = Platform.get() == Platform.WINDOWS;
             if (status) {
                 try {

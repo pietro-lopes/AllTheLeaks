@@ -120,10 +120,10 @@ public final class FindLeaks {
     /** Only fills in the chat, sending it is up to the player */
     private static Component commandLink(String command) {
         //? if <=1.21.1 {
-        var click = new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, command);
-        //?} else {
-        /*var click = new ClickEvent.SuggestCommand(command);
-        *///?}
+        /*var click = new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, command);
+        *///?} else {
+        var click = new ClickEvent.SuggestCommand(command);
+        //?}
         return Component.literal(command).withStyle(style -> style.withClickEvent(click).withColor(ChatFormatting.AQUA).withUnderlined(true));
     }
 
@@ -467,10 +467,10 @@ public final class FindLeaks {
             var link = URI.create(VIEWER + key);
             AllTheLeaks.LOGGER.info("Find leaks: uploaded the report to {}", link);
             //? if <=1.21.1 {
-            var click = new ClickEvent(ClickEvent.Action.OPEN_URL, link.toString());
-            //?} else {
-            /*var click = new ClickEvent.OpenUrl(link);
-            *///?}
+            /*var click = new ClickEvent(ClickEvent.Action.OPEN_URL, link.toString());
+            *///?} else {
+            var click = new ClickEvent.OpenUrl(link);
+            //?}
             send(Component.literal("Report to share: ").withStyle(ChatFormatting.GREEN).append(Component.literal(link.toString())
                     .withStyle(style -> style.withClickEvent(click).withColor(ChatFormatting.AQUA).withUnderlined(true))));
         } catch (IOException e) {
@@ -487,10 +487,10 @@ public final class FindLeaks {
         // The file of a server is not on the computer of the player, and servers can't send links to files
         if (mainThread instanceof MinecraftServer) return text;
         //? if <=1.21.1 {
-        var click = new ClickEvent(ClickEvent.Action.OPEN_FILE, file.toString());
-        //?} else {
-        /*var click = new ClickEvent.OpenFile(file.toString());
-        *///?}
+        /*var click = new ClickEvent(ClickEvent.Action.OPEN_FILE, file.toString());
+        *///?} else {
+        var click = new ClickEvent.OpenFile(file.toString());
+        //?}
         return text.withStyle(style -> style.withClickEvent(click).withColor(ChatFormatting.AQUA).withUnderlined(true));
     }
 

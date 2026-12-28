@@ -1,5 +1,5 @@
 //? if <=1.21.1 {
-package dev.uncandango.alltheleaks.mixin.core.main.accessor;
+/*package dev.uncandango.alltheleaks.mixin.core.main.accessor;
 
 import net.minecraft.client.renderer.entity.EnderDragonRenderer;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -11,4 +11,4 @@ public interface EnderDragonRendererModelAccessor {
     @Accessor("entity")
     void atl$setEntity(EnderDragon dragon);
 }
-//?}
+*///?}

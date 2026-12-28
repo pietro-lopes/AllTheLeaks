@@ -11,10 +11,10 @@ import java.lang.invoke.VarHandle;
 import java.util.Map;
 
 //? if <=1.21.1 {
-@Issue(issueId = "#600", modId = "the_bumblezone", versionRange = "(,7.20.4)", description = "Clears `BlockEntityCombOre#CACHED_CHUNKS_ALL_WORLDS` on server stopped")
-//?} else {
-/*@Issue(issueId = "#600", modId = "the_bumblezone", versionRange = "[7.19.9+26.1.2-neoforge]", description = "Clears `BlockEntityCombOre#CACHED_CHUNKS_ALL_WORLDS` on server stopped")
-*///?}
+/*@Issue(issueId = "#600", modId = "the_bumblezone", versionRange = "(,7.20.4)", description = "Clears `BlockEntityCombOre#CACHED_CHUNKS_ALL_WORLDS` on server stopped")
+*///?} else {
+@Issue(issueId = "#600", modId = "the_bumblezone", versionRange = "[7.19.9+26.1.2-neoforge]", description = "Clears `BlockEntityCombOre#CACHED_CHUNKS_ALL_WORLDS` on server stopped")
+//?}
 public class Issue600 {
     public static final VarHandle CACHED_CHUNKS;
 

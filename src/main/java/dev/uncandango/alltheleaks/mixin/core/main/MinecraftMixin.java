@@ -16,12 +16,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Minecraft.class)
 public class MinecraftMixin {
     //? if <=1.21.1 {
-    @Inject(method = "updateLevelInEngines", at = @At("TAIL"))
+    /*@Inject(method = "updateLevelInEngines", at = @At("TAIL"))
     private void postUpdateLevelInEngines(ClientLevel level, CallbackInfo ci) {
-    //?} else {
-    /*@Inject(method = "updateLevelInEngines(Lnet/minecraft/client/multiplayer/ClientLevel;Z)V", at = @At("TAIL"))
+    *///?} else {
+    @Inject(method = "updateLevelInEngines(Lnet/minecraft/client/multiplayer/ClientLevel;Z)V", at = @At("TAIL"))
     private void postUpdateLevelInEngines(ClientLevel level, boolean stopSound, CallbackInfo ci) {
-    *///?}
+    //?}
         //? if <=1.20.1 {
         /*MinecraftForge.EVENT_BUS.post(new UpdateableLevel.RenderEnginesUpdated(level));
         *///?} else {

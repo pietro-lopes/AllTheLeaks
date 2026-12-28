@@ -30,8 +30,8 @@ dependencyResolutionManagement {
 }
 stonecutter {
     create(rootProject) {
+        version("26.1.2").buildscript("versions/26.1.2/build.gradle.kts")
         version("1.20.1").buildscript("versions/1.20.1/build.gradle.kts")
         version("1.21.1").buildscript("versions/1.21.1/build.gradle.kts")
-        version("26.1.2").buildscript("versions/26.1.2/build.gradle.kts")
     }
 }
