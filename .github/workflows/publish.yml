@@ -74,12 +74,22 @@ jobs:
           if-no-files-found: error
 
       # Before publishing, so the changelog can link the list as it was for this release
-      - name: Commit open issues
-        if: ${{ !inputs.dry-run }}
+      # A dry run commits nothing, it links the current list and shows what would change in it
+      - name: Link open issues
+        env:
+          DRY_RUN: ${{ inputs.dry-run }}
         run: |
           file="versions/$MINECRAFT/OPEN_ISSUES.md"
           git add "$file"
-          if ! git diff --cached --quiet; then
+          if git diff --cached --quiet; then
+            echo "$file is up to date"
+          elif [ "$DRY_RUN" = true ]; then
+            {
+              printf '\nPublishing would update the open issues:\n\n```diff\n'
+              git diff --cached -- "$file"
+              printf '```\n'
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "Update the open issues of $MINECRAFT"
@@ -88,7 +98,7 @@ jobs:
             git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
           fi
           url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$(git rev-parse HEAD)/$file"
-          printf '\n[Memory leaks still open in the newest version of each mod](%s)\n' "$url" >> changelog.md
+          printf '\n[Memory leaks still open in the newest version of each mod](%s)\n' "$url" | tee -a changelog.md >> "$GITHUB_STEP_SUMMARY"
 
       # Pinned to a commit because it receives the CurseForge token
       - name: Publish
