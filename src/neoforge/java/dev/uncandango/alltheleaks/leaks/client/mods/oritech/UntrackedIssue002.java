@@ -14,7 +14,7 @@ public class UntrackedIssue002 {
     public static final VarHandle ACTIVE_SOUNDS;
 
     static {
-        // Not in the version that the other fix is compiled with
+        // By name, 1.21.1 is compiled with a version that does not have it yet
         var clazz = ReflectionHelper.getClass("rearth.oritech.client.cablesurfer.ZiplineFxHandler");
         ACTIVE_SOUNDS = ReflectionHelper.getFieldFromClass(clazz, "ACTIVE_SOUNDS", Map.class, true);
     }

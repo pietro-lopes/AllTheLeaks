@@ -10,7 +10,7 @@ First release for 26.1.2.
 - Memory leaks of Minecraft and NeoForge
 - Memory leaks found in FTB Evolution 2: Collective, DimStorage, Easy NPC, Fusion, Jade, KubeJS, Logistics Networks, Mutant Monsters, NeoSync, Nodeworks, Patchouli, SG Economy API, Sophisticated Inventory Interactions, Structurify, Witchery and JAWR: Forbidden Magic
 - Memory leaks found in All the Mods 11: Easy Villagers, Ice and Fire Community Edition, Jonn's Trophies and Witchery
-- Memory leaks of other mods: Bad Packets, The Bumblezone, Reliquary Reincarnations and Serene Seasons
+- Memory leaks of other mods: Bad Packets, The Bumblezone, Oritech, Reliquary Reincarnations and Serene Seasons
 
 ### Added
 - `/atl find_leaks` takes a heap dump and reports what is holding the leaked objects, with a link to share the report. It asks to confirm when the freeze could disconnect players
