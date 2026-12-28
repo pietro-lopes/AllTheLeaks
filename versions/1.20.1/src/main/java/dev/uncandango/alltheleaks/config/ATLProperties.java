@@ -28,6 +28,7 @@ public class ATLProperties {
     public int logIntervalInMinutes;
     public boolean showSummaryOnDebugScreen;
     public int memoryUsageWarningPercentage;
+    public boolean debugNativeImage;
     public boolean debugThreadsStuck;
     public Set<String> skipMods;
     public boolean verbose;
@@ -53,6 +54,7 @@ public class ATLProperties {
         properties.addProperty("logIntervalInMinutes", 10);
         properties.addProperty("showSummaryOnDebugScreen", true);
         properties.addProperty("memoryUsageWarningPercentage", 90);
+        properties.addProperty("debugNativeImage", false);
         properties.addProperty("debugThreadsStuck", false);
         properties.add("skipMods", new JsonArray());
         properties.addProperty("verbose", false);
@@ -72,6 +74,7 @@ public class ATLProperties {
             this.logIntervalInMinutes = GsonHelper.getAsInt(properties, "logIntervalInMinutes", 10);
             this.showSummaryOnDebugScreen = GsonHelper.getAsBoolean(properties, "showSummaryOnDebugScreen", true);
             this.memoryUsageWarningPercentage = GsonHelper.getAsInt(properties, "memoryUsageWarningPercentage", 90);
+            this.debugNativeImage = GsonHelper.getAsBoolean(properties, "debugNativeImage", false);
             this.debugThreadsStuck = GsonHelper.getAsBoolean(properties, "debugThreadsStuck", false);
             this.skipMods = Sets.newHashSet();
             var skipModsJsonArray = GsonHelper.getAsJsonArray(properties, "skipMods", new JsonArray());

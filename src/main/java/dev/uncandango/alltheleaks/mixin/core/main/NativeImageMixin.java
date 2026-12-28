@@ -28,7 +28,8 @@ public abstract class NativeImageMixin {
 	@Shadow
 	public abstract String toString();
 
-	@Inject(method = {"<init>(Lcom/mojang/blaze3d/platform/NativeImage$Format;IIZ)V", "<init>(Lcom/mojang/blaze3d/platform/NativeImage$Format;IIZJ)V"}, at = @At(value = "FIELD", target = "Lcom/mojang/blaze3d/platform/NativeImage;pixels:J", shift = At.Shift.AFTER, opcode = Opcodes.PUTFIELD))
+	// Mixin 0.8.5 of 1.20.1 only allows RETURN and TAIL in constructors
+	@Inject(method = {"<init>(Lcom/mojang/blaze3d/platform/NativeImage$Format;IIZ)V", "<init>(Lcom/mojang/blaze3d/platform/NativeImage$Format;IIZJ)V"}, at = @At("RETURN"))
 	private void atl$injectAtConstructor(CallbackInfo ci) {
 		var key = new DebugNativeImage.Key(this.pixels, this.useStbFree);
 		DebugNativeImage.NATIVE_IMAGES_TRACKER.compute(key, (k, v) -> {

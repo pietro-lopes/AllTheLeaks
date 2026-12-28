@@ -66,6 +66,7 @@
     "main.ModelNagaMixin",
     "main.ModelNpcDragonMixin",
     "main.ModularUIMixin",
+    "main.NativeImageMixin",
     "main.PluginCallerMixin",
     "main.RecipesGuiMixin",
     "main.RecipeTransferButtonMixin",

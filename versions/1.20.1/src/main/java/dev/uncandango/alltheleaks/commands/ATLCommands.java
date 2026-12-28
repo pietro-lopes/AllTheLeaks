@@ -8,6 +8,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.datafixers.util.Pair;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.config.ATLProperties;
+import dev.uncandango.alltheleaks.diag.common.mods.minecraft.DebugNativeImage;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.ClearLeakedLevelChunks;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.SaveWithLoadedChunks;
@@ -38,17 +39,21 @@ import net.minecraftforge.fml.ModList;
 import net.minecraftforge.server.ServerLifecycleHooks;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.embeddedt.modernfix.world.ThreadDumper;
+import org.lwjgl.stb.STBImage;
+import org.lwjgl.system.MemoryUtil;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 public final class ATLCommands {
@@ -60,6 +65,8 @@ public final class ATLCommands {
                         .then(
                                 Commands.literal("run_explicit_gc")
                                         .executes(cmd -> runGc(cmd.getSource())))
+                        .then(Commands.literal("clear_native_images")
+                                .executes(cmd -> clearNativeImages(cmd.getSource())))
                         .then(Commands.literal("dump_ingredient_duplicates").requires(source -> AllTheLeaks.INDEV)
                                 .executes(cmd -> dumpIngredientDuplicates(cmd.getSource())))
                         .then(
@@ -93,6 +100,50 @@ public final class ATLCommands {
         AllTheLeaks.LOGGER.error(ThreadDumper.obtainThreadDump());
         source.sendSystemMessage(Component.literal("Thread dump done, check latest.log"));
         return Command.SINGLE_SUCCESS;
+    }
+
+    private static int clearNativeImages(CommandSourceStack source) {
+        if (!ATLProperties.get().debugNativeImage) {
+            source.sendFailure(
+                    Component.literal("DebugNativeImage is disabled, activate it at config/alltheleaks.json"));
+            return 0;
+        }
+        AtomicInteger counter = new AtomicInteger();
+        DebugNativeImage.NATIVE_IMAGES_TRACKER.forEach((k, v) -> {
+            var setWithEmptyRef = Collections.synchronizedSet(new HashSet<DebugNativeImage.Value>());
+            v.forEach(wr -> {
+                var ref = wr.imageRef().get();
+                if (ref == null) {
+                    setWithEmptyRef.add(wr);
+                }
+            });
+            if (!v.isEmpty() && setWithEmptyRef.size() == v.size()) {
+                AllTheLeaks.LOGGER.info("Removed all NativeImages for key {}", k);
+                if (k.useStbFree()) {
+                    STBImage.nstbi_image_free(k.pixels());
+                } else {
+                    MemoryUtil.nmemFree(k.pixels());
+                }
+                setWithEmptyRef.forEach(wr -> {
+                    counter.getAndIncrement();
+                    AllTheLeaks.LOGGER.info("Printing stack trace for: {}", wr.description());
+                    var reachedInit = false;
+                    for (StackTraceElement trace : wr.stackTraceElements()) {
+                        if (!reachedInit) {
+                            reachedInit = trace.getMethodName().contains("init");
+                        }
+                        if (reachedInit) {
+                            System.out.println("\tat " + trace.getClassName() + "." + trace.getMethodName() +
+                                    "(" + trace.getFileName() + ":" + trace.getLineNumber() + ")");
+                        }
+
+                    }
+                });
+                v.clear();
+            }
+        });
+        source.sendSuccess(() -> Component.literal("Cleared " + counter.get() + " NativeImages"), true);
+        return 1;
     }
 
     private static int resetStatistics(CommandSourceStack source) {
