@@ -10,7 +10,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 import java.lang.invoke.MethodType;
 
-@Issue(modId = "supplementaries", versionRange = "[1.21-3.1.8,1.21.1-3.6.0)", description = "Clears the caches of `WeatheredMapRecipe`, `EndermanSkullBlockTile` and `ColoredMapHandler` on server stopped")
+@Issue(modId = "supplementaries", versionRange = "[1.21-3.0.0-alpha,1.21-3.2.0-beta)", description = "Clears the caches of `WeatheredMapRecipe`, `EndermanSkullBlockTile` and `ColoredMapHandler` on server stopped")
 public class UntrackedIssue001 {
     public UntrackedIssue001() {
         var gameBus = NeoForge.EVENT_BUS;
