@@ -40,6 +40,10 @@ The older targets use local dependencies in their respective `libs/`
 directories. Keep those files available when moving the workspace.
 Check third-party distribution terms before publishing local libraries.
 
-For optional CurseForge runtime testing, put a local `minecraftinstance.json`
-in `versions/1.21.1/`. The build reads its installed add-ons when present.
-Keep personal instance data out of version control.
+## Dev runs
+
+The dev runs load the newest CurseForge version of the mods in `instanceMods`, and
+the pinned version of the ones in `lockedMods`, both in the build script of each version.
+This needs a key from https://console.curseforge.com, set as `curseForgeApiKey=<key>`
+in the `gradle.properties` of your user folder (`~/.gradle/`), never in this repository.
+Add `-PdevMods=minimal` to run without those mods and without a key.

@@ -1,5 +1,3 @@
-import com.google.gson.GsonBuilder
-import com.google.gson.JsonObject
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -229,44 +227,239 @@ val emiServerRuntimeOnly: Configuration = configurations.getByName("emiServerRun
 
 // Which mods the dev runs load, set with -PdevMods=<mode> or in gradle.properties:
 //   minimal  - only this mod and the libraries it needs
-//   instance - the mods of minecraftinstance.json
+//   instance - the mods of instanceMods and lockedMods
 val devMods = findProperty("devMods") as String? ?: "instance"
 require(devMods in listOf("minimal", "instance")) { "Unknown devMods \"$devMods\", use minimal or instance" }
 
-// CurseForge slugs of instance mods that are not loaded
-val excludedMods = setOf(
-    "accessories",
-    "accessories-cc-layer", // Has its own Curios
-    "accessories-compat-layer",
-    "corail-tombstone",
+// Mods loaded in their newest file, alphas included, for this version of Minecraft, as "<slug>-<project id>".
+// The ones that are commented out can't be loaded
+val instanceMods = listOf(
+    "aaron-1384284",
+    // "accessories-938917",
+    // "accessories-cc-layer-1005683", // has its own Curios
+    // "accessories-compat-layer-1315611",
+    "actually-additions-228404",
+    "adorned-1036809",
+    "advancedae-1084104",
+    "alexs-mobs-1-21-1-port-1415721",
+    "all-the-arcanist-gear-1094032",
+    "all-the-tweaks-364120",
+    "ambientsounds-254284",
+    "another-config-manager-1719301",
+    "apotheosis-313970",
+    "apothic-attributes-898963",
+    "apothic-enchanting-1063926",
+    "apothic-spawners-986583",
+    "applied-energistics-2-223794",
+    "aquamirae-536254",
+    "architectury-api-419699",
+    "ars-affinity-1319260",
+    "ars-elemancy-1153666",
+    "ars-elemental-561470",
+    "ars-hex-unity-1357380",
+    "ars-nouveau-401955",
+    "athena-841890",
+    "badpackets-615134",
+    "balm-531761",
+    "better-advanced-tooltips-1637623",
+    "better-compatibility-checker-551894",
+    "betterf3-401648",
+    "biolith-852512",
+    "blockui-522992",
+    "blueprint-382216",
+    "bosses-of-mass-destruction-forge-941573",
+    "brandons-core-231382",
+    "building-gadgets-298187",
+    "cb-multipart-258426",
+    "cerbons-api-955605",
+    "charta-1150549",
+    "citadel-1-21-1-port-1415723",
+    "cloth-config-348521",
+    "coastal-waves-1155936",
+    "cobblemon-687131",
+    "codechicken-lib-1-8-242818",
+    "common-network-806044",
+    "connectivity-470193",
+    "cooking-for-blockheads-231484",
+    // "corail-tombstone-243707",
+    "coroutil-237749",
+    "crafting-tweaks-233071",
+    "crash-utilities-371813",
+    "create-328085",
+    "creativecore-257814",
+    "cult-of-azazel-1571005",
+    "cupboard-326652",
+    "curios-309927",
+    "curios-continuation-1037991",
+    "cyclops-core-232758",
+    "datapack-anvil-432817",
+    "dmr-975216",
+    "doggy-talents-next-694492",
+    "domum-ornamentum-527361",
+    "draconic-evolution-223565",
+    "easy-villagers-400514",
+    "elemental-craft-395158",
+    "emi-580555",
+    "emi-loot-681783",
+    "ender-io-64578",
+    "ender-storage-1-8-245174",
+    "entity-model-features-844662",
+    "entity-texture-features-fabric-568563",
+    "entityculling-448233",
+    "eternal-starlight-1080592",
+    "evilcraft-74610",
+    "ex-pattern-provider-892005",
+    "extreme-reactors-250277",
+    "fastworkbench-288885",
+    "ferritecore-429235",
+    "findme-291936",
+    "flux-networks-248020",
+    "fragmentum-neoforge-1123977",
+    "ftb-chunks-forge-314906",
+    "ftb-jei-extras-1103259",
+    "ftb-library-forge-404465",
+    "ftb-quests-forge-289412",
+    "ftb-teams-forge-404468",
+    "fzzy-config-1005914",
+    "geckolib-388172",
+    "genetics-resequenced-1040563",
+    "geore-530544",
+    "geore-nouveau-667803",
+    "glitchcore-955399",
+    "glodium-957920",
+    "guideme-1173950",
+    "hexerei-548599",
+    "iceandfire-ce-1040076",
+    "iceberg-520110",
+    "immersive-engineering-231951",
+    "industrial-foregoing-266515",
+    "inventory-tweaks-refoxed-976858",
+    "irons-lib-1492763",
+    "irons-spells-n-spellbooks-855414",
+    "irregular-implements-1340717",
+    "iskanderts-library-1516512",
+    "jade-324717",
+    "jei-238222",
+    "jonns-trophies-510170",
+    "journeymap-32274",
+    "jupiter-1072905",
+    "just-dire-things-1002348",
+    "just-enough-professions-jep-417645",
+    "kotlin-for-forge-351264",
+    "kubejs-238086",
+    "lendercataclysm-551586",
+    "lionfish-api-1001614",
+    "lodestone-616457",
+    "logistics-network-1448257",
+    "lootr-361276",
+    "mahou-tsukai-342543",
+    "malum-484064",
+    "mekanism-268560",
+    "mezzconfig-1689768",
+    "mffs-238546",
+    "minecolonies-245506",
+    "mmmmmmmmmmmm-225738",
+    "modernfix-790626",
+    "modonomicon-538392",
+    "modopedia-1132038",
+    "mouse-tweaks-60089",
+    "mowzies-mobs-250498",
+    "multi-piston-303278",
+    "natures-aura-306626",
+    "nautec-1107394",
+    "occultism-361026",
+    "open-loader-354339",
+    "oritech-1030830",
+    "owo-lib-532610",
+    "patchouli-306770",
+    "perception-1112793",
+    "pkgbadges-889895",
+    "pkgs-regalia-1754614",
+    "placebo-283644",
+    "platform-997634",
+    "playeranimator-658587",
+    "pneumaticcraft-repressurized-281849",
+    "potionsmaster-356801",
+    "prickle-1023259",
+    "primal-magick-545271",
+    "productivebees-377897",
+    "quark-243121",
+    "radical-cobblemon-trainers-api-1152792",
+    "railcraft-reborn-901491",
+    "rainboows-1121832",
+    "rctmod-1009534",
+    "reactive-815568",
+    "refined-storage-243076",
+    "refined-storage-jei-integration-1230497",
+    "relics-mod-445274",
+    "reliquary-reincarnations-241319",
+    "replication-638351",
+    "replication-ae2-bridge-1264781",
+    "resourceful-config-714059",
+    "resourceful-lib-570073",
+    "revelationary-656526",
+    "rhino-416294",
+    "sable-1312371",
+    "security-craft-64760",
+    "selene-499980",
+    "serene-seasons-291874",
+    "shatterbyte-lib-916747",
+    "smartbrainlib-661293",
+    "smithing-template-viewer-1133580",
+    "sophisticated-backpacks-422301",
+    "sophisticated-core-618298",
+    "spark-361579",
+    "spectrum-556967",
+    "structurize-298744",
+    "super-factory-manager-306935",
+    "supplementaries-412082",
+    "tfmg-community-edition-1653026",
+    "the-bumblezone-forge-362479",
+    "the-twilight-forest-227639",
+    "theurgy-430636",
+    "theurgy-kubejs-963206",
+    "titanium-287342",
+    "towntalk-900364",
+    "transfer-labels-1184406",
+    "travelers-backpack-321117",
+    "tropicraft-254794",
+    "upgrade-aquatic-326895",
+    "uranus-1010827",
+    "vampirism-become-a-vampire-233029",
+    "vanillabackport-417430",
+    "vortylib-1578928",
+    "weavers-paradise-1334789",
+    "what-are-they-up-to-945479",
+    "xycraft-653786",
+    "zerocore-247921",
+    "zeta-968868",
 )
 
-// CurseForge slugs of instance mods that are only loaded by some of the runs, the others are loaded by all of them
+// Mods that stay on one version, "<slug>-<project id>" to file id
+val lockedMods = mapOf<String, String>(
+    // "<slug>-<project id>" to "<file id>",
+)
+require(instanceMods.none { it in lockedMods }) { "In both instanceMods and lockedMods: ${instanceMods.filter { it in lockedMods }}" }
+
+// Mods that are only loaded by some of the runs, the others are loaded by all of them
 val runOnlyMods = mapOf(
-    "just-enough-professions-jep" to listOf(jeiRuntimeOnly),
-    "ftb-jei-extras" to listOf(jeiRuntimeOnly),
-    "emi" to listOf(emiRuntimeOnly, emiServerRuntimeOnly),
-    "emi-loot" to listOf(emiRuntimeOnly, emiServerRuntimeOnly),
-    "entity-model-features" to listOf(jeiRuntimeOnly, emiRuntimeOnly),
-    "entity-texture-features-fabric" to listOf(jeiRuntimeOnly, emiRuntimeOnly),
+    "just-enough-professions-jep-417645" to listOf(jeiRuntimeOnly),
+    "ftb-jei-extras-1103259" to listOf(jeiRuntimeOnly),
+    "emi-580555" to listOf(emiRuntimeOnly, emiServerRuntimeOnly),
+    "emi-loot-681783" to listOf(emiRuntimeOnly, emiServerRuntimeOnly),
+    "entity-model-features-844662" to listOf(jeiRuntimeOnly, emiRuntimeOnly),
+    "entity-texture-features-fabric-568563" to listOf(jeiRuntimeOnly, emiRuntimeOnly),
 )
+// A typo would silently load the mod in all runs
+(runOnlyMods.keys - instanceMods - lockedMods.keys).let { require(it.isEmpty()) { "Only in runOnlyMods: $it" } }
 
-// CurseForge slug to dependency
-val instanceMods: Map<String, String> = if (devMods != "instance") emptyMap() else {
-    val mods = file("minecraftinstance.json").reader()
-        .use { GsonBuilder().create().fromJson(it, JsonObject::class.java) }
-        .getAsJsonArray("installedAddons")
-        .map { it.asJsonObject }
-        .associate { addon ->
-            val projectId = addon.get("addonID").asString
-            val slug = addon.get("webSiteURL").asString.split("/").last()
-            val fileId = addon.getAsJsonObject("installedFile").get("id").asString
-            slug to "curse.maven:$slug-$projectId:$fileId"
-        }
-    // A renamed slug would silently turn off its filter
-    val unknown = excludedMods + runOnlyMods.keys - mods.keys
-    if (unknown.isNotEmpty()) logger.warn("Not in minecraftinstance.json, add them or update excludedMods or runOnlyMods: $unknown")
-    mods - excludedMods
+apply(from = rootProject.file("gradle/newest-mods.gradle.kts"))
+@Suppress("UNCHECKED_CAST")
+val newestMods = extra["newestMods"] as (Collection<String>, String, Int) -> Map<String, String>
+
+// "<slug>-<project id>" to file id. Lazy, so a plain build does not ask CurseForge
+val devRunMods: Map<String, String> by lazy {
+    if (devMods == "instance") newestMods(instanceMods, minecraftVersion, 6) + lockedMods else emptyMap()
 }
 
 // Jars that are only published inside another mod. Missing ones are copied to the "libs" folder when Gradle syncs
@@ -323,12 +516,15 @@ dependencies {
     compileOnly("blank:org.confluence.lib.confluence_magic_lib:0.0.1")
     compileOnly("blank:flywheel-neoforge:1.21.1:1.0.4")
     compileOnly("blank:Ponder-NeoForge:1.21.1:1.0.46")
+}
 
-    // Mods loaded by the dev runs, see devMods above
-    instanceMods.forEach { (slug, mod) ->
-        val configurations = runOnlyMods[slug] ?: listOf(configurations.runtimeOnly.get())
-        configurations.forEach { add(it.name, mod) }
-    }
+// Mods loaded by the dev runs, see devMods above
+(listOf(configurations.runtimeOnly.get()) + runOnlyMods.values.flatten()).distinct().forEach { configuration ->
+    configuration.dependencies.addAllLater(provider {
+        devRunMods
+            .filterKeys { configuration in (runOnlyMods[it] ?: listOf(configurations.runtimeOnly.get())) }
+            .map { (mod, fileId) -> dependencies.create("curse.maven:$mod:$fileId") }
+    })
 }
 
 tasks {

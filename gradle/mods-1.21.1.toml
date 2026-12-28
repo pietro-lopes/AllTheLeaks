@@ -4,7 +4,7 @@
 # Jars from the "libs" folder stay in versions/1.21.1/build.gradle.kts.
 
 [libraries]
-# Usually the oldest version we support, the dev runs load the versions of versions/1.21.1/minecraftinstance.json
+# Usually the oldest version we support, the dev runs load the newest versions, see instanceMods in versions/1.21.1/build.gradle.kts
 aaron = { module = "curse.maven:aaron-1384284", version = "9935070" } # aaron-1.21.1-1.24.1-build.54.jar
 accessories = { module = "curse.maven:accessories-938917", version = "5848473" }
 accessories-cc-layer = { module = "curse.maven:accessories-cc-layer-1005683", version = "5610040" } # accessories_cclayer-9.0.5-beta.6+1.21.jar

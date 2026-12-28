@@ -1,5 +1,3 @@
-import com.google.gson.GsonBuilder
-import com.google.gson.JsonObject
 import org.gradle.jvm.tasks.Jar
 import net.neoforged.moddevgradle.legacyforge.tasks.RemapJar
 import java.time.Instant
@@ -258,38 +256,182 @@ afterEvaluate {
 
 // Which mods the dev runs load, set with -PdevMods=<mode> or in gradle.properties:
 //   minimal  - only this mod and the libraries it needs
-//   instance - the mods of minecraftinstance.json
+//   instance - the mods of instanceMods and lockedMods
 val devMods = findProperty("devMods") as String? ?: "instance"
 require(devMods in listOf("minimal", "instance")) { "Unknown devMods \"$devMods\", use minimal or instance" }
 
-// CurseForge slugs of instance mods that are not loaded:
-//   tfc-volcanoes     - its @Overwrite mixins break the run
-//   mana-and-artifice - makes the logs WARN only
-//   terrafirmacraft   - crashes with serene-seasons, both redirect the same call in Biome
-val excludedMods = setOf("tfc-volcanoes", "mana-and-artifice", "terrafirmacraft")
+// Mods loaded in their newest file, alphas included, for this version of Minecraft, as "<slug>-<project id>".
+// The ones that are commented out can't be loaded
+val instanceMods = listOf(
+    "aether-255308",
+    "alchemylib-293426",
+    "alexs-mobs-426558",
+    "applied-energistics-2-223794",
+    "applied-energistics-2-wireless-terminals-459929",
+    "appliede-tps-fix-1571176",
+    "architectury-api-419699",
+    "ars-elemental-561470",
+    "ars-nouveau-401955",
+    "athena-841890",
+    "badpackets-615134",
+    "balm-531761",
+    "beans-backpacks-946775",
+    "betterf3-401648",
+    "blockui-522992",
+    "blood-magic-224791",
+    "blue-skies-312918",
+    "botania-225643",
+    "brandons-core-231382",
+    "caelus-308989",
+    "cb-multipart-258426",
+    "chemlib-340666",
+    "citadel-331936",
+    "clientsort-1049891",
+    "cloth-config-348521",
+    "codechicken-lib-1-8-242818",
+    "cofh-core-69162",
+    "collective-342584",
+    "common-capabilities-247007",
+    "corail-tombstone-243707",
+    "coroutil-237749",
+    "corpse-316582",
+    "crafting-tweaks-233071",
+    "crash-utilities-371813",
+    "create-328085",
+    "create-mobile-packages-1232978",
+    "createaddition-439890",
+    "curios-309927",
+    "cyclops-core-232758",
+    "datapack-anvil-432817",
+    "difficulty-lock-390886",
+    "domestication-innovation-591149",
+    "domum-ornamentum-527361",
+    "draconic-evolution-223565",
+    "easy-piglins-419372",
+    "easy-villagers-400514",
+    "elemental-craft-395158",
+    "emi-580555",
+    "emi-loot-681783",
+    "ender-io-64578",
+    "endfield-industry-1364504",
+    "enigmatic-legacy-336184",
+    "evilcraft-74610",
+    "ferritecore-429235",
+    "findme-291936",
+    "fire-spread-tweaks-446366",
+    "forbidden-arcanus-309858",
+    "forgified-fabric-api-889079",
+    "ftb-library-forge-404465",
+    "fzzy-config-1005914",
+    "geckolib-388172",
+    "glitchcore-955399",
+    "gregtechceu-modern-890405",
+    "guideme-1173950",
+    "i-wanna-skate-695018",
+    "iceberg-520110",
+    "immersive-engineering-231951",
+    "immersive-ui-1021685",
+    "integrated-dynamics-236307",
+    "integrated-tunnels-251389",
+    "irons-lib-1492763",
+    "irons-spells-n-spellbooks-855414",
+    "just-enough-archaeology-890755",
+    "just-enough-resources-jer-240630",
+    "kotlin-for-forge-351264",
+    "kubejs-238086",
+    "ldlib-626676",
+    "libx-412525",
+    // "mana-and-artifice-406360", // makes the logs WARN only
+    "mekanism-268560",
+    "mezzconfig-1689768",
+    "minecolonies-245506",
+    "minecraft-transport-simulator-286703",
+    "modernfix-790626",
+    "modonomicon-538392",
+    "mouse-tweaks-60089",
+    "mowzies-mobs-250498",
+    "mythicbotany-400058",
+    "nei-features-for-jei-1759425",
+    "nuclearcraft-neoteric-840010",
+    "occultism-361026",
+    "patchouli-306770",
+    "perception-1112793",
+    "phosphophyllite-412551",
+    "playeranimator-658587",
+    "pneumaticcraft-repressurized-281849",
+    "potion-blender-697859",
+    "powah-rearchitected-633483",
+    "productivebees-377897",
+    "project-red-core-228702",
+    "project-red-expansion-229048",
+    "projecte-226410",
+    "railcraft-reborn-901491",
+    "refined-storage-243076",
+    "relics-mod-445274",
+    "rhino-416294",
+    "selene-499980",
+    "serene-seasons-291874",
+    "sgjourney-689083",
+    "shatterbyte-lib-916747",
+    "shulkerboxtooltip-315811",
+    "small-ships-450659",
+    "smartbrainlib-661293",
+    "sophisticated-core-618298",
+    "spark-361579",
+    "structure-gel-api-378802",
+    "structurize-298744",
+    "super-factory-manager-306935",
+    "supplementaries-412082",
+    // "terrafirmacraft-302973", // crashes with serene-seasons, both redirect the same call in Biome
+    // "tfc-volcanoes-962578", // its @Overwrite mixins break the run
+    "the-twilight-forest-227639",
+    "theurgy-430636",
+    "tool-belt-260262",
+    "touhou-little-maid-355044",
+    "towntalk-900364",
+    "transport-simulator-official-vehicle-set-292217",
+    "travelers-backpack-321117",
+    "utilitix-463703",
+    "valhelsia-core-416935",
+    "what-are-they-up-to-945479",
+    "xaeros-minimap-263420",
+    "zeta-968868",
+)
 
-// CurseForge slugs of instance mods that are only loaded by the client runs, they crash the server
-val clientOnlyMods = setOf("perception", "entity-model-features", "entity-texture-features-fabric")
+// Mods that stay on one version, "<slug>-<project id>" to file id
+val lockedMods = mapOf(
+    "entity-model-features-844662" to "6922712", // entity_model_features_1.20.1-forge-3.0.1.jar
+    "entity-texture-features-fabric-568563" to "6954759", // entity_texture_features_1.20.1-forge-7.0.2.jar
+    "jei-238222" to "8576313", // jei-1.20.1-forge-15.35.0.175.jar
+    "journeymap-32274" to "5789363", // journeymap-1.20.1-5.10.3-forge.jar
+    "multi-piston-303278" to "5204918", // multipiston-1.20-1.2.43-RELEASE.jar, the newest file is 0.0.47-snapshot
+)
+require(instanceMods.none { it in lockedMods }) { "In both instanceMods and lockedMods: ${instanceMods.filter { it in lockedMods }}" }
 
-// CurseForge slugs of Immersive Vehicles packs, the mod only finds them in the "mods" folder of the run
-val vehiclePacks = setOf("transport-simulator-official-vehicle-set")
+// Mods that are only loaded by the client runs, they crash the server
+val clientOnlyMods = setOf(
+    "perception-1112793",
+    "entity-model-features-844662",
+    "entity-texture-features-fabric-568563",
+)
 
-// CurseForge slug to dependency
-val instanceMods: Map<String, String> = if (devMods != "instance") emptyMap() else {
-    val mods = file("minecraftinstance.json").reader()
-        .use { GsonBuilder().create().fromJson(it, JsonObject::class.java) }
-        .getAsJsonArray("installedAddons")
-        .map { it.asJsonObject }
-        .associate { addon ->
-            val projectId = addon.get("addonID").asString
-            val slug = addon.get("webSiteURL").asString.split("/").last()
-            val fileId = addon.getAsJsonObject("installedFile").get("id").asString
-            slug to "curse.maven:$slug-$projectId:$fileId"
-        }
-    // A renamed slug would silently turn off its filter
-    val unknown = excludedMods + clientOnlyMods + vehiclePacks - mods.keys
-    require(unknown.isEmpty()) { "Not in minecraftinstance.json, update excludedMods, clientOnlyMods or vehiclePacks: $unknown" }
-    mods - excludedMods
+// Immersive Vehicles packs, the mod only finds them in the "mods" folder of the run
+val vehiclePacks = setOf("transport-simulator-official-vehicle-set-292217")
+
+// A typo would silently load the mod like the others
+(clientOnlyMods + vehiclePacks - instanceMods - lockedMods.keys).let { require(it.isEmpty()) { "Only in clientOnlyMods or vehiclePacks: $it" } }
+
+apply(from = rootProject.file("gradle/newest-mods.gradle.kts"))
+@Suppress("UNCHECKED_CAST")
+val newestMods = extra["newestMods"] as (Collection<String>, String, Int) -> Map<String, String>
+
+// "<slug>-<project id>" to file id. Lazy, so a plain build does not ask CurseForge
+val devRunMods: Map<String, String> by lazy {
+    if (devMods == "instance") newestMods(instanceMods, minecraftVersion, 1) + lockedMods else emptyMap()
+}
+
+fun modsOfRuns(filter: (String) -> Boolean) = provider {
+    devRunMods.filterKeys(filter).map { (mod, fileId) -> dependencies.create("curse.maven:$mod:$fileId") }
 }
 
 // Jars that are only published inside another mod. Missing ones are copied to the "libs" folder when Gradle syncs
@@ -303,9 +445,10 @@ mapOf(
     logger.lifecycle("Copied $jar from ${outerJar.name} to libs")
 }
 
-val vehiclePackJars = configurations.detachedConfiguration(
-    *instanceMods.filterKeys { it in vehiclePacks }.values.map { dependencies.create("$it@jar") }.toTypedArray()
-)
+val vehiclePackJars = configurations.detachedConfiguration().apply {
+    isTransitive = false
+    dependencies.addAllLater(modsOfRuns { it in vehiclePacks })
+}
 legacyForge.runs.configureEach {
     val run = this
     val suffix = name.replaceFirstChar(Char::uppercase)
@@ -365,12 +508,11 @@ dependencies {
     // Jars from the "libs" folder, copied there above
     modCompileOnly("blank:flywheel-forge-1.20:0.6.9-4") // flywheel-forge-1.20.1-0.6.9-4.jar
     modCompileOnly("blank:fabric-networking-api-v1:1.3.11+503a202477")
-
-    // Mods loaded by the dev runs, see devMods above
-    (instanceMods - vehiclePacks).forEach { (slug, mod) ->
-        if (slug in clientOnlyMods) modClientRuntimeOnly(mod) else modRuntimeOnly(mod)
-    }
 }
+
+// Mods loaded by the dev runs, see devMods above
+modClientRuntimeOnly.dependencies.addAllLater(modsOfRuns { it in clientOnlyMods })
+configurations.modRuntimeOnly.get().dependencies.addAllLater(modsOfRuns { it !in clientOnlyMods && it !in vehiclePacks })
 
 // Not usable by itself, reobfLeaktestJar writes the one for modpacks
 val leaktestJar = tasks.register<Jar>("leaktestJar") {

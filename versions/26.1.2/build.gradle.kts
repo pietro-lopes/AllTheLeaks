@@ -1,6 +1,3 @@
-import com.google.gson.GsonBuilder
-import com.google.gson.JsonObject
-
 plugins {
     id("dev.kikugie.stonecutter")
     id("java-library")
@@ -30,7 +27,7 @@ sourceSets.named("main") {
     }
 }
 
-// Used by the client and server runs, so the mods of minecraftinstance.json stay out of the data and game test runs
+// Used by the client and server runs, so the mods of instanceMods stay out of the data and game test runs
 val instanceSourceSet = sourceSets.create("instance") {
     compileClasspath += sourceSets.main.get().output
     runtimeClasspath += sourceSets.main.get().output
@@ -166,38 +163,145 @@ configurations.runtimeClasspath {
 
 // Which mods the client and server runs load, set with -PdevMods=<mode> or in gradle.properties:
 //   minimal  - only this mod, JEI and the mods it is built with
-//   instance - the mods of minecraftinstance.json
+//   instance - the mods of instanceMods and lockedMods
 val devMods = findProperty("devMods") as String? ?: "instance"
 require(devMods in listOf("minimal", "instance")) { "Unknown devMods \"$devMods\", use minimal or instance" }
 
-// CurseForge slugs of instance mods that are not loaded
-val excludedMods = setOf(
-    "security-craft", // its OldMinecartBehaviorMixin crashes with the one of Railcraft Reborn
-    "transfer-labels", // can crash when rejoining a world: https://github.com/Buuz135/Transfer-Labels/issues/12
+// Mods loaded in their newest file, alphas included, for this version of Minecraft, as "<slug>-<project id>".
+// The ones that are commented out can't be loaded
+val instanceMods = listOf(
+    "all-the-tweaks-364120",
+    "ambientsounds-254284",
+    "another-config-manager-1719301",
+    "apotheosis-313970",
+    "apothic-attributes-898963",
+    "applied-energistics-2-223794",
+    "architectury-api-419699",
+    "athena-841890",
+    "badpackets-615134",
+    "balm-531761",
+    "better-advanced-tooltips-1637623",
+    "better-compatibility-checker-551894",
+    "building-gadgets-298187",
+    "cb-multipart-258426",
+    "codechicken-lib-1-8-242818",
+    "collective-342584",
+    "connectivity-470193",
+    "context-matters-1265417",
+    "cooking-for-blockheads-231484",
+    "corail-tombstone-243707",
+    "crafting-tweaks-233071",
+    "creativecore-257814",
+    "cupboard-326652",
+    "curios-309927",
+    "cyclops-core-232758",
+    "dimstorage-353882",
+    "easy-npc-core-1308987",
+    "easy-villagers-400514",
+    "edivadlib-638508",
+    "ender-storage-1-8-245174",
+    "entity-model-features-844662",
+    "entity-texture-features-fabric-568563",
+    "entityculling-448233",
+    "evilcraft-74610",
+    "ferritecore-429235",
+    "findme-291936",
+    "ftb-chunks-forge-314906",
+    "ftb-library-forge-404465",
+    "ftb-quests-forge-289412",
+    "ftb-teams-forge-404468",
+    "fusion-connected-textures-854949",
+    "geckolib-388172",
+    "genetics-resequenced-1040563",
+    "glitchcore-955399",
+    "guideme-1173950",
+    "iceandfire-ce-1040076",
+    "iceberg-520110",
+    "industrial-foregoing-266515",
+    "inventory-tweaks-refoxed-976858",
+    "iskanderts-library-1516512",
+    "jade-324717",
+    "jei-238222",
+    "jonns-trophies-510170",
+    "journeymap-32274",
+    "jupiter-1072905",
+    "just-another-witchery-remake-1125946",
+    "just-dire-things-1002348",
+    "just-enough-professions-jep-417645",
+    "kotlin-for-forge-351264",
+    "kubejs-238086",
+    "lithostitched-936015",
+    "logistics-network-1448257",
+    "lootr-361276",
+    "mahou-tsukai-342543",
+    "mezzconfig-1689768",
+    "mffs-238546",
+    "mmmmmmmmmmmm-225738",
+    "modernfix-790626",
+    "modonomicon-538392",
+    "mouse-tweaks-60089",
+    "mutant-monsters-852665",
+    "neosync-1521718",
+    "nodeworks-1528079",
+    "occultism-361026",
+    "oritech-1030830",
+    "patchouli-306770",
+    "pipe-graph-1494073",
+    "placebo-283644",
+    "primal-magick-545271",
+    "productivebees-377897",
+    "puzzles-lib-495476",
+    "railcraft-reborn-901491",
+    "reliquary-reincarnations-241319",
+    "replication-638351",
+    "replication-ae2-bridge-1264781",
+    "resourceful-lib-570073",
+    "rhino-416294",
+    // "security-craft-64760", // its OldMinecartBehaviorMixin crashes with the one of Railcraft Reborn
+    "selene-499980",
+    "serene-seasons-291874",
+    "sg-economy-api-1446971",
+    "shatterbyte-lib-916747",
+    "smithing-template-viewer-1133580",
+    "sophisticated-core-618298",
+    "sophisticated-inventory-interactions-1491239",
+    "spark-361579",
+    "structurify-1087551",
+    "super-factory-manager-306935",
+    "supplementaries-412082",
+    "the-bumblezone-forge-362479",
+    "the-twilight-forest-227639",
+    "theurgy-430636",
+    "theurgy-kubejs-963206",
+    "titanium-287342",
+    // "transfer-labels-1184406", // can crash when rejoining a world: https://github.com/Buuz135/Transfer-Labels/issues/12
+    "travelers-backpack-321117",
+    "uranus-1010827",
+    "volumetrics-1240222",
+    "xycraft-653786",
+    "yacl-667299",
 )
 
-// CurseForge slug to dependency
-val instanceMods: Map<String, String> = if (devMods != "instance") emptyMap() else {
-    val mods = file("minecraftinstance.json").reader()
-        .use { GsonBuilder().create().fromJson(it, JsonObject::class.java) }
-        .getAsJsonArray("installedAddons")
-        .map { it.asJsonObject }
-        .associate { addon ->
-            val projectId = addon.get("addonID").asString
-            val slug = addon.get("webSiteURL").asString.split("/").last()
-            val fileId = addon.getAsJsonObject("installedFile").get("id").asString
-            slug to "curse.maven:$slug-$projectId:$fileId"
-        }
-    // A renamed slug would silently turn off its filter
-    val unknown = excludedMods - mods.keys
-    if (unknown.isNotEmpty()) logger.warn("Not in minecraftinstance.json, add them or update excludedMods: $unknown")
-    mods - excludedMods
-}
+// Mods that stay on one version, "<slug>-<project id>" to file id
+val lockedMods = mapOf(
+    "aaron-1384284" to "8899472", // aaron-26.1-1.20.0-build.26.jar, it has no file marked for 26.1.2
+)
+require(instanceMods.none { it in lockedMods }) { "In both instanceMods and lockedMods: ${instanceMods.filter { it in lockedMods }}" }
+
+apply(from = rootProject.file("gradle/newest-mods.gradle.kts"))
+@Suppress("UNCHECKED_CAST")
+val newestMods = extra["newestMods"] as (Collection<String>, String, Int) -> Map<String, String>
 
 val instanceRuntimeOnly: Configuration = configurations.getByName("instanceRuntimeOnly") {
     extendsFrom(configurations.implementation.get(), configurations.runtimeOnly.get())
     // The instance has its own JEI
     if (devMods == "minimal") extendsFrom(localRuntime)
+    // Only runs when the mods are needed, so a plain build does not ask CurseForge
+    else withDependencies {
+        (newestMods(instanceMods, minecraftVersion, 6) + lockedMods).forEach { (mod, fileId) ->
+            add(project.dependencies.create("curse.maven:$mod:$fileId"))
+        }
+    }
 }
 
 dependencies {
@@ -219,9 +323,6 @@ dependencies {
     implementation(mods2612.spark)
     add(localRuntime.name, mods2612.jei)
     add(localRuntime.name, mods2612.mezz.config)
-
-    // Mods loaded by the client and server runs, see devMods above
-    instanceMods.values.forEach { add(instanceRuntimeOnly.name, it) }
 }
 
 val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {

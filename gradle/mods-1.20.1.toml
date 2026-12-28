@@ -3,7 +3,7 @@
 # Jars from the "libs" folder stay in versions/1.20.1/build.gradle.kts.
 
 [libraries]
-# Usually the oldest version we support, the dev runs load the versions of versions/1.20.1/minecraftinstance.json
+# Usually the oldest version we support, the dev runs load the newest versions, see instanceMods in versions/1.20.1/build.gradle.kts
 ae2 = { module = "curse.maven:applied-energistics-2-223794", version = "4733834" } # appliedenergistics2-forge-15.0.10.jar
 ae2-wireless-terminals = { module = "curse.maven:applied-energistics-2-wireless-terminals-459929", version = "4748197" } # ae2wtlib-15.0.11-forge.jar
 aether = { module = "curse.maven:aether-255308", version = "5302178" } # aether-1.20.1-1.4.2-neoforge.jar

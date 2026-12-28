@@ -1,7 +1,7 @@
 # Mods used by the 26.1.2 project, available there as mods2612.<name>.
 # CurseForge entries are "curse.maven:<slug>-<project id>" with the file id as version.
 # These are the mods of gradle/mods-1.21.1.toml that have a NeoForge file for 26.1.2, plus mods only fixed on 26.1.2.
-# The dev runs load the versions of versions/26.1.2/minecraftinstance.json, which also has the libraries they need.
+# The dev runs load the newest versions, see instanceMods in versions/26.1.2/build.gradle.kts.
 
 [libraries]
 all-the-tweaks = { module = "curse.maven:all-the-tweaks-364120", version = "10151909" } # allthetweaks-26.1.2-3.2.0.jar
