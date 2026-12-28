@@ -3,36 +3,31 @@ package dev.uncandango.alltheleaks.mixin;
 import it.unimi.dsi.fastutil.Hash;
 import it.unimi.dsi.fastutil.objects.ObjectOpenCustomHashSet;
 
-import java.lang.ref.Reference;
 import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 
 public interface Trackable {
-	IdentityHashMap<Class<?>, ObjectOpenCustomHashSet<WeakReference<Trackable>>> TRACKABLE_MAP = new IdentityHashMap<>();
-	Hash.Strategy<WeakReference<Trackable>> WEAK_REFERENCE_STRATEGY = new Hash.Strategy<>() {
+	IdentityHashMap<Class<?>, ObjectOpenCustomHashSet<TrackedReference>> TRACKABLE_MAP = new IdentityHashMap<>();
+	Hash.Strategy<TrackedReference> WEAK_REFERENCE_STRATEGY = new Hash.Strategy<>() {
 		@Override
-		public int hashCode(WeakReference<Trackable> o) {
-			return Objects.hashCode(o.get());
+		public int hashCode(TrackedReference o) {
+			return o.hash;
 		}
 
 		@Override
-		public boolean equals(WeakReference<Trackable> o, WeakReference<Trackable> k1) {
-			//? if <=1.20.1 {
-			/*return k1 != null && k1.refersTo(o.get());
-			*///?} else {
-			return k1 != null && k1.get() == o.get();
-			//?}
+		public boolean equals(TrackedReference o, TrackedReference k1) {
+			// The hash first, so get() is only called when it is most likely the same object
+			return o == k1 || o != null && k1 != null && o.hash == k1.hash && k1.refersTo(o.get());
 		}
 	};
 	ReentrantLock LOCK = new ReentrantLock();
 
-	default WeakReference<Trackable> wrap(){
-		return new WeakReference<>(this);
+	default TrackedReference wrap(){
+		return new TrackedReference(this);
 	}
 
 	default void startTracking(){
@@ -41,15 +36,12 @@ public interface Trackable {
 		LOCK.unlock();
 	}
 
-	static ObjectOpenCustomHashSet<WeakReference<Trackable>> createWeakRefBasedSet(){
+	// HeapLeaks finds this set by its class name, Trackable$2, so it has to stay the second anonymous class
+	static ObjectOpenCustomHashSet<TrackedReference> createWeakRefBasedSet(){
 		return new ObjectOpenCustomHashSet<>(WEAK_REFERENCE_STRATEGY) {
 			@Override
 			public boolean trim() {
-				//? if <=1.20.1 {
-				/*this.removeIf(reference -> reference.refersTo(null));
-				*///?} else {
-				this.removeIf(reference -> reference.get() == null);
-				//?}
+				this.removeIf(reference -> reference.refersTo(null));
 				return super.trim();
 			}
 		};
@@ -72,9 +64,8 @@ public interface Trackable {
 		LOCK.lock();
 		Trackable.TRACKABLE_MAP.forEach((key, value) -> {
 			Map<Class<?>, Long> innerMap = value.stream()
-				.map(Reference::get)
-				.filter(Objects::nonNull)
-				.collect(Collectors.groupingBy(Object::getClass, Collectors.counting()));
+				.filter(reference -> !reference.refersTo(null))
+				.collect(Collectors.groupingBy(reference -> reference.type, Collectors.counting()));
 			resultMap.put(key, innerMap);
 		});
 		LOCK.unlock();
@@ -82,4 +73,19 @@ public interface Trackable {
 	}
 
 	Class<?> atl$getBaseClass();
+
+	/**
+	 * Keeps the hash and the class of the object, so they can be read without get(). Calling get() while the garbage
+	 * collector is marking keeps the object alive until the next collection, and it would look leaked.
+	 */
+	final class TrackedReference extends WeakReference<Trackable> {
+		private final int hash;
+		private final Class<?> type;
+
+		private TrackedReference(Trackable object) {
+			super(object);
+			this.hash = System.identityHashCode(object);
+			this.type = object.getClass();
+		}
+	}
 }

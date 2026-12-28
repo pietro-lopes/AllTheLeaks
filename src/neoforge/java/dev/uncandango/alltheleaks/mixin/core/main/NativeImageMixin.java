@@ -61,7 +61,7 @@ public abstract class NativeImageMixin {
 					AllTheLeaks.LOGGER.info("Tried to close a NativeImage {} that key {} was not found!", this, key);
 					return null;
 				} else {
-					v.removeIf(wr -> wr.imageRef().get() == (NativeImage) (Object) this);
+					v.removeIf(wr -> wr.imageRef().refersTo((NativeImage) (Object) this));
 					return v;
 				}
 			});
