@@ -69,12 +69,20 @@ import java.util.regex.Pattern;
  *   Class.field     static or instance field, in every object of the class. The package is optional
  *   @address.field  field of one object, or @address[3] for the slot of one array
  * --fix-list repeats that by itself: it blames one reference of the shortest path, ignores it and searches again until
- * nothing holds the leaked objects. Which reference of a path to blame is a guess, --ignore overrides it.
+ * nothing holds the leaked objects. It does so for the leaked servers first, then players, levels and chunks. A path that goes
+ * through another leaked object, or through something that holds one directly, is left out: what holds that object is found
+ * when it is its turn. When paths keep going through the same reference it goes back and blames that one instead of what it
+ * blamed for each of them. Which reference of a path to blame is a guess, --ignore overrides it.
  *
  * Without --class the leaked objects are the live weak references in the sets of AllTheLeaks' Trackable.
  */
 public class HeapLeaks {
     static final String TRACKER_SET = "dev.uncandango.alltheleaks.mixin.Trackable$2";
+    /** The order to look for suspects in, any other class comes last */
+    static final List<String> SUSPECT_ORDER = List.of("net.minecraft.server.MinecraftServer", "net.minecraft.world.entity.player.Player",
+            "net.minecraft.world.level.Level", "net.minecraft.world.level.chunk.ChunkAccess");
+    /** Those that are the running game when they did not leak. A player can be an old one that was never tracked */
+    static final Set<Integer> WORLDS = Set.of(0, 2);
     static final int SAMPLE = 6, MAGIC = 0x41544C35;
 
     // ---- files ----
@@ -821,6 +829,41 @@ public class HeapLeaks {
         throw new IllegalStateException("no field " + field + " in " + name(i));
     }
 
+    static final String ENTITY = "net.minecraft.world.entity.Entity";
+
+    /**
+     * "removalReason=DISCARDED" for an entity that was removed, to put behind the reference to it. Empty for anything else. An entity
+     * without a reason can still be an old one, left behind with its level
+     */
+    String state(int i) {
+        if (kinds.i4(4L * i) < 0) return "";
+        long o = offset(i), p = o + 25;
+        if (d.u1(o) != 0x21) return "";
+        for (var s = classes.get(d.i8(o + 13)); s != null; s = classes.get(s.sup)) {
+            boolean entity = className(s.id).equals(ENTITY);
+            for (int j = 0; j < s.types.length; j++) {
+                var field = entity && s.types[j] == 2 ? rawString(s.fields[j]) : "";
+                if (field.equals("removalReason") || field.equals("f_146795_")) { // the name in 1.20.1
+                    int reason = ix(d.i8(p));
+                    return reason < 0 ? "" : "removalReason=" + javaString(ix(value(reason, "name")));
+                }
+                p += size(s.types[j]);
+            }
+        }
+        return "";
+    }
+
+    /** the text of a String object with only Latin-1 characters, which the names of enum constants are */
+    String javaString(int i) {
+        int a = i < 0 ? -1 : ix(value(i, "value"));
+        if (a < 0) return "?";
+        long o = offset(a);
+        if (d.u1(o) != 0x23 || d.u1(o + 17) != 8) return "?";
+        byte[] b = new byte[d.i4(o + 13)];
+        for (int j = 0; j < b.length; j++) b[j] = (byte) d.u1(o + 18 + j);
+        return new String(b, StandardCharsets.ISO_8859_1);
+    }
+
     Set<Integer> tracked() {
         var r = new TreeSet<Integer>();
         for (int s : trackers) {
@@ -945,22 +988,33 @@ public class HeapLeaks {
 
     boolean cut;
 
-    /** null when no root reaches the leaked objects, or when the search was cut */
-    Path1 shortest(Set<Integer> leaked, int maxNodes) {
+    /**
+     * From a root to one of the targets. Not through any other leaked object, nor around it: what holds one directly is only
+     * followed when it holds a target directly too. Null when there is none, or when the search was cut
+     */
+    Path1 shortest(Set<Integer> targets, Set<Integer> leaked, int maxNodes) {
         try {
-            return search(leaked, maxNodes);
+            return search(targets, leaked, maxNodes);
         } catch (OutOfMemoryError e) { // the same as reaching the limit, what was found before is still right
             cut = true;
             return null;
         }
     }
 
-    private Path1 search(Set<Integer> leaked, int maxNodes) {
+    private Path1 search(Set<Integer> targets, Set<Integer> leaked, int maxNodes) {
         cut = false;
         var seen = new Longs();
+        var others = new Longs(); // what holds the other leaked objects
+        for (int i : leaked) {
+            seen.put(i + 1L, 0); // so the search never enters them
+            if (!targets.contains(i)) for (long e = first(i), z = last(i); e < z; e++) {
+                int s = edges.i4(4 * e);
+                if (others.get(s + 1L) < 0 && !blocked(s, i)) others.put(s + 1L, 0);
+            }
+        }
         int[] q = new int[1 << 12], next = new int[1 << 12];
         int t = 0;
-        for (int i : leaked) {
+        for (int i : targets) {
             if (t == q.length) { q = Arrays.copyOf(q, t * 2); next = Arrays.copyOf(next, t * 2); }
             seen.put(i + 1L, t); next[t] = -1; q[t++] = i;
         }
@@ -977,7 +1031,7 @@ public class HeapLeaks {
             }
             for (long e = first(i), z = last(i); e < z; e++) {
                 int s = edges.i4(4 * e);
-                if (seen.get(s + 1L) >= 0 || blocked(s, i)) continue;
+                if (seen.get(s + 1L) >= 0 || h >= targets.size() && others.get(s + 1L) >= 0 || blocked(s, i)) continue;
                 if (t >= maxNodes) { cut = true; return null; }
                 if (t == q.length) { q = Arrays.copyOf(q, t * 2); next = Arrays.copyOf(next, t * 2); }
                 seen.put(s + 1L, t); next[t] = h; q[t++] = s;
@@ -1016,8 +1070,61 @@ public class HeapLeaks {
         return false;
     }
 
-    /** The reference of a path to fix, nearest to the root. Prefers fields of mods that do not point to a service */
-    int blame(List<Ref> refs, int[] targets, int[] instances) {
+    /** position of the class of an object in SUSPECT_ORDER, subclasses included. Its size for any other class */
+    int order(int i) {
+        int k = kinds.i4(4L * i);
+        for (var c = k < 0 ? null : classList.get(k); c != null; c = classes.get(c.sup)) {
+            int order = SUSPECT_ORDER.indexOf(className(c.id));
+            if (order >= 0) return order;
+        }
+        return SUSPECT_ORDER.size();
+    }
+
+    /** position of the last server or level of a path that did not leak, or -1 */
+    int lastWorld(int[] targets, Set<Integer> leaked) {
+        for (int i = targets.length - 1; i >= 0; i--) if (WORLDS.contains(order(targets[i])) && !leaked.contains(targets[i])) return i;
+        return -1;
+    }
+
+    /** position of the reference nearest to the leaked object that is not a part of a collection or of a library, or -1 */
+    int nearest(List<Ref> refs) {
+        for (int i = refs.size() - 1; i >= 0; i--) if (refs.get(i) != null && owner(refs.get(i)) > 0) return i;
+        return -1;
+    }
+
+    static final int REPEATS = 3; // paths through the same reference before it is blamed for all of them
+
+    /**
+     * The reference to blame instead of blamed, because the paths of earlier fixes went through it too, or null.
+     * Many ways lead to one object that holds the leaked one: the reference in that object. Not when it holds a server or
+     * level, everything in a level points to it and what keeps such an object is the mistake.
+     * One object of a mod leads to the same leaked one in many ways: the last reference they share, also when those ways were
+     * found by the rule above. Not a field of a server or level that did not leak, nor without one a reference to a service,
+     * separate leaks can share those.
+     */
+    Repeat repeated(List<Ref> refs, int[] targets, int blamed, int[] instances, List<Fix> fixes, Set<Integer> leaked) {
+        int nearest = nearest(refs), world = lastWorld(targets, leaked), end = targets[targets.length - 1];
+        boolean in = blamed < nearest && refs.get(nearest).holder >= 0 && !WORLDS.contains(order(end))
+                && 1 + fixes.stream().filter(f -> f.blamed < f.refs.indexOf(refs.get(nearest))).count() >= REPEATS;
+        for (int i = (in ? nearest : blamed) - 1; i >= (world < 0 ? 0 : world + 2); i--) {
+            var ref = refs.get(i);
+            if (ref == null || owner(ref) != 2 || inGame(className(ref.declared.id)) || world < 0 && service(targets[i], instances)) continue;
+            if (1 + fixes.stream().filter(f -> f.leaked == end && f.refs.contains(ref) && f.blamed > f.refs.indexOf(ref)).count() >= REPEATS) return new Repeat(i, 2);
+        }
+        return in ? new Repeat(nearest, 1) : null;
+    }
+
+    /** rank is 1 for many ways in and 2 for many ways out. A fix only replaces those of a lower rank, or this could go in circles */
+    record Repeat(int at, int rank) { }
+
+    /**
+     * The reference of a path to fix, nearest to the root. Prefers fields of mods that do not point to a service.
+     * A server or level that did not leak is meant to be in memory, and so is what leads to it. After the last one of those it
+     * is the reference nearest to the leaked object, those before it are the inside of the running game
+     */
+    int blame(List<Ref> refs, int[] targets, int[] instances, Set<Integer> leaked) {
+        int nearest = nearest(refs);
+        if (nearest > lastWorld(targets, leaked) && lastWorld(targets, leaked) >= 0) return nearest;
         for (int want = 2; want > 0; want--) {
             int last = -1;
             for (int i = 0; i < refs.size(); i++) {
@@ -1030,25 +1137,40 @@ public class HeapLeaks {
         return refs.size() - 1;
     }
 
-    record Fix(String text, String path, Trace trace, Runnable apply) { }
+    /** rank: of the Repeat that found it, 0 for others */
+    record Fix(String text, String path, Trace trace, Runnable apply, List<Ref> refs, int blamed, int leaked, int rank) {
+        /** if its path is closed when the field of r is ignored */
+        boolean uses(Ref r) { return refs.stream().anyMatch(o -> o != null && o.declared == r.declared && o.nameId == r.nameId && o.slot == r.slot); }
+    }
 
-    Fix fix(Path1 p, int[] instances) {
+    List<Ref> refs(Path1 p) {
         // refs.get(0) is the static, or null for other roots. refs.get(i) points to objects[i]
         var refs = new ArrayList<Ref>();
         refs.add(rootA.a[p.root] == 0 ? null : new Ref(-1, classes.get(rootA.a[p.root]), rootB.a[p.root], -1));
         for (int i = 1; i < p.objects.length; i++) refs.add(ref(p.objects[i - 1], p.objects[i]));
-        int b = blame(refs, p.objects, instances);
+        return refs;
+    }
+
+    Fix fix(Path1 p, List<Ref> refs, int b, int rank) {
         String root = rootName(p.root) + (rootA.a[p.root] == 0 ? " " + name(p.objects[0]) : "");
-        var sb = new StringBuilder(b == 0 ? "**" + root + "**" : root);
+        var sb = new StringBuilder(b == 0 ? "**" + root + "**" : root).append(inBrackets(state(p.objects[0])));
+        int end = p.objects[p.objects.length - 1];
         var hops = new ArrayList<Hop>();
-        for (int i = 1; i < p.objects.length; i++) hops.add(hop(refs.get(i), i == b));
-        var trace = new Trace(root, b == 0, hops, simple(name(p.objects[p.objects.length - 1])), id(p.objects[p.objects.length - 1]), module(name(p.objects[p.objects.length - 1])));
-        for (int i = 1; i < p.objects.length; i++) sb.append(i == b ? " -> **" : " -> ").append(simple(name(p.objects[i - 1]))).append(text(refs.get(i))).append(i == b ? "**" : "");
-        sb.append(" -> ").append(simple(name(p.objects[p.objects.length - 1])));
+        for (int i = 1; i < p.objects.length; i++) hops.add(hop(refs.get(i), i == b, state(p.objects[i])));
+        var trace = new Trace(root, b == 0, state(p.objects[0]), hops, simple(name(end)), id(p.objects[p.objects.length - 1]), module(name(p.objects[p.objects.length - 1])));
+        for (int i = 1; i < p.objects.length; i++) sb.append(i == b ? " -> **" : " -> ").append(simple(name(p.objects[i - 1]))).append(text(refs.get(i))).append(i == b ? "**" : "").append(inBrackets(state(p.objects[i])));
+        sb.append(" -> ").append(simple(name(end)));
         var r = refs.get(b);
-        if (r == null || r.holder < 0) return new Fix(root, sb.toString(), trace, () -> ignoredRoots.add(root));
-        if (owner(r) == 0) return new Fix(full(r) + "  only in " + exact(r), sb.toString(), trace, () -> ignoredExact.computeIfAbsent(r.holder, z -> new HashSet<>()).add(text(r)));
-        return new Fix(className(r.declared.id) + text(r), sb.toString(), trace, () -> ignoreField(r.declared, r.declared, r.nameId));
+        if (r == null || r.holder < 0) return new Fix(root, sb.toString(), trace, () -> ignoredRoots.add(root), refs, b, p.objects[p.objects.length - 1], rank);
+        if (owner(r) == 0) return new Fix(full(r) + "  only in " + exact(r), sb.toString(), trace, () -> ignoredExact.computeIfAbsent(r.holder, z -> new HashSet<>()).add(text(r)), refs, b, p.objects[p.objects.length - 1], rank);
+        return new Fix(className(r.declared.id) + text(r), sb.toString(), trace, () -> ignoreField(r.declared, r.declared, r.nameId), refs, b, p.objects[p.objects.length - 1], rank);
+    }
+
+    /** the leaked objects by their position in SUSPECT_ORDER */
+    TreeMap<Integer, Set<Integer>> inOrder(Set<Integer> leaked) {
+        var groups = new TreeMap<Integer, Set<Integer>>();
+        for (int i : leaked) groups.computeIfAbsent(order(i), z -> new TreeSet<>()).add(i);
+        return groups;
     }
 
     void fixList(Set<Integer> leaked, int maxNodes) {
@@ -1061,24 +1183,40 @@ public class HeapLeaks {
         var fixes = new ArrayList<Fix>();
         int searches = 0;
         boolean stopped = false;
-        while (true) {
-            var p = shortest(leaked, maxNodes);
-            searches++;
-            if (p == null) { stopped = cut; break; }
-            if (fixes.size() == 200) { stopped = true; break; }
-            var f = fix(p, instances);
-            fixes.add(f);
-            f.apply.run();
+        // what was found for a group stays ignored for the next ones. Every path to a leaked object has a first leaked object,
+        // so leaving out those through or around another one misses nothing
+        for (var group : inOrder(leaked).values()) {
+            while (true) {
+                var p = shortest(group, leaked, maxNodes);
+                searches++;
+                if (p == null) { stopped |= cut; break; } // the next groups can still find something after a cut
+                if (fixes.size() == 200) { stopped = true; break; }
+                var refs = refs(p);
+                int b = blame(refs, p.objects, instances, leaked);
+                var again = repeated(refs, p.objects, b, instances, fixes, leaked);
+                if (again != null) {
+                    int before = fixes.size();
+                    fixes.removeIf(f -> f.rank < again.rank && f.uses(refs.get(again.at)));
+                    fixes.add(fix(p, refs, again.at, again.rank));
+                    System.out.println("REWIND " + full(refs.get(again.at)) + " replaces " + (before + 1 - fixes.size()) + " earlier guesses");
+                    reset(fields, exact, roots, fixes);
+                    continue;
+                }
+                var f = fix(p, refs, b, 0);
+                fixes.add(f);
+                f.apply.run();
+            }
+            if (fixes.size() == 200) break;
         }
         phase("search and ignore, " + searches + " times");
         // a later fix can make an earlier one unnecessary: leave each out and see if something still gets through
         if (!stopped) for (int i = fixes.size() - 1; i >= 0 && fixes.size() > 1; i--) {
             var f = fixes.remove(i);
             reset(fields, exact, roots, fixes);
-            if (shortest(leaked, maxNodes) != null || cut) fixes.add(i, f);
+            if (shortest(leaked, leaked, maxNodes) != null || cut) fixes.add(i, f);
         }
         reset(fields, exact, roots, fixes);
-        boolean free = !stopped && shortest(leaked, maxNodes) == null && !cut;
+        boolean free = !stopped && shortest(leaked, leaked, maxNodes) == null && !cut;
         reset(fields, exact, roots, List.of()); // the holders listed after this are all of them
         phase("leave out what is not needed");
         fixList = fixes;
@@ -1133,10 +1271,13 @@ public class HeapLeaks {
     }
 
     // ---- report ----
-    /** One reference of a path. inner when it is only a part of a collection or of a library */
-    record Hop(String text, String module, boolean inner, boolean suspect) { }
+    /** One reference of a path. inner when it is only a part of a collection or of a library, state is of the object it points to */
+    record Hop(String text, String module, boolean inner, boolean suspect, String state) { }
 
-    record Trace(String root, boolean rootSuspect, List<Hop> hops, String leaked, String leakedId, String leakedModule) { }
+    record Trace(String root, boolean rootSuspect, String rootState, List<Hop> hops, String leaked, String leakedId, String leakedModule) { }
+
+    static String inBrackets(String s) { return s.isEmpty() ? "" : " [" + s + "]"; }
+    static String note(String state, boolean suspect) { return state + (state.isEmpty() || !suspect ? "" : "  ") + (suspect ? "<== SUSPECT" : ""); }
 
     /** In a code block, module is null for the inside of a collection. FindLeaks only copies member classes, so it can't be local */
     record Line(String text, String module, String note) { }
@@ -1148,7 +1289,7 @@ public class HeapLeaks {
     boolean fixListComplete;
     long references;
 
-    Hop hop(Ref r, boolean suspect) { return new Hop(simple(name(r.holder)) + text(r), module(r), owner(r) == 0, suspect); }
+    Hop hop(Ref r, boolean suspect, String state) { return new Hop(simple(name(r.holder)) + text(r), module(r), owner(r) == 0, suspect, state); }
 
     final Map<String, String> modules = new HashMap<>(); // by package
 
@@ -1281,25 +1422,27 @@ public class HeapLeaks {
      */
     void trace(PrintStream out, Trace t) {
         var lines = new ArrayList<Line>();
-        lines.add(new Line(readableRoot(t.root), rootModule(t.root), t.rootSuspect ? "<== SUSPECT" : ""));
+        lines.add(new Line(readableRoot(t.root), rootModule(t.root), note(t.rootState, t.rootSuspect)));
         var inside = new ArrayList<String>();
+        var state = ""; // of what the last one inside points to
         for (var hop : t.hops) {
             if (hop.inner && !hop.suspect) {
                 inside.add(readable(hop.text));
+                state = hop.state;
                 continue;
             }
-            if (!inside.isEmpty()) lines.add(new Line("     . " + String.join(" -> ", inside), null, ""));
+            if (!inside.isEmpty()) lines.add(new Line("     . " + String.join(" -> ", inside), null, state));
             inside.clear();
-            lines.add(new Line("  -> " + readable(hop.text), hop.module, hop.suspect ? "<== SUSPECT" : ""));
+            lines.add(new Line("  -> " + readable(hop.text), hop.module, note(hop.state, hop.suspect)));
         }
-        if (!inside.isEmpty()) lines.add(new Line("     . " + String.join(" -> ", inside), null, ""));
+        if (!inside.isEmpty()) lines.add(new Line("     . " + String.join(" -> ", inside), null, state));
         lines.add(new Line("  => " + readable(t.leaked) + " " + t.leakedId, t.leakedModule, "(leaked)"));
         int width = lines.stream().filter(line -> line.module != null).mapToInt(line -> line.text.length()).max().orElse(0);
         out.println("```text");
         for (var line : lines) {
             var module = line.module == null || line.module.isEmpty() ? "" : "[" + line.module + "]";
             var end = module + (module.isEmpty() || line.note.isEmpty() ? "" : "  ") + line.note;
-            out.println(end.isEmpty() ? line.text : line.text + " ".repeat(width - line.text.length() + 3) + end);
+            out.println(end.isEmpty() ? line.text : line.text + " ".repeat(Math.max(0, width - line.text.length()) + 3) + end);
         }
         out.println("```");
         out.println();
