@@ -37,7 +37,9 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -57,6 +59,7 @@ import java.util.stream.Stream;
 /**
  * The find_leaks command: dumps the heap and runs {@link HeapLeaks} on it in another process, so its memory and its
  * crashes stay out of the game. The report is uploaded to pastes.dev, to share it with a link. The dump and its index are kept to query them later, prune_dumps deletes them.
+ * process_dump makes the report of a dump that has none, because the game was closed or the analysis failed.
  */
 public final class FindLeaks {
     private static final AtomicBoolean RUNNING = new AtomicBoolean();
@@ -159,6 +162,56 @@ public final class FindLeaks {
         return 1;
     }
 
+    /** The argument of process_dump: any heap dump, also of another instance. Suggests those of runs without a report */
+    public static RequiredArgumentBuilder<CommandSourceStack, String> dumpArgument(Function<CommandSourceStack, Executor> mainThread) {
+        return Commands.argument("dump", StringArgumentType.greedyString())
+                .suggests((context, builder) -> SharedSuggestionProvider.suggest(dumpsWithoutReport(), builder))
+                .executes(context -> process(context.getSource(), mainThread.apply(context.getSource()), StringArgumentType.getString(context, "dump")));
+    }
+
+    private static int process(CommandSourceStack source, Executor mainThread, String text) {
+        Path dump;
+        try {
+            // Windows copies paths with quotes
+            dump = Path.of(text.strip().replaceAll("^\"|\"$", "")).toAbsolutePath().normalize();
+        } catch (InvalidPathException e) {
+            source.sendFailure(Component.literal("Not a path: " + text));
+            return 0;
+        }
+        if (!isHeapDump(dump)) {
+            source.sendFailure(Component.literal("There is no heap dump in " + dump + ". It has to be the path of a .hprof file that is not compressed."));
+            return 0;
+        }
+        if (!RUNNING.compareAndSet(false, true)) {
+            source.sendFailure(Component.literal("Already looking for leaks, wait for its result."));
+            return 0;
+        }
+        // Kept, so that nothing deletes it
+        var process = new FindLeaks(source, mainThread, true);
+        start(() -> process.process(dump));
+        return 1;
+    }
+
+    private static boolean isHeapDump(Path file) {
+        if (!Files.isRegularFile(file)) return false;
+        try (var in = Files.newInputStream(file)) {
+            return new String(in.readNBytes(12), StandardCharsets.US_ASCII).equals("JAVA PROFILE");
+        } catch (IOException e) {
+            AllTheLeaks.LOGGER.warn("Failed to read {}", file, e);
+            return false;
+        }
+    }
+
+    private static List<String> dumpsWithoutReport() {
+        try {
+            return runs(root()).stream().filter(run -> !Files.exists(run.resolve(REPORT))).flatMap(run -> dumpDirs(run).stream())
+                    .flatMap(dir -> Stream.of(dir.resolve(KEPT_DUMP), dir.resolve(DUMP))).filter(Files::isRegularFile).map(Path::toString).sorted().toList();
+        } catch (IOException e) {
+            AllTheLeaks.LOGGER.warn("Failed to list the heap dumps", e);
+            return List.of();
+        }
+    }
+
     /** Paths of the reports, from the folder with all runs */
     private static List<String> reports() {
         try {
@@ -240,7 +293,7 @@ public final class FindLeaks {
             deleteLeftovers(root);
             warnAboutDumps(root);
 
-            var run = root.resolve(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss").format(LocalDateTime.now()));
+            var run = newRun(root);
             var dumpDir = dumpDir(run);
             var dumpRoot = Files.createDirectories(dumpDir.getParent());
             var needed = neededSpace(ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed());
@@ -271,17 +324,7 @@ public final class FindLeaks {
             say(ChatFormatting.YELLOW, "Heap dump of " + gb(Files.size(dump)) + " done in " + seconds(start)
                     + ". You can keep playing while it is analysed.");
 
-            start = System.nanoTime();
-            var exit = analyse(dir, dump, index, report);
-            if (exit != 0) {
-                say(ChatFormatting.RED, "The analysis failed, see " + dir.resolve(LOG));
-                return;
-            }
-            // Decoded like this it can't fail, the JVM can write its own warnings to it in another charset
-            var log = new String(Files.readAllBytes(dir.resolve(LOG)), StandardCharsets.UTF_8);
-            log.lines().filter(line -> line.startsWith("FIX") || line.startsWith("LEAKED")).forEach(AllTheLeaks.LOGGER::info);
-            AllTheLeaks.LOGGER.info("Find leaks: analysed in {}, wrote {}", seconds(start), report);
-            upload(report);
+            if (!report(dir, dump, index, report, info(LocalDate.now(ZoneOffset.UTC)), true)) return;
             if (keepDump) say(ChatFormatting.GRAY, "The heap dump and its index were kept, they use " + gb(dumpSize(dir)) + " in " + dumpDir + ". Delete them with /atl prune_dumps");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -295,6 +338,77 @@ public final class FindLeaks {
                 AllTheLeaks.LOGGER.error("Failed to delete the heap dump in {}", dir, e);
             }
         }
+    }
+
+    private static Path newRun(Path root) {
+        return root.resolve(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss").format(LocalDateTime.now()));
+    }
+
+    /** The run that wrote a dump when it has no report yet, or a new one */
+    private static Path runOf(Path dump, Path root) throws IOException {
+        for (var run : runs(root)) {
+            if (Files.exists(run.resolve(REPORT))) continue;
+            for (var dir : dumpDirs(run)) if (Files.isSameFile(dir, dump.getParent())) return run;
+        }
+        return newRun(root);
+    }
+
+    private void process(Path dump) {
+        try {
+            var root = Files.createDirectories(root());
+            var run = runOf(dump, root);
+            var dumpDir = Files.createDirectories(dumpDir(run));
+            var index = dumpDir.resolve(KEPT_INDEX);
+            // Of an analysis that did not finish. On Windows this fails when it is still running
+            HeapLeaks.delete(index);
+            var needed = indexSpace(Files.size(dump));
+            var free = Files.getFileStore(dumpDir).getUsableSpace();
+            if (free < needed) {
+                say(ChatFormatting.RED, "Not enough disk space in " + dumpDir + ": up to " + gb(needed) + " are needed for the index, " + gb(free)
+                        + " are free. Set heapDumpDirectory in config/alltheleaks.json to a folder on another drive and restart the game.");
+                return;
+            }
+            //? if <=1.20.1 {
+            /*bakeNames();
+            *///?}
+            Files.createDirectories(run);
+            say(ChatFormatting.YELLOW, "Analysing the heap dump of " + gb(Files.size(dump)) + ". You can keep playing meanwhile.");
+
+            // The modules and versions can only be those of this game
+            var info = info(LocalDate.ofInstant(Files.getLastModifiedTime(dump).toInstant(), ZoneOffset.UTC));
+            info.put("Processed later", "yes, the versions are of the game that processed it");
+            if (!report(run, dump, index, run.resolve(REPORT), info, false)) return;
+            say(ChatFormatting.GRAY, "The index of the heap dump was kept in " + dumpDir + ". Delete it with /atl prune_dumps"
+                    + (Files.isSameFile(dumpDir, dump.getParent()) ? ", together with the heap dump" : ""));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (Exception e) {
+            AllTheLeaks.LOGGER.error("Error while processing {}", dump, e);
+            say(ChatFormatting.RED, "Failed to process the heap dump: " + e);
+        }
+    }
+
+    /**
+     * Analyses a dump and uploads its report.
+     *
+     * @param now if the dump was just taken, only then its histogram can be compared with the one before
+     * @return false when it failed
+     */
+    private boolean report(Path dir, Path dump, Path index, Path report, Map<String, String> info, boolean now) throws IOException, InterruptedException {
+        var start = System.nanoTime();
+        var exit = analyse(dir, dump, index, report, info, now);
+        if (exit != 0) {
+            say(ChatFormatting.RED, "The analysis failed, see " + dir.resolve(LOG) + (now && keepDump ? ". Try again with /atl process_dump " + dump : ""));
+            return false;
+        }
+        // Decoded like this it can't fail, the JVM can write its own warnings to it in another charset
+        var log = new String(Files.readAllBytes(dir.resolve(LOG)), StandardCharsets.UTF_8);
+        log.lines().filter(line -> line.startsWith("FIX") || line.startsWith("LEAKED")).forEach(AllTheLeaks.LOGGER::info);
+        AllTheLeaks.LOGGER.info("Find leaks: analysed in {}, wrote {}", seconds(start), report);
+        if (log.lines().anyMatch(line -> line.startsWith("LEAKED 0 "))) {
+            say(ChatFormatting.GREEN, "Nothing that AllTheLeaks tracks had leaked in this heap dump. It can only tell when the game ran with AllTheLeaks.");
+        } else upload(report);
+        return true;
     }
 
     /** Only 1.20.1 has names to translate */
@@ -330,7 +444,7 @@ public final class FindLeaks {
         }
     }
 
-    private int analyse(Path dir, Path dump, Path index, Path report) throws IOException, InterruptedException {
+    private int analyse(Path dir, Path dump, Path index, Path report, Map<String, String> info, boolean now) throws IOException, InterruptedException {
         // The analyzer is a jar nested in ours, which a process can't have in its classpath, so it gets its own copy
         var classes = dir.resolve("classes");
         var pack = Files.createDirectories(classes.resolve(HeapLeaks.class.getPackageName().replace('.', '/')));
@@ -340,7 +454,7 @@ public final class FindLeaks {
             var file = c.getName().substring(c.getPackageName().length() + 1) + ".class";
             try (var in = HeapLeaks.class.getResourceAsStream(file)) {
                 if (in == null) throw new IOException("Missing " + file);
-                Files.copy(in, pack.resolve(file));
+                Files.copy(in, pack.resolve(file), StandardCopyOption.REPLACE_EXISTING);
             }
         }
         var bin = Path.of(System.getProperty("java.home"), "bin");
@@ -358,15 +472,17 @@ public final class FindLeaks {
         var previous = lastHistogram;
         if (Files.exists(histogram)) {
             command.addAll(List.of("--histogram", histogram.toString()));
-            if (previous != null) command.addAll(List.of("--previous", previous.toString()));
-            lastHistogram = histogram;
+            if (now) {
+                if (previous != null) command.addAll(List.of("--previous", previous.toString()));
+                lastHistogram = histogram;
+            }
         }
         var modules = dir.resolve(MODULES);
         Files.write(modules, modules());
         var mixins = dir.resolve(MIXINS);
         Files.write(mixins, mixinFields());
         command.addAll(List.of("--modules", modules.toString(), "--mixins", mixins.toString()));
-        info().forEach((name, value) -> command.addAll(List.of("--info", name + "=" + value)));
+        info.forEach((name, value) -> command.addAll(List.of("--info", name + "=" + value)));
         if (Files.exists(names())) command.addAll(List.of("--names", names().toString()));
         try {
             return new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(dir.resolve(LOG).toFile()).start().waitFor();
@@ -434,7 +550,7 @@ public final class FindLeaks {
     }
 
     /** The table at the top of the report. It gets public, so nothing about the player or the computer */
-    private static Map<String, String> info() {
+    private static Map<String, String> info(LocalDate date) {
         var info = new LinkedHashMap<String, String>();
         info.put("Minecraft", version("minecraft"));
         //? if forge {
@@ -444,7 +560,7 @@ public final class FindLeaks {
         //?}
         info.put("AllTheLeaks", version(AllTheLeaks.MOD_ID));
         info.put("Java", String.valueOf(Runtime.version().feature()));
-        info.put("Date (UTC)", LocalDate.now(ZoneOffset.UTC).toString());
+        info.put("Date (UTC)", date.toString());
         return info;
     }
 
@@ -603,10 +719,13 @@ public final class FindLeaks {
     private static long neededSpace(long usedHeap) {
         // References take 8 bytes in the dump, usually 4 in the heap
         var dump = usedHeap * 2;
-        // Dumps of modpacks needed 25 to 56% of their size while the index was written. The second copy of the dump is
-        // bigger, and gone by then
-        var rest = writesDumpTwice() ? dump : dump * 2 / 3;
-        return dump + rest + (1L << 29);
+        // The second copy of the dump is bigger than the index, and gone by then
+        return dump + (writesDumpTwice() ? dump + (1L << 29) : indexSpace(dump));
+    }
+
+    /** Dumps of modpacks needed 25 to 56% of their size while the index was written */
+    private static long indexSpace(long dump) {
+        return dump * 2 / 3 + (1L << 29);
     }
 
     private static String gb(long bytes) {

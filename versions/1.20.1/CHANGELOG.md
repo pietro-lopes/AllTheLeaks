@@ -7,9 +7,14 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 ### Added
 - The debug screen shows the memory that the game uses in the OS, on Windows and without BetterF3
 - `debugNativeImage` in the config tracks the images that are never closed, and `/atl clear_native_images` frees them and logs where they were created
+- `/atl process_dump` makes the report of a heap dump that has none, for example when the game was closed before `/atl find_leaks` was done. It takes the path of any `.hprof` file
 
 ### Changed
 - The explicit garbage collection also gives unused memory back to Windows
+- `/atl find_leaks` blames fewer and more exact references, looks for what holds servers first, then players, levels and chunks, and shows why an entity was removed
+
+### Fixed
+- Fake levels held by the dummy connection of Forge's fake players when another mod replaces how their advancements are stored
 
 ## 2.1.0
 

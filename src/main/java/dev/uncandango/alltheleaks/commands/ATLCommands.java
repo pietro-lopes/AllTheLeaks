@@ -130,6 +130,9 @@ public final class ATLCommands {
                                 Commands.literal("prune_dumps")
                                         .executes(cmd -> FindLeaks.prune(cmd.getSource(), Minecraft.getInstance())))
                         .then(
+                                Commands.literal("process_dump")
+                                        .then(FindLeaks.dumpArgument(source -> Minecraft.getInstance())))
+                        .then(
                                 Commands.literal("upload_report")
                                         .then(FindLeaks.reportArgument(source -> Minecraft.getInstance())))
                         .then(
@@ -234,6 +237,10 @@ public final class ATLCommands {
                                 Commands.literal("prune_dumps")
                                         .requires(ATLCommands::isGameMaster)
                                         .executes(cmd -> FindLeaks.prune(cmd.getSource(), cmd.getSource().getServer())))
+                        .then(
+                                Commands.literal("process_dump")
+                                        .requires(ATLCommands::isGameMaster)
+                                        .then(FindLeaks.dumpArgument(CommandSourceStack::getServer)))
                         .then(
                                 Commands.literal("upload_report")
                                         .requires(ATLCommands::isGameMaster)

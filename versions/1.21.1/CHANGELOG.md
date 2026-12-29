@@ -4,6 +4,12 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 
 ## [Unreleased]
 
+### Added
+- `/atl process_dump` makes the report of a heap dump that has none, for example when the game was closed before `/atl find_leaks` was done. It takes the path of any `.hprof` file
+
+### Changed
+- `/atl find_leaks` blames fewer and more exact references, looks for what holds servers first, then players, levels and chunks, and shows why an entity was removed
+
 ## 2.0.0
 
 ### Added
