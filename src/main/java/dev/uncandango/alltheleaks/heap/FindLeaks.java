@@ -62,7 +62,8 @@ import java.util.stream.Stream;
 /**
  * The find_leaks command: dumps the heap and runs {@link HeapLeaks} on it in another process, so its memory and its
  * crashes stay out of the game. The report is uploaded to pastes.dev, to share it with a link. The dump and its index are kept to query them later, prune_dumps deletes them.
- * process_dump makes the report of a dump that has none, because the game was closed or the analysis failed. dominators shows what
+ * process_dump makes the report of an existing dump: one that has none, because the game was closed or the analysis failed, or
+ * again to add what dominators found in it. dominators shows what
  * uses the memory of a dump, leaked or not.
  */
 public final class FindLeaks {
@@ -169,10 +170,10 @@ public final class FindLeaks {
         return 1;
     }
 
-    /** The argument of process_dump: any heap dump, also of another instance. Suggests those of runs without a report */
+    /** The argument of process_dump: any heap dump, also of another instance. Suggests those without a report, and those with dominators to add to it */
     public static RequiredArgumentBuilder<CommandSourceStack, String> dumpArgument(Function<CommandSourceStack, Executor> mainThread) {
         return Commands.argument("dump", StringArgumentType.greedyString())
-                .suggests((context, builder) -> SharedSuggestionProvider.suggest(dumps(run -> !Files.exists(run.resolve(REPORT))), builder))
+                .suggests((context, builder) -> SharedSuggestionProvider.suggest(dumps(run -> !Files.exists(run.resolve(REPORT)) || Files.exists(run.resolve(DOMINATORS))), builder))
                 .executes(context -> process(context.getSource(), mainThread.apply(context.getSource()), StringArgumentType.getString(context, "dump")));
     }
 
@@ -552,17 +553,19 @@ public final class FindLeaks {
         var command = new ArrayList<>(List.of("report", dump.toString(), index.toString(), report.toString(), "--threads", threads()));
         // The process deletes them itself, the game can be closed before it is done
         if (!keepDump) command.add("--delete");
-        var histogram = dir.resolve(HISTOGRAM);
+        var histogram = now ? dir.resolve(HISTOGRAM) : ofDump(dump, HISTOGRAM);
         var previous = lastHistogram;
-        if (Files.exists(histogram)) {
+        if (histogram != null && Files.exists(histogram)) {
             command.addAll(List.of("--histogram", histogram.toString()));
             if (now) {
                 if (previous != null) command.addAll(List.of("--previous", previous.toString()));
                 lastHistogram = histogram;
             }
         }
-        var dominators = lastDominators;
-        if (now && dominators != null) command.addAll(List.of("--dominators", dominators.report.toString()));
+        // A new dump has none yet, so it gets those of the last one
+        var last = lastDominators;
+        var dominators = last != null && (now || last.dump.equals(dump)) ? last.report : now ? null : ofDump(dump, DOMINATORS);
+        if (dominators != null) command.addAll(List.of("--dominators", dominators.toString()));
         var modules = dir.resolve(MODULES);
         Files.write(modules, modules());
         var mixins = dir.resolve(MIXINS);
@@ -576,6 +579,15 @@ public final class FindLeaks {
             Files.delete(modules);
             Files.delete(mixins);
         }
+    }
+
+    /** A file of the run that wrote this dump, null when it has none or the dump is from somewhere else */
+    private static Path ofDump(Path dump, String file) throws IOException {
+        for (var run : runs(root())) {
+            if (!Files.exists(run.resolve(file))) continue;
+            for (var dir : dumpDirs(run)) if (Files.isSameFile(dir, dump.getParent())) return run.resolve(file);
+        }
+        return null;
     }
 
     private static String threads() {
