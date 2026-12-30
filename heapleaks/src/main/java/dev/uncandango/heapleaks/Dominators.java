@@ -594,11 +594,72 @@ final class Dominators {
         row(out, line.retained, change(line.node, line.retained), deep, (via.isEmpty() ? "" : via + " = ") + text(line.node) + ownerOf(line.node));
         // one that is nearly all of what is above it does not need another step to the right
         for (var below : line.below) print(out, below, line.node, line.below.size() == 1 && below.retained >= line.retained * 0.9 ? deep : deep + 1);
-        line.others.entrySet().stream().sorted(Comparator.comparingLong(e -> -e.getValue()[1])).limit(3).filter(e -> e.getValue()[1] >= total / 1000)
-                .forEach(e -> row(out, e.getValue()[1], "", deep + 1, (e.getKey() < 0 ? "classes" : HeapLeaks.readable(HeapLeaks.simple(kindName(e.getKey())))) + String.format(Locale.ROOT, " (x%,d)", e.getValue()[0])));
+        groups(line).forEach(e -> row(out, e.getValue()[1], "", deep + 1, (e.getKey() < 0 ? "classes" : HeapLeaks.readable(HeapLeaks.simple(kindName(e.getKey())))) + String.format(Locale.ROOT, " (x%,d)", e.getValue()[0])));
+    }
+    /** The ones without a line that are worth one */
+    private List<Map.Entry<Integer, long[]>> groups(Line line) {
+        return line.others.entrySet().stream().sorted(Comparator.comparingLong(e -> -e.getValue()[1])).limit(3).filter(e -> e.getValue()[1] >= total / 1000).toList();
     }
     private void row(PrintStream out, long bytes, String change, int deep, String text) {
         out.println(String.format(Locale.ROOT, "%,10.1f MB %6s  ", bytes / 1e6, share(bytes)) + (before.isEmpty() ? "" : String.format("%13s  ", change)) + "  ".repeat(deep) + text);
+    }
+
+    // ---- the tree for programs ----
+    /**
+     * The same tree as JSON, in a comment that Markdown does not show. The web page of the reports makes a table of it, so fields can
+     * be added, but the ones that are there have to stay as they are, or VERSION has to change
+     */
+    private void data(PrintStream out, Line top, String dump) throws IOException {
+        out.print("<!-- alltheleaks:dominators\n{\"version\":" + DATA_VERSION + ",\"dump\":" + json(dump) + (before.isEmpty() ? "" : ",\"comparedWith\":" + json(beforeName))
+                + ",\"totalBytes\":" + total + ",\"garbageBytes\":" + garbage);
+        if (leakedCount > 0) {
+            var old = before.get(LEAKED);
+            out.print(",\"leaked\":{\"count\":" + leakedCount + ",\"bytes\":" + leakedBytes + (old == null ? "" : ",\"change\":" + (leakedBytes - old[0])) + "}");
+        }
+        out.print(",\"rows\":[");
+        data(out, top, -1, -1, new int[1]);
+        out.println("\n]}\n-->\n");
+    }
+    private static final int DATA_VERSION = 1;
+
+    private void data(PrintStream out, Line line, int above, int parent, int[] ids) throws IOException {
+        int node = line.node, id = ids[0]++;
+        var type = node == root ? "" : node < n ? kindName(kind(node)) : x.className(x.classList.get(node - n).id);
+        var via = above < 0 ? "" : via(above, node);
+        var path = node == root ? "" : paths.get(node);
+        out.print(row(id, parent, node == root ? "root" : node < n ? "object" : "class", line.retained)
+                + (via.isEmpty() ? "" : ",\"via\":" + json(via))
+                + (node == root ? "" : ",\"type\":" + json(HeapLeaks.readable(type)))
+                + (node < n ? ",\"address\":" + json(x.id(node).substring(1)) : "")
+                + mod(type));
+        if (path != null && !before.isEmpty()) {
+            var old = before.get(node == root ? TOTAL : PATHS + "\t" + path + "\t");
+            out.print(",\"change\":" + (old == null ? "\"new\"" : line.retained - old[0]));
+        }
+        out.print("}");
+        for (var below : line.below) data(out, below, node, id, ids);
+        for (var e : groups(line)) {
+            type = e.getKey() < 0 ? "" : kindName(e.getKey());
+            out.print(row(ids[0]++, id, "group", e.getValue()[1]) + ",\"type\":" + (type.isEmpty() ? "null" : json(HeapLeaks.readable(type))) + ",\"count\":" + e.getValue()[0] + mod(type) + "}");
+        }
+    }
+    private static String row(int id, int parent, String kind, long bytes) {
+        return (id == 0 ? "\n" : ",\n") + "{\"id\":" + id + ",\"parent\":" + (parent < 0 ? "null" : parent) + ",\"kind\":\"" + kind + "\",\"bytes\":" + bytes;
+    }
+    private String mod(String type) {
+        var owner = type.isEmpty() ? "" : owner(type);
+        return owner.isEmpty() ? "" : ",\"mod\":" + json(owner);
+    }
+    /** Without two hyphens in a row, they would end the comment */
+    static String json(String s) {
+        var r = new StringBuilder("\"");
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '"' || c == '\\') r.append('\\').append(c);
+            else if (c < ' ' || c > '~' || c == '<' || c == '>' || c == '-' && i > 0 && s.charAt(i - 1) == '-') r.append(String.format("\\u%04x", (int) c));
+            else r.append(c);
+        }
+        return r.append('"').toString();
     }
 
     /** What was kept in memory in the heap dump before, by the key of a row. Empty when there is nothing to compare with */
@@ -733,8 +794,10 @@ final class Dominators {
                 + "A number such as (x1,234) is how many objects of a class share a line, each of them is too small for its own.\n");
         if (!before.isEmpty()) out.println("The change is of what has the same name: a static field, or a field of an object with a name. New is what was not there before, or below "
                 + String.format(Locale.ROOT, "%.1f MB", bigLeast / 1e6) + ". What is in lists, maps and arrays has no name that stays the same.\n");
+        var top = lines(object >= 0 ? object : root, object >= 0 ? retained(object) : total);
+        if (object < 0) data(out, top, name);
         out.println("<details open>\n<summary>The tree</summary>\n\n```text");
-        print(out, lines(object >= 0 ? object : root, object >= 0 ? retained(object) : total), -1, 0);
+        print(out, top, -1, 0);
         out.println("```\n\n</details>\n");
         HeapLeaks.phase("find the biggest");
         if (object < 0) {
