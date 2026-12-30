@@ -20,6 +20,8 @@
   "alltheleaks.message.disk.index": "Not enough disk space in %s: up to %s are needed for the index, %s are free. Set heapDumpDirectory in config/alltheleaks.json to a folder on another drive and restart the game.",
   "alltheleaks.message.dumping": "Dumping the heap, the game FREEZES until it is done. This can take minutes on a slow disk.",
   "alltheleaks.message.dumped": "Heap dump of %s done in %s. You can keep playing while it is analysed.",
+  "alltheleaks.message.stage.dominators": "Looking for what uses the memory (1 of 2)...",
+  "alltheleaks.message.stage.leaks": "Looking for what holds the leaked objects (2 of 2)...",
   "alltheleaks.message.dominators.skipped": "Not enough free memory to look for what uses the memory: it needs %s MB, %s MB are free. The report will not have that of this heap dump.",
   "alltheleaks.message.dominators.memory": "Not enough free memory: this heap dump needs %s MB, %s MB are free. Close the game, take heapleaks-<version>.jar out of META-INF/jarjar in the jar of AllTheLeaks and run: %s",
   "alltheleaks.message.dominators.start": "Looking for what uses the memory in the heap dump of %s. It can take minutes, you can keep playing meanwhile.",

@@ -347,7 +347,11 @@ public final class FindLeaks {
                 var memory = dominatorsMemory(Files.size(dump));
                 var freeMemory = freeMemory() >> 20;
                 if (freeMemory < memory) say(ChatFormatting.GOLD, Messages.of("dominators.skipped", memory, freeMemory));
-                else if (!dominate(dir, dump, index, dir.getFileName().toString(), memory)) HeapLeaks.delete(index);
+                else {
+                    say(ChatFormatting.YELLOW, Messages.of("stage.dominators"));
+                    if (!dominate(dir, dump, index, dir.getFileName().toString(), memory)) HeapLeaks.delete(index);
+                    say(ChatFormatting.YELLOW, Messages.of("stage.leaks"));
+                }
             }
             if (!report(dir, dump, index, report, info(LocalDate.now(ZoneOffset.UTC)), true, force)) return;
             if (keepDump) say(ChatFormatting.GRAY, Messages.of("dump_kept", gb(dumpSize(dir)), shown(dumpDir)));

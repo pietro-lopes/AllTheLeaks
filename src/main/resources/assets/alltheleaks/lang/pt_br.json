@@ -20,6 +20,8 @@
   "alltheleaks.message.disk.index": "Espaço em disco insuficiente em %s: até %s são necessários para o índice, %s estão livres. Defina heapDumpDirectory em config/alltheleaks.json para uma pasta em outro disco e reinicie o jogo.",
   "alltheleaks.message.dumping": "Gerando o heap dump, o jogo CONGELA até terminar. Pode levar minutos em um disco lento.",
   "alltheleaks.message.dumped": "Heap dump de %s concluído em %s. Você pode continuar jogando enquanto ele é analisado.",
+  "alltheleaks.message.stage.dominators": "Procurando o que usa a memória (1 de 2)...",
+  "alltheleaks.message.stage.leaks": "Procurando o que mantém os objetos vazados na memória (2 de 2)...",
   "alltheleaks.message.dominators.skipped": "Memória livre insuficiente para descobrir o que usa a memória: são necessários %s MB, %s MB estão livres. O relatório não terá essa parte para este heap dump.",
   "alltheleaks.message.dominators.memory": "Memória livre insuficiente: este heap dump precisa de %s MB, %s MB estão livres. Feche o jogo, extraia heapleaks-<version>.jar de META-INF/jarjar no jar do AllTheLeaks e execute: %s",
   "alltheleaks.message.dominators.start": "Procurando o que usa a memória no heap dump de %s. Pode levar minutos, você pode continuar jogando enquanto isso.",
