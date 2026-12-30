@@ -12,7 +12,7 @@ Write changes under `[Unreleased]`. The publish workflow raises `mod_version` an
 
 ### Changed
 - `/atl find_leaks` blames fewer and more exact references, looks for what holds servers first, then players, levels and chunks. It shows why an entity was removed, and blames what still holds it instead of the entity
-- `/atl find_leaks` shows how much memory the leaked objects keep, in total, for each leaked class and by what it consists of. Nothing is counted twice
+- `/atl find_leaks` shows how much memory the leaked objects keep, in total and for each leaked class. Nothing is counted twice
 - The report of `/atl find_leaks` lists the events that happened before the heap dump, such as world joins, player clones and server stops
 - The report of `/atl find_leaks` has its class histogram in a group of its own, at the end
 - The report of `/atl find_leaks` shows the name and version of the modpack, when it has Better Compatibility Checker

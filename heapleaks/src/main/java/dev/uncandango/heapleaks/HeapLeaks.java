@@ -1822,12 +1822,6 @@ public class HeapLeaks {
             out.println();
             if (sizes) {
                 out.println("Nothing is counted twice: what a level holds through a leaked chunk is only in the row of the chunk.\n");
-                int top = Math.min(TOP_RETAINED, retainedRows.size());
-                out.println("## What it keeps in memory\n");
-                out.println("<details>\n<summary>" + size(retained) + " in " + plural(retainedRows.stream().mapToLong(Row::instances).sum(), "object")
-                        + (top < retainedRows.size() ? ", the " + top + " biggest of " + String.format(Locale.ROOT, "%,d classes", retainedRows.size()) : "") + "</summary>\n");
-                out.println("Only what would be free without the leaked objects. The sizes are calculated from the heap dump, which does not have the exact ones.\n");
-                histogramTable(out, retainedRows.subList(0, top), Map.of());
             }
         }
         if (!fixList.isEmpty()) {
