@@ -20,6 +20,7 @@ corail-tombstone = { module = "curse.maven:corail-tombstone-243707", version = "
 crafting-tweaks = { module = "curse.maven:crafting-tweaks-233071", version = "9423830" } # craftingtweaks-neoforge-26.1.2-26.1.2.4.jar
 creativecore = { module = "curse.maven:creativecore-257814", version = "8127306" } # CreativeCore_NEOFORGE_v2.14.16_mc26.1.2.jar
 curios = { module = "curse.maven:curios-309927", version = "10293228" } # curios-neoforge-15.0.1-26.1.2.jar
+cyclops-core = { module = "curse.maven:cyclops-core-232758", version = "10471955" } # cyclopscore-26.1.2-neoforge-1.30.5.jar
 dimstorage = { module = "curse.maven:dimstorage-353882", version = "9354980" } # DimStorage-26.1.2-10.0.2.jar
 dummmmmmy = { module = "curse.maven:mmmmmmmmmmmm-225738", version = "8786904" } # dummmmmmy-26.1.2-3.0.1-neoforge.jar
 easy-npc = { module = "curse.maven:easy-npc-core-1308987", version = "10068506" } # easy_npc-neoforge-26.1.2-7.22.2.jar
@@ -118,4 +119,5 @@ compile = [
     "structurify",
     "the-bumblezone",
     "witchery",
+    "cyclops-core",
 ]

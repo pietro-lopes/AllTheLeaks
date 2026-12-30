@@ -17,11 +17,13 @@ athena = { module = "curse.maven:athena-841890", version = "4621937" } # athena-
 badpackets = { module = "curse.maven:badpackets-615134", version = "4438956" } # badpackets-forge-0.4.1.jar
 beans-backpacks = { module = "curse.maven:beans-backpacks-946775", version = "5368249" } # BeansBackpacks-forge-1.20.1-2.0.jar
 betterf3 = { module = "curse.maven:betterf3-401648", version = "4641169" } # BetterF3-7.0.1-Forge-1.20.1.jar
+blockui = { module = "curse.maven:blockui-522992", version = "5658253" } # blockui-1.20.1-1.0.186-beta.jar
 blood-magic = { module = "curse.maven:blood-magic-224791", version = "5290993" }
 blue-skies = { module = "curse.maven:blue-skies-312918", version = "5010316" }
 botania = { module = "curse.maven:botania-225643", version = "6870713" } # Botania-1.20.1-450-FORGE.jar
 citadel = { module = "curse.maven:citadel-331936", version = "4613231" } # citadel-2.4.2-1.20.1.jar
 clientsort = { module = "curse.maven:clientsort-1049891", version = "7120739" }
+codechicken-lib = { module = "curse.maven:codechicken-lib-1-8-242818", version = "10539911" } # CodeChickenLib-1.20.1-4.4.0.538-universal.jar
 cofh-core = { module = "curse.maven:cofh-core-69162", version = "5374122" }
 corail-tombstone = { module = "curse.maven:corail-tombstone-243707", version = "4575470" } # tombstone-8.5.0-1.20.jar
 corpse = { module = "curse.maven:corpse-316582", version = "4584202" } # corpse-1.20.1-1.0.3.jar
@@ -212,4 +214,6 @@ compile = [
     "libx",
     "patchouli",
     "utilitix",
+    "blockui",
+    "codechicken-lib",
 ]

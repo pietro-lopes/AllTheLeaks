@@ -15,6 +15,7 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 
 ### Fixed
 - Fake levels held by the dummy connection of Forge's fake players when another mod replaces how their advancements are stored
+- Memory leaks of Arknights Endfield, BlockUI, Botania, CodeChicken Lib, EMI, LDLib, MineColonies, NEI Features for JEI and Touhou Little Maid
 
 ## 2.1.0
 

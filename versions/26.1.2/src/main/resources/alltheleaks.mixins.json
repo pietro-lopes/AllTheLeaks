@@ -40,6 +40,8 @@
     "minVersion": "0.5.0"
   },
   "client": [
+    "main.ItemSpecialRendererBaseMixin",
+    "main.ItemStackBlockEntityRendererBaseMixin",
     "main.MinecraftMixin",
     "main.NativeImageMixin",
     "main.TrophyBlockItemRendererMixin"

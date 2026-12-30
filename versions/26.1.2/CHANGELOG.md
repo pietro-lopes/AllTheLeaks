@@ -11,6 +11,9 @@ Write changes under `[Unreleased]`. The publish workflow raises `mod_version` an
 ### Changed
 - `/atl find_leaks` blames fewer and more exact references, looks for what holds servers first, then players, levels and chunks, and shows why an entity was removed
 
+### Fixed
+- Memory leaks of Easy Villagers with Entity Texture Features, and EvilCraft (Cyclops Core)
+
 ## 1.0.0
 
 First release for 26.1.2.

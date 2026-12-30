@@ -80,6 +80,7 @@ journeymap = { module = "curse.maven:journeymap-32274", version = "5820528" } # 
 just-dire-things = { module = "curse.maven:just-dire-things-1002348", version = "5615453" } # justdirethings-1.0.0.jar
 just-enough-professions = { module = "curse.maven:just-enough-professions-jep-417645", version = "5805652" } # JustEnoughProfessions-neoforge-1.21.1-4.0.3.jar
 lionfish-api = { module = "curse.maven:lionfish-api-1001614", version = "6168249" }
+lithium = { module = "maven.modrinth:lithium", version = "fyVzZaMa" } # lithium-neoforge-0.14.6+mc1.21.1.jar
 logistics-network = { module = "curse.maven:logistics-network-1448257", version = "9806879" } # logisticsnetworks-1.21.1-1.18.1.jar
 lootr = { module = "curse.maven:lootr-361276", version = "5709012" } # 10.33.82
 mahou-tsukai = { module = "curse.maven:mahou-tsukai-342543", version = "5754205" } # mahoutsukai-1.21.0-v1.35.18.jar
@@ -252,6 +253,7 @@ compile = [
     "actually-additions",
     "blockui",
     "ice-and-fire",
+    "lithium",
     "logistics-network",
     "aquamirae",
     "biolith",

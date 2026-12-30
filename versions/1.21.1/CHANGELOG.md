@@ -10,6 +10,11 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 ### Changed
 - `/atl find_leaks` blames fewer and more exact references, looks for what holds servers first, then players, levels and chunks, and shows why an entity was removed
 
+### Fixed
+- Memory leaks of Alex's Mobs (Citadel), Aquamirae, Cobblemon and Nature's Aura
+- The level held by the multiblock previews of Modonomicon
+- Unloaded chunks held by Lithium when a mod still adds a game event listener to them, the listeners of the chunk that was loaded again stopped working too
+
 ## 2.0.0
 
 ### Added
