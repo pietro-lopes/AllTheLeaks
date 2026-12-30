@@ -249,6 +249,7 @@ val instanceMods = listOf(
     "all-the-arcanist-gear-1094032",
     "all-the-tweaks-364120",
     "ambientsounds-254284",
+    "an-adaptive-nemesis-1530829",
     "another-config-manager-1719301",
     "apotheosis-313970",
     "apothic-attributes-898963",
@@ -284,6 +285,7 @@ val instanceMods = listOf(
     "coastal-waves-1155936",
     "cobblemon-687131",
     "codechicken-lib-1-8-242818",
+    "cold-sweat-506194",
     "common-network-806044",
     "connectivity-470193",
     "construction-sticks-1156098",
@@ -325,6 +327,7 @@ val instanceMods = listOf(
     "ferritecore-429235",
     "findme-291936",
     "flux-networks-248020",
+    "forgeendertech-244844",
     "fragmentum-neoforge-1123977",
     "ftb-chunks-forge-314906",
     "ftb-jei-extras-1103259",
@@ -370,6 +373,7 @@ val instanceMods = listOf(
     "mezzconfig-1689768",
     "mffs-238546",
     "minecolonies-245506",
+    "minecraft-transport-simulator-286703",
     "mmmmmmmmmmmm-225738",
     "modernfix-790626",
     "modonomicon-538392",
@@ -377,6 +381,7 @@ val instanceMods = listOf(
     "mouse-tweaks-60089",
     "mowzies-mobs-250498",
     "multi-piston-303278",
+    "naturalist-627986",
     "natures-aura-306626",
     "nautec-1107394",
     "occultism-361026",
@@ -392,6 +397,7 @@ val instanceMods = listOf(
     "player-animation-library-1283899",
     "playeranimator-658587",
     "pneumaticcraft-repressurized-281849",
+    "pollution-of-the-realms-269973",
     "potionsmaster-356801",
     "presence-footsteps-neoforge-1390302",
     "prickle-1023259",
@@ -442,19 +448,24 @@ val instanceMods = listOf(
     "uranus-1010827",
     "vampirism-become-a-vampire-233029",
     "vanillabackport-417430",
+    "vaskars-remains-1708269",
     "vortylib-1578928",
     "weavers-paradise-1334789",
     "what-are-they-up-to-945479",
     "xaeros-minimap-263420",
+    "xaeros-world-map-317780",
     "xycraft-653786",
     "zerocore-247921",
     "zeta-968868",
 )
 
-// Mods that are only loaded when onlyMods names them. Accessories can't be loaded together with all the others
+// Mods that are only loaded when onlyMods names them. Accessories can't be loaded together with all the others,
+// and Dimension Stacking needs Better Cubic Chunks, which changes the worlds
 val namedMods = listOf(
     "accessories-938917",
     "accessories-compat-layer-1315611",
+    "better-cubic-chunks-1730932",
+    "dimension-stacking-1833862",
     "lithium-360438",
 )
 
@@ -513,6 +524,19 @@ mapOf(
 }
 // This one is inside the Ender IO jar copied above
 copyToLibs("com.enderio.endercore-8.0.4-alpha.jar") { file("libs/com.enderio.enderio-base-8.0.4-alpha.jar") }
+
+// Immersive Vehicles opens a screen all the time when it has no vehicle pack, and it only finds them in the mods folder.
+// The pack can't be loaded without the mod
+val vehiclePack = file("${if (onlyMods == null) "runs/client" else "runs/client-few"}/mods/MTS-Official-Pack-1.21.1-V30.jar")
+if (devMods == "instance" && (onlyMods == null || "minecraft-transport-simulator" in onlyMods)) {
+    if (!vehiclePack.isFile) {
+        configurations.detachedConfiguration(
+            dependencies.create("curse.maven:transport-simulator-official-vehicle-set-292217:10156204@jar")
+        ).singleFile.copyTo(vehiclePack)
+    }
+} else {
+    vehiclePack.delete()
+}
 
 dependencies {
     // The heap dump analyzer of /atl find_leaks

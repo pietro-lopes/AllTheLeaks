@@ -3,20 +3,26 @@ package dev.uncandango.alltheleaks.leaktest;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import io.wispforest.accessories.api.AccessoriesCapability;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
@@ -124,6 +130,32 @@ final class ModTriggers {
                 var target = minecraft.level.getEntities(player, player.getBoundingBox().inflate(8),
                         entity -> entity instanceof LivingEntity).getFirst();
                 minecraft.gameMode.attack(player, target);
+            };
+            // The player that it uses to measure the temperature of a position
+            case "cold_sweat" -> () -> {
+                var getDummyPlayer = Class.forName("com.momosoftworks.coldsweat.util.world.WorldHelper").getMethod(
+                        "getDummyPlayer", Level.class);
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                server.execute(() -> guarded(modId, () -> getDummyPlayer.invoke(null, server.overworld())));
+            };
+            // The same calls as when a corpse and armor are drawn, and as when the screen to create a world is opened
+            case "remains" -> () -> {
+                var minecraft = Minecraft.getInstance();
+                var client = "dev.jonas.remains.client.";
+                Class.forName(client + "MobLook").getMethod("puppet", Object.class, Level.class, String.class,
+                        CompoundTag.class).invoke(null, BOT, minecraft.level, "minecraft:pig", new CompoundTag());
+                var wearer = Class.forName(client + "ArmourLayers").getDeclaredMethod("wearer", ItemStack.class,
+                        EquipmentSlot.class);
+                wearer.setAccessible(true);
+                wearer.invoke(null, new ItemStack(Items.IRON_CHESTPLATE), EquipmentSlot.CHEST);
+                CreateWorldScreen.openFresh(minecraft, null);
+            };
+            // Opens the map, the waypoint world is set when a block is under the mouse
+            case "xaeroworldmap" -> () -> {
+                for (var mapping : Minecraft.getInstance().options.keyMappings) {
+                    if (mapping.getName().equals("gui.xaero_open_map"))
+                        KeyMapping.click(mapping.getKey());
+                }
             };
             default -> throw new IllegalArgumentException("no trigger for " + modId);
         });
