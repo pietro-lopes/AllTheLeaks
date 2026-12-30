@@ -32,7 +32,6 @@ import net.minecraft.resources.Identifier;
 //?}
 //? if forge {
 /*import dev.uncandango.alltheleaks.diag.common.mods.minecraft.DumpIngredientDuplicates;
-import dev.uncandango.alltheleaks.feature.common.mods.minecraft.ClearLeakedLevelChunks;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.common.MinecraftForge;
@@ -438,10 +437,6 @@ public final class ATLCommands {
 
     public static int checkLeaking(CommandSourceStack source, boolean shouldRunGc) {
         if (shouldRunGc) {
-            //? if forge {
-            /*// Before the GC, so that it can collect the chunks
-            ClearLeakedLevelChunks.execute();
-            *///?}
             if (runGc(source) == 0) {
                 return 0;
             }
@@ -450,9 +445,6 @@ public final class ATLCommands {
     }
 
     public static int checkLeaking(Consumer<Component> messageSink) {
-        //? if forge {
-        /*ClearLeakedLevelChunks.execute();
-        *///?}
         Trackable.clearNullReferences();
 
         // Events for logging

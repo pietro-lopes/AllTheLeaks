@@ -97,7 +97,6 @@
     "accessor.ExtendoGripItemAccessor",
     "accessor.FakePlayerNetHandlerAccessor",
     "accessor.JourneymapAccessor",
-    "accessor.LevelAccessor",
     "accessor.LevelChunkAccessor",
     "accessor.NetworkManagerImplAccessor",
     "accessor.PlayerAdvancementsAccessor",
