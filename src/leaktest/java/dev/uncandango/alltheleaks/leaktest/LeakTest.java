@@ -8,8 +8,11 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelResource;
 //? if <=1.21.1 {
@@ -50,6 +53,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -127,9 +131,10 @@ public class LeakTest {
             platform
             wait 40
             blocks
+            recipes
             """;
     private static final String SCOUT_PASSES = PASSES.replace("tour", "scout tour").replace("entities",
-            "scout entities").replace("blocks", "scout blocks") + "scouted\n";
+            "scout entities").replace("blocks", "scout blocks").replace("recipes", "scout recipes") + "scouted\n";
     // The player leaves and joins again before the search, what is replaced by then is not a leak
     private static final String SEARCH = REJOIN + "c atl find_leaks delete_dump\n";
 
@@ -137,6 +142,7 @@ public class LeakTest {
     private static int ticks;
     private static int pause;
     private static int waited;
+    private static int jeiWaited;
     private static int deadTicks;
     private static int screenTicks;
     private static Screen lastScreen;
@@ -192,6 +198,11 @@ public class LeakTest {
         //?}
     }
 
+    /** Whether there are steps left or a pass is going on, after that the test world can be played as any other */
+    public static boolean isRunning() {
+        return !STEPS.isEmpty() || pass != null || targetDimension != null || creating;
+    }
+
     /** True only in the world that has the marker file, which is written when this mod creates the world */
     public static boolean inTestWorld() {
         var server = Minecraft.getInstance().getSingleplayerServer();
@@ -202,6 +213,32 @@ public class LeakTest {
         var server = Minecraft.getInstance().getSingleplayerServer();
         server.execute(() -> server.getCommands().performPrefixedCommand(
                 server.createCommandSourceStack().withSuppressedOutput(), command));
+    }
+
+    // Not with the kill command, an entity that throws when it dies would keep it from killing the others
+    static void killEntities() {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.execute(() -> {
+            for (var level : server.getAllLevels()) {
+                var entities = new ArrayList<Entity>();
+                level.getAllEntities().forEach(entities::add);
+                for (var entity : entities) {
+                    if (entity instanceof Player || !entity.isAlive())
+                        continue;
+                    try {
+                        //? if <=1.21.1 {
+                        /*entity.kill();
+                        *///?} else {
+                        entity.kill(level);
+                        //?}
+                    } catch (RuntimeException e) {
+                        log("CAN'T KILL " + BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()) + ", removed it: "
+                                + e);
+                        entity.discard();
+                    }
+                }
+            }
+        });
     }
 
     /** Goes back to the dimension the pass runs in */
@@ -520,6 +557,46 @@ public class LeakTest {
             }
             case "blocks", "entities" -> pass = new ItemPass(minecraft, step.equals("blocks"), scouting,
                     argument);
+            // Every category of JEI once, only the first page
+            case "recipes" -> {
+                if (!ModList.get().isLoaded("jei")) {
+                    log("no JEI, no recipes");
+                } else if (JeiRecipes.isReady()) {
+                    jeiWaited = 0;
+                    // Also when only this step is run again after a crash
+                    if (Progress.interrupted())
+                        Progress.skipCulprit();
+                    var skipped = Progress.skipped(argument);
+                    var passed = scouting ? Progress.passed() : Set.of();
+                    var categories = JeiRecipes.categories().stream().map(id -> "recipe " + id).filter(
+                            key -> !skipped.test(key) && !passed.contains(key)).toList();
+                    log("recipes " + categories.size());
+                    STEPS.addFirst("toured");
+                    STEPS.addFirst("close");
+                    for (int i = categories.size() - 1; i >= 0; i--)
+                        STEPS.addFirst((scouting ? "scout " : "") + categories.get(i));
+                } else if (++jeiWaited > 180) {
+                    jeiWaited = 0;
+                    log("JEI NEVER STARTED, no recipes");
+                } else {
+                    STEPS.addFirst(scouting ? "scout " + line : line);
+                    pause = 20;
+                }
+            }
+            case "recipe" -> {
+                Progress.started(line);
+                try {
+                    JeiRecipes.show(argument);
+                    if (minecraft.screen == null)
+                        log("NOT SHOWN " + line);
+                } catch (RuntimeException e) {
+                    logError("FAILED " + line, e);
+                }
+                // Long enough for a few frames
+                pause = 5;
+                if (scouting)
+                    STEPS.addFirst("passed " + line);
+            }
             case "hold" -> held = minecraft.level;
             case "release" -> held = null;
             case "stop" -> minecraft.stop();

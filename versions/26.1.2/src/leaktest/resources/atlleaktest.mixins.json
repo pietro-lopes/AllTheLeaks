@@ -3,7 +3,8 @@
   "package": "dev.uncandango.alltheleaks.leaktest.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "ClientPayloadHandlerMixin"
+    "ClientPayloadHandlerMixin",
+    "MouseHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

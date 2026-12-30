@@ -8,13 +8,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 //? if <=1.21.1 {
 /*import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 *///?}
 //? if 1.21.1 {
 /*import dev.uncandango.alltheleaks.leaktest.mixin.EntityRenderDispatcherAccessor;
@@ -41,8 +41,11 @@ import java.util.regex.Pattern;
  * {@code [from-to] [regex of ids to skip]}.
  */
 class ItemPass {
-    private static final String KILL = "kill @e[type=!minecraft:player]";
     private static final int GIVE_UP_TICKS = 200;
+    // The part of the platform around the block that is kept clean, the platform is a little bigger
+    private static final int RADIUS = 6;
+    private static final int HEIGHT = 6;
+    private static final int DEPTH = 3;
 
     private final boolean blocks;
     private final boolean scouting;
@@ -86,9 +89,8 @@ class ItemPass {
         LeakTest.log((scouting ? "scout " : "") + (blocks ? "blocks " : "entities ") + items.size() + " of "
                 + all.size() + " from " + from);
 
-        inDimension(
-                "fill " + coordinates(pos.offset(-3, -1, -3)) + " " + coordinates(pos.offset(3, -1, 3)) + " bedrock");
-        LeakTest.serverCommand(KILL);
+        fill(-1, -1, "bedrock");
+        LeakTest.killEntities();
     }
 
     // One block for each block entity type and block class, the colours and tiers of a block are not repeated
@@ -138,7 +140,7 @@ class ItemPass {
     boolean tick(Minecraft minecraft) throws IOException {
         if (index >= items.size()) {
             LeakTest.log((blocks ? "blocks" : "entities") + " done " + index + ", menus or screens opened: " + menus);
-            LeakTest.serverCommand(KILL);
+            LeakTest.killEntities();
             Progress.forgetCurrent();
             return true;
         }
@@ -219,7 +221,8 @@ class ItemPass {
             StuckSections.repair(minecraft, pos, id);
         // Picked up items, such as spawn eggs, would be used on the block
         LeakTest.serverCommand("clear @a");
-        if (blocks && index % 5 == 0) {
+        // Spawners, nests and the like release entities, and the next blocks should not be tested among them
+        if (blocks) {
             int entities = 0;
             for (var entity : minecraft.level.entitiesForRendering()) {
                 if (!(entity instanceof Player))
@@ -227,19 +230,35 @@ class ItemPass {
             }
             if (entities > 20)
                 LeakTest.log("ENTITIES " + entities + " before " + id);
-            LeakTest.serverCommand(KILL);
+            LeakTest.killEntities();
         }
         if (minecraft.player.position().distanceTo(home) > 0.7)
             goHome();
-        // Entities leave blocks behind, a falling block becomes sand right where the next entity is summoned
-        var corner = pos.offset(-1, 0, -1);
-        var oppositeCorner = pos.offset(1, 2, 1);
-        if (!blocks && BlockPos.betweenClosedStream(corner, oppositeCorner).anyMatch(
-                near -> !minecraft.level.getBlockState(near).isAir())) {
-            LeakTest.log("CLEARED blocks left before " + id);
-            inDimension("fill " + coordinates(corner) + " " + coordinates(oppositeCorner) + " air");
-        }
+        repairPlatform(minecraft, id);
         inDimension(blocks ? "setblock " + coordinates(pos) + " " + id : "summon " + id + " " + coordinates(pos));
+    }
+
+    // Some blocks and entities place others next to them or replace the bedrock. A falling block becomes sand right where
+    // the next entity is summoned
+    private void repairPlatform(Minecraft minecraft, String id) {
+        var damaged = BlockPos.betweenClosedStream(pos.offset(-RADIUS, -DEPTH, -RADIUS), pos.offset(RADIUS, HEIGHT, RADIUS))
+                // The previous block was only just removed, the client may not know that yet
+                .filter(near -> !near.equals(pos)).filter(near -> {
+                    var state = minecraft.level.getBlockState(near);
+                    return near.getY() == pos.getY() - 1 ? !state.is(Blocks.BEDROCK) : !state.isAir();
+                }).map(near -> BuiltInRegistries.BLOCK.getKey(minecraft.level.getBlockState(near).getBlock()).toString())
+                .distinct().toList();
+        if (damaged.isEmpty())
+            return;
+        LeakTest.log("REPAIRED the platform before " + id + ", there was " + damaged);
+        fill(0, HEIGHT, "air");
+        fill(-DEPTH, -2, "air");
+        fill(-1, -1, "bedrock");
+    }
+
+    private void fill(int fromY, int toY, String block) {
+        inDimension("fill " + coordinates(pos.offset(-RADIUS, fromY, -RADIUS)) + " "
+                + coordinates(pos.offset(RADIUS, toY, RADIUS)) + " " + block);
     }
 
     private void missed(Minecraft minecraft, String id) throws IOException {
@@ -297,7 +316,7 @@ class ItemPass {
             inDimension("setblock " + coordinates(pos) + " air");
             //?}
         } else {
-            LeakTest.serverCommand(KILL);
+            LeakTest.killEntities();
         }
     }
 

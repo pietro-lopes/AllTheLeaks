@@ -146,7 +146,8 @@ sourceSets {
 // A separate dev-only mod that plays through a test world for /atl find_leaks, see src/leaktest/README.md.
 // It is not part of the released jar. Build it with :1.20.1:reobfLeaktestJar, or add -PleakTest to a client run
 val leaktestSourceSet = sourceSets.create("leaktest") {
-    compileClasspath += sourceSets.main.get().output
+    // The mods are there for the API of JEI
+    compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
 }
 val leakTest = hasProperty("leakTest")
 
