@@ -2,6 +2,7 @@ package dev.uncandango.alltheleaks.commands;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.datafixers.util.Pair;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.config.ATLProperties;
@@ -117,21 +118,17 @@ public final class ATLCommands {
                                 Commands.literal("force_refresh")
                                         .executes(cmd -> forceRefresh(cmd.getSource(), true)))
                         .then(
-                                Commands.literal("find_leaks")
-                                        .executes(cmd -> findLeaksOnClient(cmd.getSource(), true, false))
-                                        .then(Commands.literal("confirm")
-                                                .executes(cmd -> findLeaksOnClient(cmd.getSource(), true, true)))
-                                        .then(Commands.literal("delete_dump")
-                                                .executes(cmd -> findLeaksOnClient(cmd.getSource(), false, false))
-                                                .then(Commands.literal("confirm")
-                                                        .executes(cmd -> findLeaksOnClient(cmd.getSource(), false,
-                                                                true)))))
+                                findLeaksOptions(Commands.literal("find_leaks"), ATLCommands::findLeaksOnClient, false)
+                                        .then(findLeaksOptions(Commands.literal("force"), ATLCommands::findLeaksOnClient, true)))
                         .then(
                                 Commands.literal("prune_dumps")
                                         .executes(cmd -> FindLeaks.prune(cmd.getSource(), Minecraft.getInstance())))
                         .then(
                                 Commands.literal("process_dump")
                                         .then(FindLeaks.dumpArgument(source -> Minecraft.getInstance())))
+                        .then(
+                                Commands.literal("dominators")
+                                        .then(FindLeaks.dominatorsArgument(source -> Minecraft.getInstance())))
                         .then(
                                 Commands.literal("upload_report")
                                         .then(FindLeaks.reportArgument(source -> Minecraft.getInstance())))
@@ -223,16 +220,9 @@ public final class ATLCommands {
                                         .executes(cmd -> forceRefresh(cmd.getSource(),
                                                 isGameMaster(cmd.getSource()))))
                         .then(
-                                Commands.literal("find_leaks")
+                                findLeaksOptions(Commands.literal("find_leaks"), ATLCommands::findLeaksOnServer, false)
                                         .requires(ATLCommands::isGameMaster)
-                                        .executes(cmd -> findLeaksOnServer(cmd.getSource(), true, false))
-                                        .then(Commands.literal("confirm")
-                                                .executes(cmd -> findLeaksOnServer(cmd.getSource(), true, true)))
-                                        .then(Commands.literal("delete_dump")
-                                                .executes(cmd -> findLeaksOnServer(cmd.getSource(), false, false))
-                                                .then(Commands.literal("confirm")
-                                                        .executes(cmd -> findLeaksOnServer(cmd.getSource(), false,
-                                                                true)))))
+                                        .then(findLeaksOptions(Commands.literal("force"), ATLCommands::findLeaksOnServer, true)))
                         .then(
                                 Commands.literal("prune_dumps")
                                         .requires(ATLCommands::isGameMaster)
@@ -241,6 +231,10 @@ public final class ATLCommands {
                                 Commands.literal("process_dump")
                                         .requires(ATLCommands::isGameMaster)
                                         .then(FindLeaks.dumpArgument(CommandSourceStack::getServer)))
+                        .then(
+                                Commands.literal("dominators")
+                                        .requires(ATLCommands::isGameMaster)
+                                        .then(FindLeaks.dominatorsArgument(CommandSourceStack::getServer)))
                         .then(
                                 Commands.literal("upload_report")
                                         .requires(ATLCommands::isGameMaster)
@@ -397,7 +391,21 @@ public final class ATLCommands {
         return result;
     }
 
-    private static int findLeaksOnClient(CommandSourceStack source, boolean keepDump, boolean confirmed) {
+    private interface FindLeaksCommand {
+        int run(CommandSourceStack source, boolean keepDump, boolean confirmed, boolean force);
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> findLeaksOptions(LiteralArgumentBuilder<CommandSourceStack> command, FindLeaksCommand findLeaks, boolean force) {
+        return command.executes(cmd -> findLeaks.run(cmd.getSource(), true, false, force))
+                .then(Commands.literal("confirm")
+                        .executes(cmd -> findLeaks.run(cmd.getSource(), true, true, force)))
+                .then(Commands.literal("delete_dump")
+                        .executes(cmd -> findLeaks.run(cmd.getSource(), false, false, force))
+                        .then(Commands.literal("confirm")
+                                .executes(cmd -> findLeaks.run(cmd.getSource(), false, true, force))));
+    }
+
+    private static int findLeaksOnClient(CommandSourceStack source, boolean keepDump, boolean confirmed, boolean force) {
         if (checkLeaking(source, true) == 0)
             return 0;
         String risk = null;
@@ -407,10 +415,10 @@ public final class ATLCommands {
         } else if (server.getPlayerCount() > 1) {
             risk = "Other players are in your world. The heap dump freezes your game, and may disconnect all of them.";
         }
-        return FindLeaks.run(source, Minecraft.getInstance(), 0, keepDump, confirmed ? null : risk);
+        return FindLeaks.run(source, Minecraft.getInstance(), 0, keepDump, confirmed ? null : risk, force);
     }
 
-    private static int findLeaksOnServer(CommandSourceStack source, boolean keepDump, boolean confirmed) {
+    private static int findLeaksOnServer(CommandSourceStack source, boolean keepDump, boolean confirmed, boolean force) {
         if (checkLeaking(source, true) == 0)
             return 0;
         var server = source.getServer();
@@ -420,7 +428,7 @@ public final class ATLCommands {
                         + ". The heap dump freezes the server, and may disconnect all of them.";
         return FindLeaks.run(source, server,
                 server instanceof DedicatedServer dedicated ? dedicated.getMaxTickLength() : 0,
-                keepDump, confirmed ? null : risk);
+                keepDump, confirmed ? null : risk, force);
     }
 
     public static int checkLeaking(CommandSourceStack source, boolean shouldRunGc) {

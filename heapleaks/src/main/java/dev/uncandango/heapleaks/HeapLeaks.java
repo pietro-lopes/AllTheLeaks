@@ -51,12 +51,12 @@ import java.util.regex.Pattern;
  *     [--histogram class_histogram.txt] [--previous class_histogram.txt] [--modules modules.txt] [--info name=value]...
  * java -jar heapleaks.jar index dump.hprof indexDir
  * java -jar heapleaks.jar query dump.hprof indexDir [--class full.Name] [--ignore reference]... [--fix-list]
- *     [--max-nodes N] [--max-roots N] [--names mapping.txt]
+ *     [--retained] [--max-nodes N] [--max-roots N] [--names mapping.txt]
  * java -jar heapleaks.jar names mapping.txt
  *
  * report writes Markdown. What it prints meanwhile is the same as index and query, with every holder and more technical details.
  * --histogram adds the biggest classes of a jcmd GC.class_histogram to it, --info a value to the table at the top.
- * Minecraft and Forge or NeoForge are also in the YAML front matter.
+ * AllTheLeaks, Minecraft and Forge or NeoForge are also in the YAML front matter.
  * --previous compares that histogram with an older one, the name of its folder is in the report.
  * --modules says which module each class is from, a heap dump does not have them. Its lines are package=module@version.
  * --mixins says which mixin added a field, its lines are full.Name.field=full.name.of.Mixin.
@@ -72,7 +72,11 @@ import java.util.regex.Pattern;
  * nothing holds the leaked objects. It does so for the leaked servers first, then players, levels and chunks. A path that goes
  * through another leaked object, or through something that holds one directly, is left out: what holds that object is found
  * when it is its turn. When paths keep going through the same reference it goes back and blames that one instead of what it
- * blamed for each of them. Which reference of a path to blame is a guess, --ignore overrides it.
+ * blamed for each of them. A removed entity is never blamed, but what holds it. Which reference of a path to blame is a guess,
+ * --ignore overrides it.
+ *
+ * --retained also adds up what would be free without the leaked objects, each object once with its own size. report always does.
+ * What holds them, up to the suspect, is not a part of it.
  *
  * Without --class the leaked objects are the live weak references in the sets of AllTheLeaks' Trackable.
  */
@@ -829,6 +833,87 @@ public class HeapLeaks {
         throw new IllegalStateException("no field " + field + " in " + name(i));
     }
 
+    /** where the value of a field with that type is, -1 when the object has none */
+    long primitive(int i, int type, String field) {
+        long o = offset(i), p = o + 25;
+        for (var s = classes.get(d.i8(o + 13)); s != null; s = classes.get(s.sup))
+            for (int j = 0; j < s.types.length; j++) { if (s.types[j] == type && string(s.fields[j]).equals(field)) return p; p += size(s.types[j]); }
+        return -1;
+    }
+    int intValue(int i, String field) { long p = primitive(i, 10, field); return p < 0 ? 0 : d.i4(p); }
+    int byteValue(int i, String field) { long p = primitive(i, 8, field); return p < 0 ? 0 : d.u1(p); }
+
+    /** The object in a static field, -1 when there is none */
+    int staticValue(String cls, String field) {
+        for (int r = 0; r < rootObj.n; r++)
+            if (rootA.a[r] != 0 && string(rootB.a[r]).equals(field) && className(rootA.a[r]).equals(cls)) return ix(rootObj.a[r]);
+        return -1;
+    }
+
+    /**
+     * Name and version of the modpack, from the mod Better Compatibility Checker. Empty without it. It has one BetterStatus of this
+     * game, the others are of the servers in the list. Newer versions have it in another class than those of 1.20.1
+     */
+    List<String> modpack() {
+        int status = staticValue("dev.wuffs.bcc.BetterCompatibilityChecker", "betterStatus");
+        int holder = status >= 0 ? -1 : staticValue("dev.wuffs.bcc.data.BetterStatusServerHolder", "INSTANCE");
+        if (holder >= 0) status = ix(value(holder, "status"));
+        if (status < 0) return List.of();
+        var values = new ArrayList<String>();
+        for (var field : List.of("name", "version")) {
+            int text = ix(value(status, field));
+            var s = text < 0 ? "" : javaString(text).strip();
+            // The default, the modpack did not set it
+            values.add(s.equals("CHANGE_ME") ? "" : s);
+        }
+        return values.get(0).isEmpty() ? List.of() : values;
+    }
+
+    /** Text that others wrote, in a table */
+    static String cell(String s) { return s.replaceAll("\\s+", " ").replaceAll("([\\\\|<>\\[\\]*_`~])", "\\\\$1"); }
+
+    static final String EVENTS = "dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor$EventStatistics";
+    static final String ERRORS = "dev.uncandango.alltheleaks.exceptions.ATLIllegalState$TYPE";
+
+    /**
+     * What AllTheLeaks counted until the heap dump: constants of enums, each with an AtomicInteger. From the dump
+     * and not from the game, which can be another one than the one that wrote it. Null when it has none of them, those that are 0 are left out
+     */
+    Map<String, Integer> events() {
+        var constants = new HashMap<String, Integer>();
+        for (int r = 0; r < rootObj.n; r++) {
+            if (rootA.a[r] == 0) continue;
+            var owner = className(rootA.a[r]);
+            int i = owner.equals(EVENTS) || owner.equals(ERRORS) ? ix(rootObj.a[r]) : -1;
+            // Not the array with all of them
+            if (i < 0 || !name(i).equals(owner)) continue;
+            int counter = ix(value(i, owner.equals(EVENTS) ? "count" : "errorCount"));
+            if (counter >= 0) constants.put(string(rootB.a[r]), intValue(counter, "value"));
+        }
+        if (constants.isEmpty()) return null;
+        var events = new LinkedHashMap<String, Integer>();
+        EVENT_NAMES.forEach((constant, text) -> {
+            var count = constants.remove(constant);
+            if (count != null && count > 0) events.put(text, count);
+        });
+        // Of a version with others
+        new TreeMap<>(constants).forEach((constant, count) -> { if (count > 0) events.put(constant, count); });
+        return events;
+    }
+
+    static final Map<String, String> EVENT_NAMES = new LinkedHashMap<>();
+    static {
+        EVENT_NAMES.put("WORLD_JOIN_SINGLEPLAYER", "Joined a singleplayer world");
+        EVENT_NAMES.put("WORLD_JOIN_MULTIPLAYER", "Joined a multiplayer world");
+        EVENT_NAMES.put("CLIENT_LEVEL_UPDATE", "Client level updates");
+        EVENT_NAMES.put("CLIENT_PLAYER_LOGOUT", "Client player logouts");
+        EVENT_NAMES.put("CLIENT_PLAYER_CLONE", "Client player clones");
+        EVENT_NAMES.put("SERVER_PLAYER_CLONE", "Server player clones");
+        EVENT_NAMES.put("NO_REMOVAL_REASON", "Invalid cloned players");
+        EVENT_NAMES.put("SERVER_PLAYER_LOGOUT", "Server player logouts");
+        EVENT_NAMES.put("SERVER_STOP", "Servers stopped");
+    }
+
     static final String ENTITY = "net.minecraft.world.entity.Entity";
 
     /**
@@ -853,7 +938,7 @@ public class HeapLeaks {
         return "";
     }
 
-    /** the text of a String object with only Latin-1 characters, which the names of enum constants are */
+    /** the text of a String object. Its bytes are Latin-1, or UTF-16 in the order of the processor, which is little endian on all that run the game */
     String javaString(int i) {
         int a = i < 0 ? -1 : ix(value(i, "value"));
         if (a < 0) return "?";
@@ -861,7 +946,7 @@ public class HeapLeaks {
         if (d.u1(o) != 0x23 || d.u1(o + 17) != 8) return "?";
         byte[] b = new byte[d.i4(o + 13)];
         for (int j = 0; j < b.length; j++) b[j] = (byte) d.u1(o + 18 + j);
-        return new String(b, StandardCharsets.ISO_8859_1);
+        return new String(b, byteValue(i, "coder") == 0 ? StandardCharsets.ISO_8859_1 : StandardCharsets.UTF_16LE);
     }
 
     Set<Integer> tracked() {
@@ -910,6 +995,7 @@ public class HeapLeaks {
         leakedCount = count;
         leakedIds.clear();
         for (int i : leaked) leakedIds.computeIfAbsent(name(i), z -> new ArrayList<>()).add(id(i));
+        leakedObjects = leaked;
         System.out.println("LEAKED " + leaked.size() + " objects" + (cls == null ? " in " + trackers.length + " tracker sets" : ""));
         count.forEach((k, v) -> System.out.println("  " + v + " " + k));
         rootsOf = new Longs();
@@ -1092,6 +1178,12 @@ public class HeapLeaks {
         return -1;
     }
 
+    /** position of the first removed entity after the last server or level that did not leak, or -1 */
+    int removed(int[] targets, Set<Integer> leaked) {
+        for (int i = lastWorld(targets, leaked) + 1; i < targets.length; i++) if (state(targets[i]).startsWith("removalReason=")) return i;
+        return -1;
+    }
+
     static final int REPEATS = 3; // paths through the same reference before it is blamed for all of them
 
     /**
@@ -1100,11 +1192,11 @@ public class HeapLeaks {
      * level, everything in a level points to it and what keeps such an object is the mistake.
      * One object of a mod leads to the same leaked one in many ways: the last reference they share, also when those ways were
      * found by the rule above. Not a field of a server or level that did not leak, nor without one a reference to a service,
-     * separate leaks can share those.
+     * separate leaks can share those. Never a reference in a removed entity.
      */
     Repeat repeated(List<Ref> refs, int[] targets, int blamed, int[] instances, List<Fix> fixes, Set<Integer> leaked) {
-        int nearest = nearest(refs), world = lastWorld(targets, leaked), end = targets[targets.length - 1];
-        boolean in = blamed < nearest && refs.get(nearest).holder >= 0 && !WORLDS.contains(order(end))
+        int nearest = nearest(refs), world = lastWorld(targets, leaked), end = targets[targets.length - 1], removed = removed(targets, leaked);
+        boolean in = blamed < nearest && (removed < 0 || nearest <= removed) && refs.get(nearest).holder >= 0 && !WORLDS.contains(order(end))
                 && 1 + fixes.stream().filter(f -> f.blamed < f.refs.indexOf(refs.get(nearest))).count() >= REPEATS;
         for (int i = (in ? nearest : blamed) - 1; i >= (world < 0 ? 0 : world + 2); i--) {
             var ref = refs.get(i);
@@ -1117,12 +1209,18 @@ public class HeapLeaks {
     /** rank is 1 for many ways in and 2 for many ways out. A fix only replaces those of a lower rank, or this could go in circles */
     record Repeat(int at, int rank) { }
 
+    /** The reference to blame. An entity that was removed should be gone, so what it holds is not the mistake but what holds it */
+    int blame(List<Ref> refs, int[] targets, int[] instances, Set<Integer> leaked) {
+        int blamed = guess(refs, targets, instances, leaked), removed = removed(targets, leaked);
+        return removed < 0 || blamed <= removed ? blamed : Math.max(0, nearest(refs.subList(0, removed + 1)));
+    }
+
     /**
      * The reference of a path to fix, nearest to the root. Prefers fields of mods that do not point to a service.
      * A server or level that did not leak is meant to be in memory, and so is what leads to it. After the last one of those it
      * is the reference nearest to the leaked object, those before it are the inside of the running game
      */
-    int blame(List<Ref> refs, int[] targets, int[] instances, Set<Integer> leaked) {
+    int guess(List<Ref> refs, int[] targets, int[] instances, Set<Integer> leaked) {
         int nearest = nearest(refs);
         if (nearest > lastWorld(targets, leaked) && lastWorld(targets, leaked) >= 0) return nearest;
         for (int want = 2; want > 0; want--) {
@@ -1253,6 +1351,223 @@ public class HeapLeaks {
         return (int) Math.max(1_500_000, Math.min(1L << 29, Long.highestOneBit(Math.max(1, left / 30)) / 2));
     }
 
+    // ---- retained size ----
+    /** Bytes that only the leaked objects keep in memory, -1 when that is not known */
+    long retained = -1;
+    /** What those bytes are, the biggest first. Each object counts once, with its own size */
+    List<Row> retainedRows = List.of();
+    /** Name of a leaked class to the part of those bytes that its objects hold without another leaked object in between */
+    final Map<String, Long> retainedBy = new HashMap<>();
+    Set<Integer> leakedObjects = Set.of();
+
+    /** Reads the objects of one thread, fast when their numbers go up */
+    final class Cursor {
+        final Reader d, offs;
+        final long[] count, bytes; // by class number, primitive arrays come after the classes
+        Walker walker;
+        int next; // number of the object where the walker is
+        int[] list = new int[1 << 10];
+        int size;
+
+        Cursor() throws IOException {
+            d = new Reader(dump, 14, 1 << 10);
+            offs = ascending ? null : new Reader(dir.resolve("offsets"), 14, 1 << 8);
+            count = new long[classList.size() + 12];
+            bytes = new long[count.length];
+        }
+        long at(int i) {
+            if (offs != null) return offs.i8(8L * i);
+            if (walker == null || i < next || i >>> SAMPLE != next >>> SAMPLE) {
+                walker = new Walker(d, sample[i >>> SAMPLE]);
+                next = i >>> SAMPLE << SAMPLE;
+            }
+            for (; next < i; next++) { walker.object(); walker.skip(); }
+            return walker.object();
+        }
+        void add(int i) {
+            if (size == list.length) list = Arrays.copyOf(list, size * 2);
+            list[size++] = i;
+        }
+        void close() throws IOException { d.close(); if (offs != null) offs.close(); }
+    }
+
+    static final VarHandle BITS = MethodHandles.arrayElementVarHandle(long[].class);
+
+    /**
+     * Marks everything that can be reached, and adds up its size when counting. Many objects wait as one bit each and are read
+     * in the order of the file, few wait in lists, or a long chain of objects would go through all bits for each of them
+     */
+    final class Marker {
+        static final int FEW = 1 << 16;
+        final long[] seen = new long[(n >>> 6) + 1], waiting = new long[seen.length];
+        final Cursor[] cursors;
+        final int[] sizes = new int[classList.size()]; // of the instances of each class
+        final int refSize;
+        boolean many, counting;
+        volatile boolean spilled;
+
+        Marker(int threads) throws IOException {
+            cursors = new Cursor[threads];
+            for (int i = 0; i < threads; i++) cursors[i] = new Cursor();
+            refSize = compressed() ? 4 : 8;
+            for (var k : classList) {
+                int fields = 0;
+                for (var s = k; s != null; s = classes.get(s.sup)) for (byte t : s.types) fields += t == 2 ? refSize : HeapLeaks.size(t);
+                sizes[k.num] = (int) align(12 + fields);
+            }
+        }
+
+        /** Whether references take 4 bytes: then the object after a big array can be closer than 8 bytes for each slot allow */
+        boolean compressed() {
+            var c = cursors[0];
+            int arrays = 0;
+            for (int i = 0; i + 1 < n && arrays < 1000; i++) {
+                long o = c.at(i);
+                if (c.d.u1(o) != 0x22 || c.d.i4(o + 13) < 16) continue;
+                arrays++;
+                long id = c.d.i8(o + 1), slots = c.d.i4(o + 13);
+                if (c.d.i8(c.at(i + 1) + 1) - id < 16 + 8 * slots) return true;
+            }
+            return false;
+        }
+
+        static long align(long bytes) { return bytes + 7 & ~7; }
+
+        /** @return whether it was not seen before */
+        boolean see(int i) {
+            long bit = 1L << i;
+            return ((long) BITS.getOpaque(seen, i >>> 6) & bit) == 0 && ((long) BITS.getAndBitwiseOr(seen, i >>> 6, bit) & bit) == 0;
+        }
+        void later(int i) { BITS.getAndBitwiseOr(waiting, i >>> 6, 1L << i); }
+
+        void reach(Cursor c, int i) {
+            if (i < 0 || !see(i)) return;
+            if (many) later(i);
+            else if (c.size < FEW * 4) c.add(i);
+            else { spilled = true; later(i); }
+        }
+
+        void visit(Cursor c, int i) {
+            var d = c.d;
+            long o = c.at(i);
+            int tag = d.u1(o);
+            if (tag == 0x23) {
+                int type = d.u1(o + 17);
+                count(c, classList.size() + type, align(16 + (long) d.i4(o + 13) * HeapLeaks.size(type)));
+                return;
+            }
+            var k = classes.get(d.i8(o + (tag == 0x22 ? 17 : 13)));
+            if (tag == 0x22) {
+                int slots = d.i4(o + 13);
+                count(c, k.num, align(16 + (long) slots * refSize));
+                for (int j = 0; j < slots; j++) reach(c, ix(d.i8(o + 25 + 8L * j)));
+            } else {
+                count(c, k.num, sizes[k.num]);
+                for (int f : k.refs) reach(c, ix(d.i8(o + f)));
+            }
+        }
+        void count(Cursor c, int num, long bytes) { if (counting) { c.count[num]++; c.bytes[num] += bytes; } }
+
+        void run() throws Exception {
+            while (true) {
+                int found = Arrays.stream(cursors).mapToInt(c -> c.size).sum();
+                many = spilled || found > FEW;
+                if (!many) {
+                    if (found == 0) return;
+                    int[] level = new int[found];
+                    int at = 0;
+                    for (var c : cursors) { System.arraycopy(c.list, 0, level, at, c.size); at += c.size; c.size = 0; }
+                    if (found > 1) Arrays.sort(level);
+                    if (found < 4096) for (int i : level) visit(cursors[0], i);
+                    else parallel(cursors.length, (found + 1023) / 1024, (t, b) -> {
+                        for (int i = b * 1024; i < Math.min(level.length, (b + 1) * 1024); i++) visit(cursors[t], level[i]);
+                    });
+                    continue;
+                }
+                for (var c : cursors) { for (int i = 0; i < c.size; i++) later(c.list[i]); c.size = 0; }
+                spilled = false;
+                parallel(cursors.length, (waiting.length + 63) / 64, (t, b) -> {
+                    // again until none is left, those it reaches are often its neighbours
+                    for (boolean any = true; any;) {
+                        any = false;
+                        for (int w = b * 64; w < Math.min(waiting.length, (b + 1) * 64); w++) {
+                            if ((long) BITS.getOpaque(waiting, w) == 0) continue;
+                            any = true;
+                            for (long bits = (long) BITS.getAndSet(waiting, w, 0L); bits != 0; bits &= bits - 1) visit(cursors[t], w << 6 | Long.numberOfTrailingZeros(bits));
+                        }
+                    }
+                });
+                long left = 0;
+                for (long bits : waiting) left += Long.bitCount(bits);
+                if (left > FEW) { spilled = true; continue; }
+                for (int w = 0; w < waiting.length; w++) {
+                    for (long bits = waiting[w]; bits != 0; bits &= bits - 1) cursors[0].add(w << 6 | Long.numberOfTrailingZeros(bits));
+                    waiting[w] = 0;
+                }
+            }
+        }
+
+        long bytes() { return Arrays.stream(cursors).mapToLong(c -> Arrays.stream(c.bytes).sum()).sum(); }
+        void close() throws IOException { for (var c : cursors) c.close(); }
+    }
+
+    /**
+     * What would be free without the leaked objects. First marks what the roots reach without going through one of them, the
+     * rest of what they reach is only there because of them. That leaves out garbage that is in the dump too
+     */
+    void retained(int threads) throws Exception {
+        if (leakedObjects.isEmpty()) return;
+        var m = new Marker(threads);
+        try {
+            for (int i : leakedObjects) m.see(i); // so nothing enters them
+            for (int r = 0; r < rootObj.n; r++) m.reach(m.cursors[0], ix(rootObj.a[r]));
+            // the loader, signers and protection domain of a class
+            for (int c = 0; c < classPos.n; c++) for (int at = 21; at <= 37; at += 8) m.reach(m.cursors[0], ix(d.i8(classPos.a[c] + at)));
+            m.run();
+            phase("mark what did not leak");
+            m.counting = true;
+            var groups = new TreeMap<Integer, Map<String, List<Integer>>>(Comparator.reverseOrder());
+            for (int i : leakedObjects) groups.computeIfAbsent(order(i), z -> new TreeMap<>()).computeIfAbsent(name(i), z -> new ArrayList<>()).add(i);
+            // chunks first and servers last, so what a chunk holds counts for it and not for its level
+            long before = 0;
+            for (var group : groups.values()) for (var e : group.entrySet()) {
+                for (int i : e.getValue()) m.cursors[0].add(i);
+                m.run();
+                long after = m.bytes();
+                retainedBy.put(e.getKey(), after - before);
+                before = after;
+            }
+            var rows = new HashMap<String, Row>();
+            for (int num = 0; num < classList.size() + 12; num++) {
+                long count = 0, bytes = 0;
+                for (var c : m.cursors) { count += c.count[num]; bytes += c.bytes[num]; }
+                if (count == 0) continue;
+                var name = num < classList.size() ? className(classList.get(num).id) : "[" + "ZCFDBSIJ".charAt(num - classList.size() - 4);
+                var row = new Row(withoutNumber(name), module(name), 1, count, bytes);
+                rows.merge(row.key(), row, Row::plus);
+            }
+            retainedRows = rows.values().stream().sorted(Comparator.comparingLong(Row::bytes).reversed()).toList();
+            retained = before;
+        } finally {
+            m.close();
+        }
+        phase("size of what leaked");
+        System.out.printf("RETAINED %d bytes in %d objects, references of %d bytes%n", retained, retainedRows.stream().mapToLong(Row::instances).sum(), m.refSize);
+        retainedBy.forEach((k, v) -> System.out.println("  " + v + " " + k));
+        retainedRows.stream().limit(TOP_RETAINED).forEach(x -> System.out.println("    " + x.bytes + " in " + x.instances + " " + x.name));
+    }
+
+    /** The report is still useful without the sizes */
+    void tryRetained(int threads) {
+        try {
+            retained(threads);
+        } catch (Exception | OutOfMemoryError e) {
+            System.out.println("RETAINED failed: " + e);
+            e.printStackTrace(System.out);
+            retained = -1;
+        }
+    }
+
     // ---- metrics ----
     static final long T0 = System.nanoTime();
     static long last = T0;
@@ -1263,6 +1578,9 @@ public class HeapLeaks {
         for (var p : ManagementFactory.getMemoryPoolMXBeans()) if (p.getType() == MemoryType.HEAP) s += p.getPeakUsage().getUsed();
         return s >> 20;
     }
+    /** MB that are used now, garbage included */
+    static long used() { return ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed() >> 20; }
+
     static void phase(String s) {
         long t = System.nanoTime();
         System.out.printf("PHASE %-32s %7.1fs  peak heap %5d MB%n", s, (t - last) / 1e9, peak());
@@ -1354,6 +1672,8 @@ public class HeapLeaks {
 
     static String code(String s) { return "`" + s.replace("`", "'").replace("|", "\\|") + "`"; }
 
+    static String plural(long n, String one, String many) { return String.format(Locale.ROOT, "%,d %s", n, n == 1 ? one : many); }
+
     static String plural(long n, String word) { return String.format(Locale.ROOT, "%,d %s%s", n, word, n == 1 ? "" : "s"); }
 
     static String size(long bytes) {
@@ -1402,12 +1722,15 @@ public class HeapLeaks {
     void frontMatter(PrintStream out, Map<String, String> info, int leaked) {
         out.println("---\nreport_type: alltheleaks");
         if (info.containsKey("Minecraft")) out.println("minecraft_version: " + yaml(info.get("Minecraft")));
+        if (info.containsKey("AllTheLeaks")) out.println("alltheleaks_version: " + yaml(info.get("AllTheLeaks")));
+        var modpack = modpack();
+        if (!modpack.isEmpty()) out.println("modpack_name: " + yaml(modpack.get(0)) + (modpack.get(1).isEmpty() ? "" : "\nmodpack_version: " + yaml(modpack.get(1))));
         for (var loader : List.of("Forge", "NeoForge")) {
             if (!info.containsKey(loader)) continue;
             out.println("mod_loader: " + yaml(loader) + "\nmod_loader_version: " + yaml(info.get(loader)));
             break;
         }
-        out.println("leaked_objects: " + leaked + "\nsuspects: " + fixList.size() + "\n---\n");
+        out.println("leaked_objects: " + leaked + "\nsuspects: " + fixList.size() + (retained < 0 ? "" : "\nretained_bytes: " + retained) + "\n---\n");
     }
 
     /** In quotes, or a version such as 1.20 would be a number */
@@ -1452,9 +1775,16 @@ public class HeapLeaks {
         return ids.size() > MAX_IDS ? "" : String.join(" ", ids.stream().map(HeapLeaks::code).toList());
     }
 
-    void writeReport(PrintStream out, Map<String, String> info, Path histogram, Path previous) throws IOException {
+    void writeReport(PrintStream out, Map<String, String> info, Path histogram, Path previous, Path dominators) throws IOException {
         int leaked = leakedCount.values().stream().mapToInt(i -> i).sum();
         frontMatter(out, info, leaked);
+        var modpack = modpack();
+        if (!modpack.isEmpty()) {
+            var rest = info;
+            info = new LinkedHashMap<>();
+            info.put("Modpack", cell(String.join(" ", modpack).strip()));
+            info.putAll(rest);
+        }
         out.println("# AllTheLeaks report\n");
         if (!info.isEmpty()) {
             out.println("| " + String.join(" | ", info.keySet()) + " |");
@@ -1464,18 +1794,41 @@ public class HeapLeaks {
         if (leaked == 0) out.println("**No leaked object was in the heap dump.**\n");
         else {
             var found = plural(leaked, "leaked object") + (leaked == 1 ? " is" : " are") + " still in memory";
-            if (!fixList.isEmpty()) out.println("**" + found + ", held through " + plural(fixList.size(), "suspect") + ".**\n");
+            var kept = retained < 0 ? "" : (leaked == 1 ? " It keeps at least " : " They keep at least ") + size(retained) + " in memory.";
+            if (!fixList.isEmpty()) out.println("**" + found + ", held through " + plural(fixList.size(), "suspect") + "." + kept + "**\n");
             else out.println("**" + found + ", " + (fixListComplete ? "but nothing holds " + (leaked == 1 ? "it" : "them") + " any more" : "what holds "
-                    + (leaked == 1 ? "it" : "them") + " was not found") + ".**\n");
+                    + (leaked == 1 ? "it" : "them") + " was not found") + "." + kept + "**\n");
         }
         if (!fixListComplete) out.println("> The search stopped at its limit, there can be more suspects. It goes further with more free memory. The HOLDER lines of process.log, next to this report, show more of what holds them.\n");
 
+        var events = events();
+        if (events != null) {
+            out.println("## Events\n");
+            if (events.isEmpty()) out.println("Nothing that AllTheLeaks counts had happened before the heap dump.\n");
+            else {
+                out.println("<details>\n<summary>What happened from the start of the game to the heap dump</summary>\n");
+                out.println("| Event | Count |\n| --- | ---: |");
+                events.forEach((event, count) -> out.println("| " + event + " | " + String.format(Locale.ROOT, "%,d", count) + " |"));
+                out.println("\n</details>\n");
+            }
+        }
+
         if (leaked > 0) {
             out.println("## What leaked\n");
-            out.println("| Count | Class | Objects |\n| ---: | --- | --- |");
+            boolean sizes = retained >= 0;
+            out.println(sizes ? "| Count | Keeps in memory (at least) | Class | Objects |\n| ---: | ---: | --- | --- |" : "| Count | Class | Objects |\n| ---: | --- | --- |");
             leakedCount.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
-                    .forEach(e -> out.println("| " + e.getValue() + " | " + code(readable(e.getKey())) + " | " + ids(leakedIds.get(e.getKey())) + " |"));
+                    .forEach(e -> out.println("| " + e.getValue() + " | " + (sizes ? size(retainedBy.get(e.getKey())) + " | " : "") + code(readable(e.getKey())) + " | " + ids(leakedIds.get(e.getKey())) + " |"));
             out.println();
+            if (sizes) {
+                out.println("Nothing is counted twice: what a level holds through a leaked chunk is only in the row of the chunk.\n");
+                int top = Math.min(TOP_RETAINED, retainedRows.size());
+                out.println("## What it keeps in memory\n");
+                out.println("<details>\n<summary>" + size(retained) + " in " + plural(retainedRows.stream().mapToLong(Row::instances).sum(), "object")
+                        + (top < retainedRows.size() ? ", the " + top + " biggest of " + String.format(Locale.ROOT, "%,d classes", retainedRows.size()) : "") + "</summary>\n");
+                out.println("Only what would be free without the leaked objects. The sizes are calculated from the heap dump, which does not have the exact ones.\n");
+                histogramTable(out, retainedRows.subList(0, top), Map.of());
+            }
         }
         if (!fixList.isEmpty()) {
             out.println("## Suspects\n");
@@ -1492,11 +1845,12 @@ public class HeapLeaks {
         out.println("| Step | Time | Peak memory |\n| --- | ---: | ---: |");
         PHASES.forEach(out::println);
         out.println("\n</details>\n");
+        if (dominators != null && Files.exists(dominators)) Dominators.include(out, dominators);
         if (histogram != null && Files.exists(histogram)) writeHistogram(out, Files.readAllLines(histogram),
                 previous != null && Files.exists(previous) ? Files.readAllLines(previous) : null, previous == null ? "" : previous.toAbsolutePath().getParent().getFileName().toString());
     }
 
-    static final int TOP_GROWTH = 20;
+    static final int TOP_GROWTH = 20, TOP_RETAINED = 20;
 
     /** Lines of a class histogram. Classes with the same name share one: those of other class loaders and generated ones */
     record Row(String name, String module, int classes, long instances, long bytes) {
@@ -1540,6 +1894,7 @@ public class HeapLeaks {
     static void writeHistogram(PrintStream out, List<String> lines, List<String> before, String compared) {
         var rows = histogramRows(lines);
         if (rows.isEmpty()) return;
+        out.println("## Histogram\n");
         var old = new HashMap<String, Row>();
         if (before != null) for (var row : histogramRows(before)) old.put(row.key(), row);
         long bytes = rows.stream().mapToLong(Row::bytes).sum(), instances = rows.stream().mapToLong(Row::instances).sum();
@@ -1556,7 +1911,7 @@ public class HeapLeaks {
                 if (grown > 0) growth.put(row, grown);
             }
             var grew = growth.entrySet().stream().sorted(Map.Entry.<Row, Long>comparingByValue().reversed()).limit(TOP_GROWTH).map(Map.Entry::getKey).toList();
-            out.println("## What grew the most\n");
+            out.println("### What grew the most\n");
             out.println("Compared with " + code(compared) + ", the check before this one in the same session.\n");
             if (grew.isEmpty()) out.println("No class uses more memory than before.\n");
             else {
@@ -1565,7 +1920,7 @@ public class HeapLeaks {
             }
         }
         int top = Math.min(TOP_CLASSES, rows.size());
-        out.println("## Top " + top + " classes by memory\n");
+        out.println("### Top " + top + " classes by memory\n");
         out.println("<details>\n<summary>Of " + String.format(Locale.ROOT, "%,d", rows.stream().mapToInt(Row::classes).sum()) + " classes, which use " + size(bytes)
                 + change + " with " + plural(instances, "instance") + "</summary>\n");
         out.println("The size is only of the objects themselves, not of what they hold." + (old.isEmpty() ? "" : " The changes are since " + code(compared) + ".") + "\n");
@@ -1577,7 +1932,7 @@ public class HeapLeaks {
         Path dump = Path.of(a[1]), dir = Path.of(a[2]);
         int threads = Math.min(4, Runtime.getRuntime().availableProcessors());
         boolean delete = false;
-        Path names = null, histogram = null, previous = null, modules = null, mixins = null;
+        Path names = null, histogram = null, previous = null, modules = null, mixins = null, dominators = null;
         var info = new LinkedHashMap<String, String>();
         for (int i = 4; i < a.length; i++) switch (a[i]) {
             case "--threads" -> threads = Integer.parseInt(a[++i]);
@@ -1586,6 +1941,7 @@ public class HeapLeaks {
             case "--histogram" -> histogram = Path.of(a[++i]);
             case "--previous" -> previous = Path.of(a[++i]);
             case "--modules" -> modules = Path.of(a[++i]);
+            case "--dominators" -> dominators = Path.of(a[++i]);
             case "--mixins" -> mixins = Path.of(a[++i]);
             case "--info" -> {
                 var pair = a[++i].split("=", 2);
@@ -1603,8 +1959,9 @@ public class HeapLeaks {
             x.index(threads);
             x.query(null, List.of(), true, 0, 60);
             x.query(null, List.of(), false, 0, 60);
+            x.tryRetained(threads);
             try (var out = new PrintStream(new BufferedOutputStream(Files.newOutputStream(Path.of(a[3]))), false, StandardCharsets.UTF_8)) {
-                x.writeReport(out, info, histogram, previous);
+                x.writeReport(out, info, histogram, previous, dominators);
             }
             System.out.printf("DONE in %.1fs%n", (System.nanoTime() - T0) / 1e9);
         } finally {
@@ -1613,22 +1970,34 @@ public class HeapLeaks {
         }
     }
 
+    /** Names of the class files that the analyzer needs to run in another process */
+    public static List<String> classFiles() {
+        var files = new ArrayList<String>();
+        for (var c : List.of(HeapLeaks.class, Dominators.class)) {
+            files.add(c.getSimpleName() + ".class");
+            for (var member : c.getDeclaredClasses()) files.add(c.getSimpleName() + "$" + member.getSimpleName() + ".class");
+        }
+        return files;
+    }
+
     public static void main(String[] a) throws Exception {
         if (a.length == 2 && a[0].equals("names")) {
             System.out.println(SrgNames.bake(Path.of(a[1])) + " names written to " + a[1]);
             return;
         }
-        if (a.length < 3) { System.err.println("names mapping.txt, or index|query dump.hprof indexDir [--class full.Name] [--ignore reference]... [--fix-list] [--max-nodes N] [--max-roots N] [--names mapping.txt]"); System.exit(2); }
+        if (a.length > 0 && a[0].equals("dominators")) { Dominators.main(a); return; }
+        if (a.length < 3) { System.err.println(Dominators.USAGE + "\n\nnames mapping.txt, or index|query dump.hprof indexDir [--class full.Name] [--ignore reference]... [--fix-list] [--retained] [--max-nodes N] [--max-roots N] [--names mapping.txt]"); System.exit(2); }
         if (a[0].equals("report")) { report(a); return; }
         String cls = null;
         int nodes = 0, roots = 60; // 0: as many as fit in the memory
         var ignored = new ArrayList<String>();
-        boolean fixList = false;
+        boolean fixList = false, sizes = false;
         Path names = null;
         for (int i = 3; i < a.length; i++) switch (a[i]) {
             case "--class" -> cls = a[++i];
             case "--ignore" -> ignored.add(a[++i]);
             case "--fix-list" -> fixList = true;
+            case "--retained" -> sizes = true;
             case "--max-nodes" -> nodes = Integer.parseInt(a[++i]);
             case "--max-roots" -> roots = Integer.parseInt(a[++i]);
             case "--names" -> names = Path.of(a[++i]);
@@ -1637,7 +2006,10 @@ public class HeapLeaks {
         var x = new HeapLeaks(Path.of(a[1]), Path.of(a[2]));
         if (names != null) x.readNames(names);
         if (a[0].equals("index")) x.index(Math.min(4, Runtime.getRuntime().availableProcessors()));
-        else if (a[0].equals("query")) x.query(cls, ignored, fixList, nodes, roots);
+        else if (a[0].equals("query")) {
+            x.query(cls, ignored, fixList, nodes, roots);
+            if (sizes) x.retained(Math.min(4, Runtime.getRuntime().availableProcessors()));
+        }
         else throw new IllegalArgumentException(a[0]);
         System.out.printf("TOTAL %.1fs, max heap allowed %d MB%n", (System.nanoTime() - T0) / 1e9, Runtime.getRuntime().maxMemory() >> 20);
     }

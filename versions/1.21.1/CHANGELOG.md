@@ -6,9 +6,15 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 
 ### Added
 - `/atl process_dump` makes the report of a heap dump that has none, for example when the game was closed before `/atl find_leaks` was done. It takes the path of any `.hprof` file
+- `/atl dominators` shows what uses the memory of a heap dump, leaked or not: the biggest objects, and how much each mod and class keeps in memory. The next one in the same session compares with it, and `/atl find_leaks` adds the last one to its report. It also shows how much the leaked objects in that heap dump keep. It also works without the game: `java -Xmx6g -jar heapleaks-<version>.jar dominators <dump>`, with the jar from `META-INF/jarjar`
+- `/atl find_leaks force` takes the heap dump and makes the report also when nothing leaked
 
 ### Changed
-- `/atl find_leaks` blames fewer and more exact references, looks for what holds servers first, then players, levels and chunks, and shows why an entity was removed
+- `/atl find_leaks` blames fewer and more exact references, looks for what holds servers first, then players, levels and chunks. It shows why an entity was removed, and blames what still holds it instead of the entity
+- `/atl find_leaks` shows how much memory the leaked objects keep, in total, for each leaked class and by what it consists of. Nothing is counted twice
+- The report of `/atl find_leaks` lists the events that happened before the heap dump, such as world joins, player clones and server stops
+- The report of `/atl find_leaks` has its class histogram in a group of its own, at the end
+- The report of `/atl find_leaks` shows the name and version of the modpack, when it has Better Compatibility Checker
 
 ### Fixed
 - Memory leaks of Alex's Mobs (Citadel), Aquamirae, Cobblemon and Nature's Aura
