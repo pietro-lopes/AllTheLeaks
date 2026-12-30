@@ -34,6 +34,7 @@ coastal-waves = { module = "curse.maven:coastal-waves-1155936", version = "72086
 cobblemon = { module = "curse.maven:cobblemon-687131", version = "9341850" } # Cobblemon-neoforge-1.8.4+1.21.1.jar
 codechicken-lib = { module = "curse.maven:codechicken-lib-1-8-242818", version = "7281427" }
 connectivity = { module = "curse.maven:connectivity-470193", version = "5728632" } # connectivity-1.21-5.8.jar
+construction-sticks = { module = "curse.maven:construction-sticks-1156098", version = "10062952" } # ConstructionSticks-1.21.1-1.5.1.jar
 cooking-for-blockheads = { module = "curse.maven:cooking-for-blockheads-231484", version = "8404453" }
 corail-tombstone = { module = "curse.maven:corail-tombstone-243707", version = "6956885" } # tombstone-1.20.1-9.0.9.jar
 crafting-tweaks = { module = "curse.maven:crafting-tweaks-233071", version = "6784518" }
@@ -67,6 +68,7 @@ geckolib = { module = "software.bernie.geckolib:geckolib-neoforge-1.21.1", versi
 genetics-resequenced = { module = "curse.maven:genetics-resequenced-1040563", version = "5613298" } # geneticsresequenced-1.21-1.1.10.jar
 geore-nouveau = { module = "curse.maven:geore-nouveau-667803", version = "7966736" } # GeOre_Nouveau-1.21.1-0.5.9.jar
 guideme = { module = "curse.maven:guideme-1173950", version = "8129788" }
+hephaestus-tools = { module = "curse.maven:hephaestus-tools-1725286", version = "10401373" } # hephaestus_tools-neoforge-1.21.1-1.1.0.jar
 hexerei = { module = "curse.maven:hexerei-548599", version = "6376510" }
 iceberg = { module = "curse.maven:iceberg-520110", version = "5750025" } # 1.2.8
 ice-and-fire = { module = "curse.maven:ice-and-fire-ce-1040076", version = "8147245" } # iceandfire-2.0-beta.17.jar
@@ -288,5 +290,7 @@ compile = [
     "loconautics",
     "presence-footsteps",
     "fauna-engine",
+    "construction-sticks",
+    "hephaestus-tools",
     "xaeros-minimap",
 ]

@@ -117,6 +117,14 @@ final class ModTriggers {
                         optionsClass).invoke(player, Minecraft.getInstance().player, "block.stone.step", 0F, 1F,
                                 options);
             };
+            // Hits the closest entity, the player and the target of the last hit are kept
+            case "hephaestus_tools" -> () -> {
+                var minecraft = Minecraft.getInstance();
+                var player = minecraft.player;
+                var target = minecraft.level.getEntities(player, player.getBoundingBox().inflate(8),
+                        entity -> entity instanceof LivingEntity).getFirst();
+                minecraft.gameMode.attack(player, target);
+            };
             default -> throw new IllegalArgumentException("no trigger for " + modId);
         });
     }
