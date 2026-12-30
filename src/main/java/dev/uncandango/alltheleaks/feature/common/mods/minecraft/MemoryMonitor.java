@@ -1,6 +1,7 @@
 package dev.uncandango.alltheleaks.feature.common.mods.minecraft;
 
 import com.sun.management.HotSpotDiagnosticMXBean;
+import dev.uncandango.alltheleaks.utils.Messages;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.annotation.Issue;
 import dev.uncandango.alltheleaks.api.windows.PsApi;
@@ -155,13 +156,16 @@ public class MemoryMonitor {
     }
 
     public static String getMemoryStatistics() {
+        return Messages.english(memoryStatistics());
+    }
+
+    private static Component memoryStatistics() {
         var base = MemoryMonitor.Statistics.getMinMemoryInMb();
         if (base == 0)
-            return "Waiting to stabilize [" + MemoryMonitor.Statistics.getStableCount() + "/"
-                    + MemoryMonitor.Statistics.getStableThreshold() + "]";
+            return Messages.of("memory.waiting", MemoryMonitor.Statistics.getStableCount(), MemoryMonitor.Statistics.getStableThreshold());
         var current = MemoryMonitor.Statistics.getCurrentMinMemoryInMb();
         var diff = current - base;
-        return "B: " + base + "MB / C: " + current + "MB / Diff: +" + diff + "MB";
+        return Messages.of("memory.statistics", base, current, diff);
     }
 
     public static boolean isExplicitGcDisabled() {
@@ -247,11 +251,9 @@ public class MemoryMonitor {
             if (messageSink == null)
                 return;
             messageSink.accept(
-                    Component
-                            .literal("You reached " + ATLProperties.get().memoryUsageWarningPercentage
-                                    + "% memory usage, showing leaking objects so far...")
+                    Messages.of("memory.warning", ATLProperties.get().memoryUsageWarningPercentage)
                             .withStyle(ChatFormatting.RED));
-            messageSink.accept(Component.literal(getMemoryStatistics()));
+            messageSink.accept(memoryStatistics());
             ATLCommands.checkLeaking(messageSink);
             ReportManager.stop("too_much_memory_usage");
         }

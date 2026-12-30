@@ -4,6 +4,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.sun.management.HotSpotDiagnosticMXBean;
 import com.sun.management.OperatingSystemMXBean;
+import dev.uncandango.alltheleaks.utils.Messages;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.config.ATLProperties;
 import dev.uncandango.alltheleaks.mixin.Trackable;
@@ -14,6 +15,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 //? if forge {
 /*import net.minecraftforge.fml.ModList;
@@ -64,7 +66,7 @@ import java.util.stream.Stream;
  * crashes stay out of the game. The report is uploaded to pastes.dev, to share it with a link. The dump and its index are kept to query them later, prune_dumps deletes them.
  * process_dump makes the report of an existing dump: one that has none, because the game was closed or the analysis failed, or
  * again to add what dominators found in it. dominators shows what
- * uses the memory of a dump, leaked or not.
+ * uses the memory of a dump, leaked or not, find_leaks dominators does both with one dump.
  */
 public final class FindLeaks {
     private static final AtomicBoolean RUNNING = new AtomicBoolean();
@@ -96,36 +98,35 @@ public final class FindLeaks {
      * @param maxTickTime of the watchdog of a dedicated server, which also counts the time of the heap dump. 0 when there is none
      * @param risk who can lose the connection while the heap is dumped, null when nobody can or when it was confirmed
      * @param force makes the report also when nothing leaked
+     * @param withDominators also looks for what uses the memory, for the same report
      */
-    public static int run(CommandSourceStack source, Executor mainThread, long maxTickTime, boolean keepDump, String risk, boolean force) {
+    public static int run(CommandSourceStack source, Executor mainThread, long maxTickTime, boolean keepDump, Component risk, boolean force, boolean withDominators) {
         if (!force && Trackable.getSummary().values().stream().allMatch(Map::isEmpty)) return 1;
         if (maxTickTime > 0) {
-            source.sendFailure(Component.literal("The heap dump freezes the server, and its watchdog would stop it after "
-                    + maxTickTime / 1000 + "s. Set max-tick-time=-1 in server.properties and restart to use this command."));
+            source.sendFailure(Messages.of("watchdog", maxTickTime / 1000));
             return 0;
         }
         if (risk != null) {
-            askToConfirm(source, risk, "/atl find_leaks " + (force ? "force " : "") + (keepDump ? "" : "delete_dump ") + "confirm");
+            askToConfirm(source, risk, "/atl find_leaks " + (force ? "force " : "") + (withDominators ? "dominators " : "") + (keepDump ? "" : "delete_dump ") + "confirm");
             return 0;
         }
         if (!RUNNING.compareAndSet(false, true)) {
-            source.sendFailure(Component.literal("Already looking for leaks, wait for its result."));
+            source.sendFailure(Messages.of("already_looking"));
             return 0;
         }
         var search = new FindLeaks(source, mainThread, keepDump);
-        start(() -> search.search(force));
+        start(() -> search.search(force, withDominators));
         return 1;
     }
 
-    private static void askToConfirm(CommandSourceStack source, String risk, String command) {
-        source.sendSystemMessage(Component.literal(risk + " It can take minutes on a slow disk. To do it anyway: ").withStyle(ChatFormatting.GOLD)
-                .append(commandLink(command)));
+    private static void askToConfirm(CommandSourceStack source, Component risk, String command) {
+        source.sendSystemMessage(Messages.of("confirm", risk, commandLink(command)).withStyle(ChatFormatting.GOLD));
     }
 
     /** Points to the command after a refresh, when there is something to find */
     public static void suggest(CommandSourceStack source) {
         if (Trackable.getSummary().values().stream().allMatch(Map::isEmpty)) return;
-        source.sendSystemMessage(Component.literal("To find what holds them: ").withStyle(ChatFormatting.GOLD).append(commandLink("/atl find_leaks")));
+        source.sendSystemMessage(Messages.of("suggest_find_leaks", commandLink("/atl find_leaks")).withStyle(ChatFormatting.GOLD));
     }
 
     /** Only fills in the chat, sending it is up to the player */
@@ -141,7 +142,7 @@ public final class FindLeaks {
     /** Deletes the heap dumps and indexes of earlier runs, the reports stay */
     public static int prune(CommandSourceStack source, Executor mainThread) {
         if (!RUNNING.compareAndSet(false, true)) {
-            source.sendFailure(Component.literal("Looking for leaks right now, wait for its result."));
+            source.sendFailure(Messages.of("looking_now"));
             return 0;
         }
         start(new FindLeaks(source, mainThread, true)::pruneDumps);
@@ -158,11 +159,11 @@ public final class FindLeaks {
     private static int upload(CommandSourceStack source, Executor mainThread, String report) {
         // Only what is suggested, the path must not reach any other file
         if (!reports().contains(report)) {
-            source.sendFailure(Component.literal("There is no report " + report + " in " + root()));
+            source.sendFailure(Messages.of("no_report", report, shown(root())));
             return 0;
         }
         if (!RUNNING.compareAndSet(false, true)) {
-            source.sendFailure(Component.literal("Looking for leaks right now, wait for its result."));
+            source.sendFailure(Messages.of("looking_now"));
             return 0;
         }
         var upload = new FindLeaks(source, mainThread, true);
@@ -192,17 +193,17 @@ public final class FindLeaks {
         Path dump;
         try {
             // Windows copies paths with quotes
-            dump = Path.of(text.strip().replaceAll("^\"|\"$", "")).toAbsolutePath().normalize();
+            dump = AllTheLeaks.getGameDir().resolve(text.strip().replaceAll("^\"|\"$", "")).normalize();
         } catch (InvalidPathException e) {
-            source.sendFailure(Component.literal("Not a path: " + text));
+            source.sendFailure(Messages.of("not_a_path", text));
             return 0;
         }
         if (!isHeapDump(dump)) {
-            source.sendFailure(Component.literal("There is no heap dump in " + dump + ". It has to be the path of a .hprof file that is not compressed."));
+            source.sendFailure(Messages.of("no_heap_dump", shown(dump)));
             return 0;
         }
         if (!RUNNING.compareAndSet(false, true)) {
-            source.sendFailure(Component.literal("Already looking for leaks, wait for its result."));
+            source.sendFailure(Messages.of("already_looking"));
             return 0;
         }
         // Kept, so that nothing deletes it
@@ -224,7 +225,7 @@ public final class FindLeaks {
     private static List<String> dumps(Predicate<Path> ofRun) {
         try {
             return runs(root()).stream().filter(ofRun).flatMap(run -> dumpDirs(run).stream())
-                    .flatMap(dir -> Stream.of(dir.resolve(KEPT_DUMP), dir.resolve(DUMP))).filter(Files::isRegularFile).map(Path::toString).sorted().toList();
+                    .flatMap(dir -> Stream.of(dir.resolve(KEPT_DUMP), dir.resolve(DUMP))).filter(Files::isRegularFile).map(FindLeaks::shown).sorted().toList();
         } catch (IOException e) {
             AllTheLeaks.LOGGER.warn("Failed to list the heap dumps", e);
             return List.of();
@@ -296,15 +297,15 @@ public final class FindLeaks {
             }
         } catch (IOException | RuntimeException e) {
             AllTheLeaks.LOGGER.error("Failed to delete the heap dumps in {}", root, e);
-            say(ChatFormatting.RED, "Failed to delete the heap dumps: " + e);
+            say(ChatFormatting.RED, Messages.of("prune.failed", e));
             return;
         }
-        if (count == 0) say(ChatFormatting.GREEN, "There are no heap dumps to delete.");
-        else say(ChatFormatting.GREEN, "Deleted " + gb(before - after) + " of " + count + " heap dump(s), the reports are still in " + root);
-        if (after > 0) say(ChatFormatting.RED, gb(after) + " could not be deleted, see the log.");
+        if (count == 0) say(ChatFormatting.GREEN, Messages.of("prune.none"));
+        else say(ChatFormatting.GREEN, Messages.of("prune.done", gb(before - after), count, shown(root)));
+        if (after > 0) say(ChatFormatting.RED, Messages.of("prune.left", gb(after)));
     }
 
-    private void search(boolean force) {
+    private void search(boolean force, boolean withDominators) {
         Path dir = null;
         try {
             var root = root();
@@ -315,12 +316,11 @@ public final class FindLeaks {
             var run = newRun(root);
             var dumpDir = dumpDir(run);
             var dumpRoot = Files.createDirectories(dumpDir.getParent());
-            var needed = neededSpace(ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed());
+            var used = ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed();
+            var needed = neededSpace(used) + (withDominators ? used / 3 : 0);
             var free = Files.getFileStore(dumpRoot).getUsableSpace();
             if (free < needed) {
-                say(ChatFormatting.RED, "Not enough disk space in " + dumpRoot + ": up to " + gb(needed) + " are needed for a while, "
-                        + gb(free) + " are free." + (writesDumpTwice() ? " Java 22 and newer write the heap dump twice." : "")
-                        + " Set heapDumpDirectory in config/alltheleaks.json to a folder on another drive and restart the game.");
+                say(ChatFormatting.RED, Messages.of(writesDumpTwice() ? "disk.dump_twice" : "disk.dump", shown(dumpRoot), gb(needed), gb(free)));
                 return;
             }
 
@@ -333,23 +333,29 @@ public final class FindLeaks {
             var dump = dumpDir.resolve(keepDump ? KEPT_DUMP : DUMP);
             var index = dumpDir.resolve(keepDump ? KEPT_INDEX : INDEX);
             var report = dir.resolve(REPORT);
-            say(ChatFormatting.YELLOW, "Dumping the heap, the game FREEZES until it is done. This can take minutes on a slow disk.");
+            say(ChatFormatting.YELLOW, Messages.of("dumping"));
             Thread.sleep(1500); // let the message show up
 
             writeClassHistogram(dir.resolve(HISTOGRAM));
 
             var start = System.nanoTime();
             ManagementFactory.getPlatformMXBean(HotSpotDiagnosticMXBean.class).dumpHeap(dump.toString(), true);
-            say(ChatFormatting.YELLOW, "Heap dump of " + gb(Files.size(dump)) + " done in " + seconds(start)
-                    + ". You can keep playing while it is analysed.");
+            say(ChatFormatting.YELLOW, Messages.of("dumped", gb(Files.size(dump)), seconds(start)));
 
+            if (withDominators) {
+                // First, so that the report has them. It is also made without them
+                var memory = dominatorsMemory(Files.size(dump));
+                var freeMemory = freeMemory() >> 20;
+                if (freeMemory < memory) say(ChatFormatting.GOLD, Messages.of("dominators.skipped", memory, freeMemory));
+                else if (!dominate(dir, dump, index, dir.getFileName().toString(), memory)) HeapLeaks.delete(index);
+            }
             if (!report(dir, dump, index, report, info(LocalDate.now(ZoneOffset.UTC)), true, force)) return;
-            if (keepDump) say(ChatFormatting.GRAY, "The heap dump and its index were kept, they use " + gb(dumpSize(dir)) + " in " + dumpDir + ". Delete them with /atl prune_dumps");
+            if (keepDump) say(ChatFormatting.GRAY, Messages.of("dump_kept", gb(dumpSize(dir)), shown(dumpDir)));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (Exception e) {
             AllTheLeaks.LOGGER.error("Error while looking for leaks", e);
-            say(ChatFormatting.RED, "Failed to look for leaks: " + e);
+            say(ChatFormatting.RED, Messages.of("find_leaks.failed", e));
         } finally {
             try {
                 if (dir != null && !keepDump) deleteDumps(dir, DUMP, INDEX);
@@ -383,27 +389,25 @@ public final class FindLeaks {
             var needed = indexSpace(Files.size(dump));
             var free = Files.getFileStore(dumpDir).getUsableSpace();
             if (free < needed) {
-                say(ChatFormatting.RED, "Not enough disk space in " + dumpDir + ": up to " + gb(needed) + " are needed for the index, " + gb(free)
-                        + " are free. Set heapDumpDirectory in config/alltheleaks.json to a folder on another drive and restart the game.");
+                say(ChatFormatting.RED, Messages.of("disk.index", shown(dumpDir), gb(needed), gb(free)));
                 return;
             }
             //? if <=1.20.1 {
             /*bakeNames();
             *///?}
             Files.createDirectories(run);
-            say(ChatFormatting.YELLOW, "Analysing the heap dump of " + gb(Files.size(dump)) + ". You can keep playing meanwhile.");
+            say(ChatFormatting.YELLOW, Messages.of("process.start", gb(Files.size(dump))));
 
             // The modules and versions can only be those of this game
             var info = info(LocalDate.ofInstant(Files.getLastModifiedTime(dump).toInstant(), ZoneOffset.UTC));
             info.put("Processed later", "yes, the versions are of the game that processed it");
             if (!report(run, dump, index, run.resolve(REPORT), info, false, false)) return;
-            say(ChatFormatting.GRAY, "The index of the heap dump was kept in " + dumpDir + ". Delete it with /atl prune_dumps"
-                    + (Files.isSameFile(dumpDir, dump.getParent()) ? ", together with the heap dump" : ""));
+            say(ChatFormatting.GRAY, Messages.of(Files.isSameFile(dumpDir, dump.getParent()) ? "index_kept_with_dump" : "index_kept", shown(dumpDir)));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (Exception e) {
             AllTheLeaks.LOGGER.error("Error while processing {}", dump, e);
-            say(ChatFormatting.RED, "Failed to process the heap dump: " + e);
+            say(ChatFormatting.RED, Messages.of("process.failed", e));
         }
     }
 
@@ -424,12 +428,11 @@ public final class FindLeaks {
             for (var each : runs(root)) for (var dir : dumpDirs(each)) if (Files.isSameFile(dir, dump.getParent())) run = each;
             if (run == null) run = newRun(root);
             var size = Files.size(dump);
-            // 20 bytes for each object, the smallest ones take about 50 in the dump. It can't do with less, unlike the search for leaks
-            var heap = Math.max(1536, 800 + (size * 2 / 5 >> 20));
+            var heap = dominatorsMemory(size);
             var free = freeMemory() >> 20;
             if (free < heap) {
-                say(ChatFormatting.RED, "Not enough free memory: this heap dump needs " + heap + " MB, " + free + " MB are free. Close the game, take heapleaks-"
-                        + "<version>.jar out of META-INF/jarjar in the jar of AllTheLeaks and run: java -Xmx" + heap + "m -jar heapleaks-<version>.jar dominators \"" + dump + "\"");
+                say(ChatFormatting.RED, Messages.of("dominators.memory", heap, free,
+                        "java -Xmx" + heap + "m -jar heapleaks-<version>.jar dominators \"" + dump + "\""));
                 return;
             }
             var dumpDir = Files.createDirectories(dumpDir(run));
@@ -437,53 +440,62 @@ public final class FindLeaks {
             var needed = indexSpace(size) + size / 3;
             var usable = Files.getFileStore(dumpDir).getUsableSpace();
             if (usable < needed) {
-                say(ChatFormatting.RED, "Not enough disk space in " + dumpDir + ": up to " + gb(needed) + " are needed for the index, " + gb(usable)
-                        + " are free. Set heapDumpDirectory in config/alltheleaks.json to a folder on another drive and restart the game.");
+                say(ChatFormatting.RED, Messages.of("disk.index", shown(dumpDir), gb(needed), gb(usable)));
                 return;
             }
             //? if <=1.20.1 {
             /*bakeNames();
             *///?}
             Files.createDirectories(run);
-            say(ChatFormatting.YELLOW, "Looking for what uses the memory in the heap dump of " + gb(size) + ". It can take minutes, you can keep playing meanwhile.");
+            say(ChatFormatting.YELLOW, Messages.of("dominators.start", gb(size)));
 
-            var start = System.nanoTime();
-            var report = run.resolve(DOMINATORS);
             // Reports are shared, so nothing about where another heap dump is
             var name = Files.isSameFile(dumpDir, dump.getParent()) ? run.getFileName().toString()
                     : DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss").format(LocalDateTime.ofInstant(Files.getLastModifiedTime(dump).toInstant(), ZoneId.systemDefault()));
-            // The same dump again compares with the same one as before
-            var before = lastDominators;
-            if (before != null && before.dump.equals(dump)) before = before.before;
-            if (before != null && !Files.exists(before.data)) before = null;
-            var modules = run.resolve(MODULES);
-            Files.write(modules, modules());
-            int exit;
-            try {
-                var arguments = new ArrayList<>(List.of("dominators", dump.toString(), report.toString(), "--index", index.toString(),
-                        "--modules", modules.toString(), "--threads", threads(), "--name", name));
-                if (before != null) arguments.addAll(List.of("--previous", before.data.toString(), "--previous-name", before.name));
-                if (Files.exists(names())) arguments.addAll(List.of("--names", names().toString()));
-                exit = runAnalyzer(run, heap, run.resolve(DOMINATORS_LOG), arguments);
-            } finally {
-                Files.delete(modules);
-            }
-            if (exit != 0) {
-                say(ChatFormatting.RED, "The analysis failed, see " + run.resolve(DOMINATORS_LOG));
-                return;
-            }
-            // Only the one before, or the whole session would be kept
-            lastDominators = new Dominated(dump, name, report, run.resolve(DOMINATORS_DATA), before == null ? null : new Dominated(before.dump, before.name, before.report, before.data, null));
-            AllTheLeaks.LOGGER.info("Dominators: done in {}, wrote {}", seconds(start), report);
-            send(Component.literal("What uses the memory: ").withStyle(ChatFormatting.GREEN).append(fileLink(report)));
-            say(ChatFormatting.GRAY, "The index of the heap dump was kept in " + dumpDir + ". Delete it with /atl prune_dumps"
-                    + (Files.isSameFile(dumpDir, dump.getParent()) ? ", together with the heap dump" : ""));
+            if (!dominate(run, dump, index, name, heap)) return;
+            send(Messages.of("dominators.done", fileLink(run.resolve(DOMINATORS))).withStyle(ChatFormatting.GREEN));
+            say(ChatFormatting.GRAY, Messages.of(Files.isSameFile(dumpDir, dump.getParent()) ? "index_kept_with_dump" : "index_kept", shown(dumpDir)));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (Exception e) {
             AllTheLeaks.LOGGER.error("Error while looking for what uses the memory in {}", dump, e);
-            say(ChatFormatting.RED, "Failed to look for what uses the memory: " + e);
+            say(ChatFormatting.RED, Messages.of("dominators.failed", e));
         }
+    }
+
+    /** In MB. 20 bytes for each object, the smallest ones take about 50 in the dump. It can't do with less, unlike the search for leaks */
+    private static long dominatorsMemory(long dump) {
+        return Math.max(1536, 800 + (dump * 2 / 5 >> 20));
+    }
+
+    /** @return false when it failed */
+    private boolean dominate(Path run, Path dump, Path index, String name, long heap) throws IOException, InterruptedException {
+        var start = System.nanoTime();
+        var report = run.resolve(DOMINATORS);
+        // The same dump again compares with the same one as before
+        var before = lastDominators;
+        if (before != null && before.dump.equals(dump)) before = before.before;
+        if (before != null && !Files.exists(before.data)) before = null;
+        var modules = run.resolve(MODULES);
+        Files.write(modules, modules());
+        int exit;
+        try {
+            var arguments = new ArrayList<>(List.of("dominators", dump.toString(), report.toString(), "--index", index.toString(),
+                    "--modules", modules.toString(), "--threads", threads(), "--name", name));
+            if (before != null) arguments.addAll(List.of("--previous", before.data.toString(), "--previous-name", before.name));
+            if (Files.exists(names())) arguments.addAll(List.of("--names", names().toString()));
+            exit = runAnalyzer(run, heap, run.resolve(DOMINATORS_LOG), arguments);
+        } finally {
+            Files.delete(modules);
+        }
+        if (exit != 0) {
+            say(ChatFormatting.RED, Messages.of("analysis_failed", shown(run.resolve(DOMINATORS_LOG))));
+            return false;
+        }
+        // Only the one before, or the whole session would be kept
+        lastDominators = new Dominated(dump, name, report, run.resolve(DOMINATORS_DATA), before == null ? null : new Dominated(before.dump, before.name, before.report, before.data, null));
+        AllTheLeaks.LOGGER.info("Dominators: done in {}, wrote {}", seconds(start), report);
+        return true;
     }
 
     /**
@@ -497,7 +509,8 @@ public final class FindLeaks {
         var start = System.nanoTime();
         var exit = analyse(dir, dump, index, report, info, now);
         if (exit != 0) {
-            say(ChatFormatting.RED, "The analysis failed, see " + dir.resolve(LOG) + (now && keepDump ? ". Try again with /atl process_dump " + dump : ""));
+            say(ChatFormatting.RED, now && keepDump ? Messages.of("analysis_failed_retry", shown(dir.resolve(LOG)), shown(dump))
+                    : Messages.of("analysis_failed", shown(dir.resolve(LOG))));
             return false;
         }
         // Decoded like this it can't fail, the JVM can write its own warnings to it in another charset
@@ -505,7 +518,7 @@ public final class FindLeaks {
         log.lines().filter(line -> line.startsWith("FIX") || line.startsWith("LEAKED")).forEach(AllTheLeaks.LOGGER::info);
         AllTheLeaks.LOGGER.info("Find leaks: analysed in {}, wrote {}", seconds(start), report);
         if (log.lines().anyMatch(line -> line.startsWith("LEAKED 0 "))) {
-            say(ChatFormatting.GREEN, "Nothing that AllTheLeaks tracks had leaked in this heap dump. It can only tell when the game ran with AllTheLeaks.");
+            say(ChatFormatting.GREEN, Messages.of("nothing_leaked"));
             if (!always) return true;
         }
         upload(report);
@@ -521,13 +534,13 @@ public final class FindLeaks {
     /*private void bakeNames() {
         // The dev runs already have readable names
         if (AllTheLeaks.INDEV || Files.exists(names())) return;
-        say(ChatFormatting.YELLOW, "Downloading the names of Minecraft's fields, only needed once.");
+        say(ChatFormatting.YELLOW, Messages.of("names.start"));
         try {
             AllTheLeaks.LOGGER.info("Wrote {} names to {}", dev.uncandango.heapleaks.SrgNames.bake(names()), names());
         } catch (IOException e) {
             // Not worth stopping for, the report is only harder to read
             AllTheLeaks.LOGGER.warn("Failed to get the names of Minecraft's fields", e);
-            say(ChatFormatting.GOLD, "Failed to download them, fields of Minecraft show up as f_12345_. See the log.");
+            say(ChatFormatting.GOLD, Messages.of("names.failed"));
         }
     }
     *///?}
@@ -714,19 +727,23 @@ public final class FindLeaks {
             *///?} else {
             var click = new ClickEvent.OpenUrl(link);
             //?}
-            send(Component.literal("Report to share: ").withStyle(ChatFormatting.GREEN).append(Component.literal(link.toString())
-                    .withStyle(style -> style.withClickEvent(click).withColor(ChatFormatting.AQUA).withUnderlined(true))));
+            send(Messages.of("uploaded", Component.literal(link.toString())
+                    .withStyle(style -> style.withClickEvent(click).withColor(ChatFormatting.AQUA).withUnderlined(true))).withStyle(ChatFormatting.GREEN));
         } catch (IOException e) {
             AllTheLeaks.LOGGER.warn("Failed to upload the report", e);
-            send(Component.literal("The report could not be uploaded, see the log. Try again with /atl upload_report " + reportName(report.getParent())
-                    + " or share the file: ").withStyle(ChatFormatting.GOLD).append(fileLink(report)));
+            send(Messages.of("upload_failed", reportName(report.getParent()), fileLink(report)).withStyle(ChatFormatting.GOLD));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
     }
 
+    /** Shorter when it is in the folder of the game. The commands also take it like this */
+    private static String shown(Path path) {
+        return path.startsWith(AllTheLeaks.getGameDir()) ? AllTheLeaks.getGameDir().relativize(path).toString().replace('\\', '/') : path.toString();
+    }
+
     private Component fileLink(Path file) {
-        var text = Component.literal(file.toString());
+        var text = Component.literal(shown(file));
         // The file of a server is not on the computer of the player, and servers can't send links to files
         if (mainThread instanceof MinecraftServer) return text;
         //? if <=1.21.1 {
@@ -737,9 +754,9 @@ public final class FindLeaks {
         return text.withStyle(style -> style.withClickEvent(click).withColor(ChatFormatting.AQUA).withUnderlined(true));
     }
 
-    private void say(ChatFormatting color, String text) {
-        AllTheLeaks.LOGGER.info("Find leaks: {}", text);
-        send(Component.literal(text).withStyle(color));
+    private void say(ChatFormatting color, MutableComponent message) {
+        AllTheLeaks.LOGGER.info("Find leaks: {}", Messages.english(message));
+        send(message.withStyle(color));
     }
 
     private void send(Component message) {
@@ -780,7 +797,7 @@ public final class FindLeaks {
             size += bytes;
             if (bytes > 0) count++;
         }
-        if (count > 0) say(ChatFormatting.GOLD, count + " heap dump(s) of earlier runs use " + gb(size) + ". Delete them with /atl prune_dumps");
+        if (count > 0) say(ChatFormatting.GOLD, Messages.of("old_dumps", count, gb(size)));
     }
 
     private static List<Path> runs(Path root) throws IOException {

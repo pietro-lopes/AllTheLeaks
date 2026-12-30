@@ -1,5 +1,6 @@
 package dev.uncandango.alltheleaks.events;
 
+import dev.uncandango.alltheleaks.utils.Messages;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.config.ATLProperties;
 import dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor;
@@ -155,8 +156,8 @@ public class ModEvents {
     /*private static final ClickEvent LINK_TO_REPORT = new ClickEvent(ClickEvent.Action.OPEN_URL,
             "https://github.com/pietro-lopes/AllTheLeaks/issues/5");
     private static final HoverEvent HOVER_LINK = new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-            Component.literal("Click here").withStyle(ChatFormatting.GREEN));
-    private static final Component REPORT_TO_DEV = Component.literal("[report to developer]").withStyle(
+            Messages.of("dedupe.click").withStyle(ChatFormatting.GREEN));
+    private static final Component REPORT_TO_DEV = Messages.of("dedupe.link").withStyle(
             style -> style.withClickEvent(LINK_TO_REPORT).withHoverEvent(HOVER_LINK).withColor(ChatFormatting.GREEN));
 
     private static void reportIngameIngredientDedupeErrors() {
@@ -165,9 +166,7 @@ public class ModEvents {
             if (player != null) {
                 var count = ATLUnsupportedOperation.getUnreportedErrorCount();
                 if (count > 0) {
-                    var message = Component.translatable(
-                            "[AllTheLeaks] There are %s errors related to Ingredient Dedupe, check logs for more info and %s.",
-                            count, REPORT_TO_DEV).withStyle(ChatFormatting.RED);
+                    var message = Messages.of("dedupe.chat", count, REPORT_TO_DEV).withStyle(ChatFormatting.RED);
                     player.sendSystemMessage(message);
                 }
             }

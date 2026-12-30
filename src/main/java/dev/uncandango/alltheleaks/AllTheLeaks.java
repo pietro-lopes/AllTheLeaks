@@ -18,7 +18,12 @@ public class AllTheLeaks {
 	public static final String MOD_ID = "alltheleaks";
 	public static final Logger LOGGER = LoggerFactory.getLogger("AllTheLeaks");
 	public static final boolean INDEV = Boolean.getBoolean("alltheleaks.indev");
-	private static final Path LOCAL = FMLPaths.GAMEDIR.get().resolve("local").resolve(MOD_ID);
+	private static final Path GAME_DIR = FMLPaths.GAMEDIR.get().toAbsolutePath().normalize();
+	private static final Path LOCAL = GAME_DIR.resolve("local").resolve(MOD_ID);
+
+	public static Path getGameDir(){
+		return GAME_DIR;
+	}
 
 	public static Path getLocal(){
 		return LOCAL;

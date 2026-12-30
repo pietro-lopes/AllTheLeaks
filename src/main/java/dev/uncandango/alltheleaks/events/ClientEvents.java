@@ -1,5 +1,6 @@
 package dev.uncandango.alltheleaks.events;
 
+import dev.uncandango.alltheleaks.utils.Messages;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.commands.ATLCommands;
 import dev.uncandango.alltheleaks.config.ATLProperties;
@@ -171,8 +172,8 @@ public class ClientEvents {
                         ^///?} else {
                         SystemToast.SystemToastId.WORLD_ACCESS_FAILURE,
                         //?}
-                        Component.literal("[AllTheLeaks] Errors"),
-                        Component.translatable("%s errors was found due to Ingredient Dedupe feature", errors));
+                        Messages.of("dedupe.title"),
+                        Messages.of("dedupe.toast", errors));
             }
         }
     }

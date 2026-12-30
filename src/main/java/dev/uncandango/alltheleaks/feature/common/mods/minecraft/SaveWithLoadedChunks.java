@@ -1,6 +1,7 @@
 package dev.uncandango.alltheleaks.feature.common.mods.minecraft;
 
 import com.mojang.brigadier.Command;
+import dev.uncandango.alltheleaks.utils.Messages;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.annotation.Issue;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
@@ -166,11 +167,10 @@ public class SaveWithLoadedChunks {
                 throw new RuntimeException(e);
             }
         } else {
-            source.sendFailure(Component.literal("No AllTheLeaks file with chunk info was found on this save."));
+            source.sendFailure(Messages.of("chunks.none"));
             return 0;
         }
-        source.sendSuccess(() -> Component.translatable(
-                "Forceloaded %s chunks from backup. It will be unloaded when world is loaded again.", count.get()),
+        source.sendSuccess(() -> Messages.of("chunks.loaded", count.get()),
                 false);
         return Command.SINGLE_SUCCESS;
     }
@@ -295,7 +295,7 @@ public class SaveWithLoadedChunks {
             throw new RuntimeException(e);
         }
 
-        source.sendSuccess(() -> Component.literal("Backup with only loaded chunks saved at ./local/alltheleaks/"),
+        source.sendSuccess(() -> Messages.of("chunks.saved"),
                 true);
         return Command.SINGLE_SUCCESS;
     }

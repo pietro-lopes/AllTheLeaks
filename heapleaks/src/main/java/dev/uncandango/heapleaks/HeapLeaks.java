@@ -726,6 +726,7 @@ public class HeapLeaks {
         }
         rank();
         readClasses(false);
+        references = Files.size(dir.resolve("edges")) / 4;
         edges = Reader.random(dir.resolve("edges"));
         starts = Reader.random(dir.resolve("starts"));
         kinds = Reader.random(dir.resolve("kinds"));
@@ -1952,7 +1953,8 @@ public class HeapLeaks {
             if (names != null) x.readNames(names);
             if (modules != null) x.readModules(modules);
             if (mixins != null) x.readMixins(mixins);
-            x.index(threads);
+            // dominators may have made it already, and the queries load it
+            if (!Files.exists(dir.resolve("meta"))) x.index(threads);
             x.query(null, List.of(), true, 0, 60);
             x.query(null, List.of(), false, 0, 60);
             x.tryRetained(threads);

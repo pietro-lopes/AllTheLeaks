@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.datafixers.util.Pair;
+import dev.uncandango.alltheleaks.utils.Messages;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.config.ATLProperties;
 import dev.uncandango.alltheleaks.diag.common.mods.minecraft.DebugNativeImage;
@@ -142,7 +143,7 @@ public final class ATLCommands {
 
     private static int doModernFixThreadDump(CommandSourceStack source) {
         AllTheLeaks.LOGGER.error(ThreadDumper.obtainThreadDump());
-        source.sendSystemMessage(Component.literal("Thread dump done, check latest.log"));
+        source.sendSystemMessage(Messages.of("thread_dump"));
         return Command.SINGLE_SUCCESS;
     }
 
@@ -309,7 +310,7 @@ public final class ATLCommands {
             beIndex++;
         }
 
-        player.sendSystemMessage(Component.translatable("Placing %s block entities...", setBlocksQueue.size()));
+        player.sendSystemMessage(Messages.of("blocks.start", setBlocksQueue.size()));
 
         //? if forge {
         /*var gameBus = MinecraftForge.EVENT_BUS;
@@ -345,12 +346,12 @@ public final class ATLCommands {
                             player.createCommandSourceStack().withSuppressedOutput(), commandString);
                 }
                 if (setBlocksQueue.isEmpty()) {
-                    player.sendSystemMessage(Component.literal("Placing blocks finished!"));
+                    player.sendSystemMessage(Messages.of("blocks.done"));
                     gameBus.unregister(eventListener.getValue());
                 } else {
                     if (setBlocksQueue.size() < initialValue * (1 - (threshold / 10.0))) {
                         player.sendSystemMessage(
-                                Component.translatable("%s blocks remaining...", setBlocksQueue.size()));
+                                Messages.of("blocks.left", setBlocksQueue.size()));
                         threshold++;
                     }
                 }
@@ -370,7 +371,7 @@ public final class ATLCommands {
         var chunkPos = new ChunkPos(x, z);
         var dimension = level.dimension();
         DebugChunkLoading.addTrackingChunk(dimension, chunkPos);
-        source.sendSuccess(() -> Component.translatable("Starting to track events for chunk %s from dimension %s",
+        source.sendSuccess(() -> Messages.of("chunks.track",
                 Component.literal(chunkPos.toString()).withStyle(ChatFormatting.GREEN),
                 Component.literal(getId(dimension).toString()).withStyle(ChatFormatting.YELLOW)), true);
         return 1;
@@ -378,7 +379,7 @@ public final class ATLCommands {
 
     public static int clearTrackingChunks(CommandSourceStack source) {
         DebugChunkLoading.clearTrackingChunks();
-        source.sendSuccess(() -> Component.literal("Cleared tracking chunks, now tracking everything."), true);
+        source.sendSuccess(() -> Messages.of("chunks.clear"), true);
         return 1;
     }
     //?}
@@ -392,43 +393,47 @@ public final class ATLCommands {
     }
 
     private interface FindLeaksCommand {
-        int run(CommandSourceStack source, boolean keepDump, boolean confirmed, boolean force);
+        int run(CommandSourceStack source, boolean keepDump, boolean confirmed, boolean force, boolean dominators);
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> findLeaksOptions(LiteralArgumentBuilder<CommandSourceStack> command, FindLeaksCommand findLeaks, boolean force) {
-        return command.executes(cmd -> findLeaks.run(cmd.getSource(), true, false, force))
-                .then(Commands.literal("confirm")
-                        .executes(cmd -> findLeaks.run(cmd.getSource(), true, true, force)))
-                .then(Commands.literal("delete_dump")
-                        .executes(cmd -> findLeaks.run(cmd.getSource(), false, false, force))
-                        .then(Commands.literal("confirm")
-                                .executes(cmd -> findLeaks.run(cmd.getSource(), false, true, force))));
+        return findLeaksOptions(command, findLeaks, force, false)
+                .then(findLeaksOptions(Commands.literal("dominators"), findLeaks, force, true));
     }
 
-    private static int findLeaksOnClient(CommandSourceStack source, boolean keepDump, boolean confirmed, boolean force) {
+    private static LiteralArgumentBuilder<CommandSourceStack> findLeaksOptions(LiteralArgumentBuilder<CommandSourceStack> command, FindLeaksCommand findLeaks, boolean force, boolean dominators) {
+        return command.executes(cmd -> findLeaks.run(cmd.getSource(), true, false, force, dominators))
+                .then(Commands.literal("confirm")
+                        .executes(cmd -> findLeaks.run(cmd.getSource(), true, true, force, dominators)))
+                .then(Commands.literal("delete_dump")
+                        .executes(cmd -> findLeaks.run(cmd.getSource(), false, false, force, dominators))
+                        .then(Commands.literal("confirm")
+                                .executes(cmd -> findLeaks.run(cmd.getSource(), false, true, force, dominators))));
+    }
+
+    private static int findLeaksOnClient(CommandSourceStack source, boolean keepDump, boolean confirmed, boolean force, boolean dominators) {
         if (checkLeaking(source, true) == 0)
             return 0;
-        String risk = null;
+        Component risk = null;
         var server = Minecraft.getInstance().getSingleplayerServer();
         if (server == null) {
-            risk = "You are playing on a server. This checks your game, not the server. The heap dump freezes your game, and the server may disconnect you.";
+            risk = Messages.of("risk.other_server");
         } else if (server.getPlayerCount() > 1) {
-            risk = "Other players are in your world. The heap dump freezes your game, and may disconnect all of them.";
+            risk = Messages.of("risk.other_players");
         }
-        return FindLeaks.run(source, Minecraft.getInstance(), 0, keepDump, confirmed ? null : risk, force);
+        return FindLeaks.run(source, Minecraft.getInstance(), 0, keepDump, confirmed ? null : risk, force, dominators);
     }
 
-    private static int findLeaksOnServer(CommandSourceStack source, boolean keepDump, boolean confirmed, boolean force) {
+    private static int findLeaksOnServer(CommandSourceStack source, boolean keepDump, boolean confirmed, boolean force, boolean dominators) {
         if (checkLeaking(source, true) == 0)
             return 0;
         var server = source.getServer();
         var risk = server.getPlayerCount() == 0
                 ? null
-                : "Players online: " + server.getPlayerCount()
-                        + ". The heap dump freezes the server, and may disconnect all of them.";
+                : Messages.of("risk.players_online", server.getPlayerCount());
         return FindLeaks.run(source, server,
                 server instanceof DedicatedServer dedicated ? dedicated.getMaxTickLength() : 0,
-                keepDump, confirmed ? null : risk, force);
+                keepDump, confirmed ? null : risk, force, dominators);
     }
 
     public static int checkLeaking(CommandSourceStack source, boolean shouldRunGc) {
@@ -460,7 +465,7 @@ public final class ATLCommands {
             if (summaryMap.isEmpty()) {
                 return;
             }
-            lines.add(Component.translatable("%s:", baseClazz.getSimpleName()));
+            lines.add(Component.literal(baseClazz.getSimpleName() + ":"));
             summaryMap.forEach((innerClazz, count) -> {
                 var module = ATLProperties.get().verbose ? innerClazz.getModule() : null;
                 var clazzName = innerClazz.getSimpleName();
@@ -469,16 +474,16 @@ public final class ATLCommands {
                     clazzName = splitClazz[splitClazz.length - 1];
                 }
                 if (module != null) {
-                    lines.add(Component.translatable("- %s (%s): %s", clazzName, module.getName(), count));
+                    lines.add(Component.literal("- " + clazzName + " (" + module.getName() + "): " + count));
                 } else {
-                    lines.add(Component.translatable("- %s: %s", clazzName, count));
+                    lines.add(Component.literal("- " + clazzName + ": " + count));
                 }
             });
         });
         if (lines.isEmpty()) {
-            messageSink.accept(Component.literal("No leak was found so far...").withStyle(ChatFormatting.GREEN));
+            messageSink.accept(Messages.of("no_leak").withStyle(ChatFormatting.GREEN));
         } else {
-            messageSink.accept(Component.literal("Listing leaks...").withStyle(ChatFormatting.YELLOW));
+            messageSink.accept(Messages.of("listing_leaks").withStyle(ChatFormatting.YELLOW));
             lines.forEach(messageSink);
         }
         return Command.SINGLE_SUCCESS;
@@ -487,7 +492,7 @@ public final class ATLCommands {
     private static int clearNativeImages(CommandSourceStack source) {
         if (!ATLProperties.get().debugNativeImage) {
             source.sendFailure(
-                    Component.literal("DebugNativeImage is disabled, activate it at config/alltheleaks.json"));
+                    Messages.of("native_images.disabled"));
             return 0;
         }
         AtomicInteger counter = new AtomicInteger();
@@ -524,7 +529,7 @@ public final class ATLCommands {
                 v.clear();
             }
         });
-        source.sendSuccess(() -> Component.literal("Cleared " + counter.get() + " NativeImages"), true);
+        source.sendSuccess(() -> Messages.of("native_images.cleared", counter.get()), true);
         return 1;
     }
 
@@ -534,7 +539,7 @@ public final class ATLCommands {
             server.executeBlocking(() -> server.saveEverything(true, true, true));
         }
         if (!MemoryMonitor.runExplicitGc()) {
-            source.sendFailure(Component.literal("Explicit GC is disabled, remove arguments -XX:+DisableExplicitGC"));
+            source.sendFailure(Messages.of("gc_disabled"));
             return 0;
         }
         return Command.SINGLE_SUCCESS;

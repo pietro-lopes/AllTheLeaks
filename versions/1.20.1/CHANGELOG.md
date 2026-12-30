@@ -9,9 +9,11 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - `debugNativeImage` in the config tracks the images that are never closed, and `/atl clear_native_images` frees them and logs where they were created
 - `/atl process_dump` makes the report of a heap dump that has none, for example when the game was closed before `/atl find_leaks` was done. It takes the path of any `.hprof` file. After `/atl dominators` it makes a report that has both the leaks and the dominators of the same heap dump
 - `/atl dominators` shows what uses the memory of a heap dump, leaked or not: the biggest objects, and how much each mod and class keeps in memory. The next one in the same session compares with it, and `/atl find_leaks` adds the last one to its report. It also shows how much the leaked objects in that heap dump keep. It also works without the game: `java -Xmx6g -jar heapleaks-<version>.jar dominators <dump>`, with the jar from `META-INF/jarjar`
+- `/atl find_leaks dominators` finds the leaks and what uses the memory with one heap dump, and puts both into one report. It works with `force` and `delete_dump` too
 - `/atl find_leaks force` takes the heap dump and makes the report also when nothing leaked
 
 ### Changed
+- The messages in chat can be translated, and there is a Brazilian Portuguese translation. Files are shown relative to the game folder
 - The explicit garbage collection also gives unused memory back to Windows
 - `/atl find_leaks` blames fewer and more exact references, looks for what holds servers first, then players, levels and chunks. It shows why an entity was removed, and blames what still holds it instead of the entity
 - `/atl find_leaks` shows how much memory the leaked objects keep, in total and for each leaked class. Nothing is counted twice
