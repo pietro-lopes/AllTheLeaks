@@ -4,6 +4,8 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 
 ## [Unreleased]
 
+## 2.2.0
+
 ### Added
 - The debug screen shows the memory that the game uses in the OS, on Windows and without BetterF3
 - `debugNativeImage` in the config tracks the images that are never closed, and `/atl clear_native_images` frees them and logs where they were created
