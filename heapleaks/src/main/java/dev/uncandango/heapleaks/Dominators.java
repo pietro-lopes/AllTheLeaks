@@ -740,10 +740,9 @@ final class Dominators {
             row[1] += e.getValue();
         }
         var old = before.get(LEAKED);
-        out.println("## Leaked objects\n");
+        out.println("## Leaked objects" + HeapLeaks.hover("Nothing is counted twice, one that is held by another only counts for itself. What several of them share is left out.") + "\n");
         out.println("**" + HeapLeaks.plural(leakedCount, "leaked object") + (leakedCount == 1 ? " keeps" : " keep") + " at least " + HeapLeaks.size(leakedBytes) + " in memory, " + share(leakedBytes) + " of all**"
-                + (old == null ? "" : ", " + (leakedBytes == old[0] ? "no change" : HeapLeaks.sizeChange(leakedBytes - old[0])) + " since the heap dump before") + ". "
-                + "Nothing is counted twice, one that is held by another only counts for itself. What several of them share is left out.\n");
+                + (old == null ? "" : ", " + (leakedBytes == old[0] ? "no change" : HeapLeaks.sizeChange(leakedBytes - old[0])) + " since the heap dump before") + ".\n");
         out.println("| Count | Keeps in memory (at least) | Share | Class |\n| ---: | ---: | ---: | --- |");
         rows.entrySet().stream().sorted(Comparator.comparingLong(e -> -e.getValue()[1])).forEach(e -> out.println("| " + String.format(Locale.ROOT, "%,d", e.getValue()[0]) + " | " + HeapLeaks.size(e.getValue()[1])
                 + " | " + share(e.getValue()[1]) + " | " + HeapLeaks.code(HeapLeaks.readable(e.getKey())) + " |"));
@@ -769,12 +768,12 @@ final class Dominators {
         if (!modpack.isEmpty()) out.println("Modpack: " + HeapLeaks.cell(String.join(" ", modpack).strip()) + "\n");
         var old = before.get(TOTAL);
         out.println("**" + HeapLeaks.size(total) + "**" + (old == null ? "" : " (" + (total == old[0] ? "no change" : HeapLeaks.sizeChange(total - old[0])) + ")") + " in " + HeapLeaks.plural(reached - 1, "object and class", "objects and classes") + ", and " + HeapLeaks.size(garbage)
-                + " of garbage that nothing holds. From the heap dump " + HeapLeaks.code(name) + (old == null ? "" : ", compared with " + HeapLeaks.code(beforeName)) + ".\n");
-        out.println("What an object keeps in memory is what would be free without it. Something that two objects hold counts for neither of them, only for "
-                + "what holds both, so each number is the least it can be. The sizes are calculated, a heap dump does not have the exact ones.\n");
+                + " of garbage that nothing holds. From the heap dump " + HeapLeaks.code(name) + (old == null ? "" : ", compared with " + HeapLeaks.code(beforeName)) + "."
+                + HeapLeaks.hover("What an object keeps in memory is what would be free without it. Something that two objects hold counts for neither of them, only for "
+                + "what holds both, so each number is the least it can be. The sizes are calculated, a heap dump does not have the exact ones.") + "\n");
         if (object >= 0) {
-            out.println("## What holds " + HeapLeaks.code(text(object)) + "\n");
-            out.println("Each line would free all the ones below it.\n\n```text");
+            out.println("## What holds " + HeapLeaks.code(text(object)) + HeapLeaks.hover("Each line would free all the ones below it.") + "\n");
+            out.println("```text");
             var up = new ArrayList<Integer>();
             var parents = HeapLeaks.Reader.random(file(PARENTS));
             for (int i = object; i != root; i = parents.i4(4L * i)) up.add(i);
@@ -789,11 +788,11 @@ final class Dominators {
             out.println("```\n");
         }
         if (object < 0) leaked(out);
-        out.println(object >= 0 ? "## What it keeps in memory\n" : "## The biggest objects\n");
-        out.println("What is further to the right is held by the line above it. Without a field name in front of it, it is held in more than one way. "
-                + "A number such as (x1,234) is how many objects of a class share a line, each of them is too small for its own.\n");
-        if (!before.isEmpty()) out.println("The change is of what has the same name: a static field, or a field of an object with a name. New is what was not there before, or below "
-                + String.format(Locale.ROOT, "%.1f MB", bigLeast / 1e6) + ". What is in lists, maps and arrays has no name that stays the same.\n");
+        out.println((object >= 0 ? "## What it keeps in memory" : "## The biggest objects")
+                + HeapLeaks.hover("What is further to the right is held by the line above it. Without a field name in front of it, it is held in more than one way. "
+                + "A number such as (x1,234) is how many objects of a class share a line, each of them is too small for its own.") + "\n");
+        if (!before.isEmpty()) out.println("With the changes since " + HeapLeaks.code(beforeName) + "." + HeapLeaks.hover("The change is of what has the same name: a static field, or a field of an object with a name. New is what was not there before, or below "
+                + String.format(Locale.ROOT, "%.1f MB", bigLeast / 1e6) + ". What is in lists, maps and arrays has no name that stays the same.") + "\n");
         var top = lines(object >= 0 ? object : root, object >= 0 ? retained(object) : total);
         if (object < 0) data(out, top, name);
         out.println("<details open>\n<summary>The tree</summary>\n\n```text");
@@ -814,8 +813,8 @@ final class Dominators {
                     out.println("\n</details>\n");
                 }
             }
-            out.println("## By " + (x.modules.isEmpty() ? "package" : "mod") + "\n");
-            out.println("With all that its objects and static fields hold, also objects of other mods. So the rows overlap, and do not add up to the total.\n");
+            out.println("## By " + (x.modules.isEmpty() ? "package" : "mod")
+                    + HeapLeaks.hover("With all that its objects and static fields hold, also objects of other mods. So the rows overlap, and do not add up to the total.") + "\n");
             table(out, x.modules.isEmpty() ? "Package" : "Mod or package", byOwner, ROWS, MODS);
             out.println("## By class\n");
             table(out, "Class", byClass, ROWS, CLASSES);

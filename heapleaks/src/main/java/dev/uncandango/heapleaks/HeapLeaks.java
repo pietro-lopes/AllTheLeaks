@@ -1785,7 +1785,7 @@ public class HeapLeaks {
             info.put("Modpack", cell(String.join(" ", modpack).strip()));
             info.putAll(rest);
         }
-        out.println("# AllTheLeaks report\n");
+        out.println("# AllTheLeaks Report\n");
         if (!info.isEmpty()) {
             out.println("| " + String.join(" | ", info.keySet()) + " |");
             out.println("|" + " --- |".repeat(info.size()));
@@ -1816,13 +1816,10 @@ public class HeapLeaks {
         if (leaked > 0) {
             out.println("## What leaked\n");
             boolean sizes = retained >= 0;
-            out.println(sizes ? "| Count | Keeps in memory (at least) | Class | Objects |\n| ---: | ---: | --- | --- |" : "| Count | Class | Objects |\n| ---: | --- | --- |");
+            out.println(sizes ? "| Count | Keeps in memory (at least)" + hover("Nothing is counted twice: what a level holds through a leaked chunk is only in the row of the chunk.") + " | Class | Objects |\n| ---: | ---: | --- | --- |" : "| Count | Class | Objects |\n| ---: | --- | --- |");
             leakedCount.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
                     .forEach(e -> out.println("| " + e.getValue() + " | " + (sizes ? size(retainedBy.get(e.getKey())) + " | " : "") + code(readable(e.getKey())) + " | " + ids(leakedIds.get(e.getKey())) + " |"));
             out.println();
-            if (sizes) {
-                out.println("Nothing is counted twice: what a level holds through a leaked chunk is only in the row of the chunk.\n");
-            }
         }
         if (!fixList.isEmpty()) {
             out.println("## Suspects\n");
@@ -1842,6 +1839,11 @@ public class HeapLeaks {
         if (dominators != null && Files.exists(dominators)) Dominators.include(out, dominators);
         if (histogram != null && Files.exists(histogram)) writeHistogram(out, Files.readAllLines(histogram),
                 previous != null && Files.exists(previous) ? Files.readAllLines(previous) : null, previous == null ? "" : previous.toAbsolutePath().getParent().getFileName().toString());
+    }
+
+    /** A mark that shows an explanation when the mouse is over it, on the web page of the reports. It has a space in front */
+    static String hover(String text) {
+        return " <abbr title=\"" + text.replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;") + "\">\u24d8</abbr>";
     }
 
     static final int TOP_GROWTH = 20, TOP_RETAINED = 20;
@@ -1914,10 +1916,10 @@ public class HeapLeaks {
             }
         }
         int top = Math.min(TOP_CLASSES, rows.size());
-        out.println("### Top " + top + " classes by memory\n");
+        out.println("### Top " + top + " classes by memory" + hover("The size is only of the objects themselves, not of what they hold."
+                + (old.isEmpty() ? "" : " The changes are since " + compared + ".")) + "\n");
         out.println("<details>\n<summary>Of " + String.format(Locale.ROOT, "%,d", rows.stream().mapToInt(Row::classes).sum()) + " classes, which use " + size(bytes)
                 + change + " with " + plural(instances, "instance") + "</summary>\n");
-        out.println("The size is only of the objects themselves, not of what they hold." + (old.isEmpty() ? "" : " The changes are since " + code(compared) + ".") + "\n");
         histogramTable(out, rows.subList(0, top), old);
     }
 
