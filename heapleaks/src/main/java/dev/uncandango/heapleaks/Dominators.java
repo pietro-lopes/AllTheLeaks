@@ -581,8 +581,8 @@ final class Dominators {
 
     private String text(int node) throws IOException {
         if (node == root) return "everything";
-        if (node >= n) return "class " + HeapLeaks.readable(HeapLeaks.simple(x.className(x.classList.get(node - n).id)));
-        return HeapLeaks.readable(HeapLeaks.simple(kindName(kind(node)))) + " " + x.id(node);
+        if (node >= n) return "class " + HeapLeaks.simple(HeapLeaks.readable(x.className(x.classList.get(node - n).id)));
+        return HeapLeaks.simple(HeapLeaks.readable(kindName(kind(node)))) + " " + x.id(node);
     }
     private String ownerOf(int node) throws IOException {
         var owner = node == root ? "" : owner(node < n ? kindName(kind(node)) : x.className(x.classList.get(node - n).id));
@@ -594,7 +594,7 @@ final class Dominators {
         row(out, line.retained, change(line.node, line.retained), deep, (via.isEmpty() ? "" : via + " = ") + text(line.node) + ownerOf(line.node));
         // one that is nearly all of what is above it does not need another step to the right
         for (var below : line.below) print(out, below, line.node, line.below.size() == 1 && below.retained >= line.retained * 0.9 ? deep : deep + 1);
-        groups(line).forEach(e -> row(out, e.getValue()[1], "", deep + 1, (e.getKey() < 0 ? "classes" : HeapLeaks.readable(HeapLeaks.simple(kindName(e.getKey())))) + String.format(Locale.ROOT, " (x%,d)", e.getValue()[0])));
+        groups(line).forEach(e -> row(out, e.getValue()[1], "", deep + 1, (e.getKey() < 0 ? "classes" : HeapLeaks.simple(HeapLeaks.readable(kindName(e.getKey())))) + String.format(Locale.ROOT, " (x%,d)", e.getValue()[0])));
     }
     /** The ones without a line that are worth one */
     private List<Map.Entry<Integer, long[]>> groups(Line line) {
