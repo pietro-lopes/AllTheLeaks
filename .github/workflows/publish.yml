@@ -15,7 +15,7 @@ on:
         description: Part of the mod version to raise, none publishes the current version again
         type: choice
         required: true
-        default: patch
+        default: minor
         options:
           - patch
           - minor
