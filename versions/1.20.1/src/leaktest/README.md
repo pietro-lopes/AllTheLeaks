@@ -2,7 +2,7 @@
 
 A dev-only mod that plays through a modpack so that `/atl find_leaks` has something to find. It visits every dimension,
 summons every entity, places every block that has a block entity and opens its menu, opens every recipe category of JEI,
-leaves the world, joins again and runs `/atl find_leaks delete_dump`. It is not part of the released AllTheLeaks jar.
+leaves the world, joins again, teleports far away a few times and runs `/atl find_leaks delete_dump`. It is not part of the released AllTheLeaks jar.
 
 It only touches the world it created itself, `atl-leaktest`, which it recognises by a marker file.
 

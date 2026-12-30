@@ -2,7 +2,7 @@
 
 A dev-only mod that plays through a modpack so that `/atl find_leaks` has something to find. It visits every dimension,
 summons every entity, places every block that has a block entity and opens its menu, opens every recipe category of JEI,
-leaves the world, joins again and runs `/atl find_leaks delete_dump`. It is not part of the released AllTheLeaks jar.
+leaves the world, joins again, teleports far away a few times, lets a second player join and leave, and runs `/atl find_leaks delete_dump`. It is not part of the released AllTheLeaks jar.
 
 It only touches the world it created itself, `atl-leaktest`, which it recognises by a marker file.
 
@@ -21,6 +21,9 @@ It only touches the world it created itself, `atl-leaktest`, which it recognises
 The same works from outside, also at the title screen: write the steps to `atltest.txt` in the game directory, one on each
 line. `run`, `skip` and `abort` are steps too, the others are in `LeakTest#run`. For example `blocks 0-300 ae2:.*` tests
 the first 300 blocks without those of AE2.
+
+`bot join` and `bot leave` add and remove a second player. `trigger jei` and `trigger presencefootsteps` do what needs
+special input in those mods. `hud off` and `hud on` do the same as F1.
 
 What it does is in the log, search for `AtlLeakTest`.
 

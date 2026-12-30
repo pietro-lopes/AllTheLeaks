@@ -114,12 +114,14 @@ public class LeakTest {
             joined
             """ + TOLERANT + """
             wait 200
+            s gamemode creative @a
             tp minecraft:overworld
             bypass
             """ + "s gamerule " + MOB_SPAWNING + " false\n" + """
             inventory
             wait 40
             close
+            check
             """;
     private static final String PASSES = """
             tour
@@ -135,8 +137,25 @@ public class LeakTest {
             """;
     private static final String SCOUT_PASSES = PASSES.replace("tour", "scout tour").replace("entities",
             "scout entities").replace("blocks", "scout blocks").replace("recipes", "scout recipes") + "scouted\n";
+    // Another player that joins and leaves. Last, a new local player can replace what still holds the other one
+    //? if 1.21.1 {
+    /*private static final String REMOTE_PLAYER = """
+            bot join
+            wait 100
+            bot leave
+            wait 100
+            """;
+    *///?} else {
+    private static final String REMOTE_PLAYER = "";
+    //?}
+    // Further than the chunks that the client keeps, so it leaves all of them behind in the same level.
+    // They are only replaced once the new chunks are generated. More than once, so what grows each time stands out
+    private static final String TELEPORT = """
+            s execute as @a at @s run tp @s ~1000 ~ ~
+            wait 600
+            """.repeat(3) + "wait 600\n";
     // The player leaves and joins again before the search, what is replaced by then is not a leak
-    private static final String SEARCH = REJOIN + "c atl find_leaks delete_dump\n";
+    private static final String SEARCH = REJOIN + "check\n" + TELEPORT + REMOTE_PLAYER + "c atl find_leaks delete_dump\n";
 
     private static final ArrayDeque<String> STEPS = new ArrayDeque<>();
     private static int ticks;
@@ -296,6 +315,8 @@ public class LeakTest {
         var lines = Files.readAllLines(STEPS_FILE).stream().map(String::trim).filter(line -> !line.isEmpty()).toList();
         boolean busy = !STEPS.isEmpty() || pass != null;
         if (lines.equals(List.of("abort"))) {
+            // Not a crash, so what was tested is not skipped the next time
+            Progress.forgetCurrent();
             stop("by file");
         } else if (lines.equals(List.of("skip"))) {
             endPass();
@@ -550,6 +571,21 @@ public class LeakTest {
                 NeoForgeConfig.SERVER.removeErroringBlockEntities.set(true);
             }
             *///?}
+            // An earlier run can leave the world or the game in a state in which the passes do less than they should
+            case "check" -> {
+                var problems = new ArrayList<String>();
+                if (!minecraft.player.isCreative())
+                    problems.add("the player is not in creative");
+                if (!minecraft.player.isAlive())
+                    problems.add("the player is dead");
+                if (minecraft.options.hideGui)
+                    problems.add("the HUD is hidden");
+                if (minecraft.options.renderDistance().get() < 8)
+                    problems.add("the render distance is " + minecraft.options.renderDistance().get());
+                if (!problems.isEmpty())
+                    throw new IllegalStateException("The test would not be valid: " + String.join(", ", problems));
+                log("CHECK passed");
+            }
             case "inventory" -> minecraft.setScreen(new InventoryScreen(minecraft.player));
             case "close" -> {
                 minecraft.player.closeContainer();
@@ -597,6 +633,18 @@ public class LeakTest {
                 if (scouting)
                     STEPS.addFirst("passed " + line);
             }
+            //? if 1.21.1 {
+            /*case "bot" -> {
+                if (argument.equals("join"))
+                    ModTriggers.botJoin();
+                else
+                    ModTriggers.botLeave();
+            }
+            case "trigger" -> ModTriggers.trigger(argument);
+            // Same as F1
+            case "hud" -> minecraft.options.hideGui = argument.equals("off");
+            *///?}
+            case "distance" -> minecraft.options.renderDistance().set(Integer.parseInt(argument));
             case "hold" -> held = minecraft.level;
             case "release" -> held = null;
             case "stop" -> minecraft.stop();

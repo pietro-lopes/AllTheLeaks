@@ -40,7 +40,9 @@
     "minVersion": "0.5.0"
   },
   "client": [
+    "main.ClientChunkCacheMixin",
     "main.ClientChunkCacheUnloadMixin",
+    "main.ClientLevelMixin",
     "main.ItemSpecialRendererBaseMixin",
     "main.ItemStackBlockEntityRendererBaseMixin",
     "main.MinecraftMixin",

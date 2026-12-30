@@ -5,7 +5,7 @@ import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import net.neoforged.neoforge.common.NeoForge;
 import waves.client.ClientEventHandler;
 
-@Issue(modId = "waves", versionRange = "[1.6.1,)", description = "Clears `ClientEventHandler#WAVE_PARTICLE_HANDLER` on client level update")
+@Issue(modId = "waves", versionRange = "[1.6,)", description = "Clears `ClientEventHandler#WAVE_PARTICLE_HANDLER` on client level update")
 public class UntrackedIssue001 {
     public UntrackedIssue001() {
         var gameBus = NeoForge.EVENT_BUS;

@@ -153,6 +153,10 @@ val leaktestSourceSet = sourceSets.create("leaktest") {
 }
 val leakTest = hasProperty("leakTest")
 
+// Loads only these mods in the dev runs, for a quick test of a few: -PonlyMods=<slug>,<slug>. They come from instanceMods,
+// lockedMods and namedMods, the mods that they need have to be listed too
+val onlyMods = (findProperty("onlyMods") as String?)?.split(",")?.map { it.trim() }
+
 neoForge {
     version = neoVersion
     addModdingDependenciesTo(leaktestSourceSet)
@@ -188,7 +192,8 @@ neoForge {
             jvmArgument("-XX:+DisableExplicitGC")
             if (type.get().startsWith("client")) {
                 programArguments.addAll("--width", "1920", "--height", "1080")
-                gameDirectory = file("runs/client")
+                // A few mods can't open the worlds of the other runs, so those have their own folder
+                gameDirectory = file(if (onlyMods == null) "runs/client" else "runs/client-few")
                 systemProperty("alltheleaks.indev", "true")
                 systemProperty("mixin.debug.export", "true")
                 jvmArguments.addAll(
@@ -226,7 +231,7 @@ val emiServerRuntimeOnly: Configuration = configurations.getByName("emiServerRun
 
 // Which mods the dev runs load, set with -PdevMods=<mode> or in gradle.properties:
 //   minimal  - only this mod and the libraries it needs
-//   instance - the mods of instanceMods and lockedMods
+//   instance - the mods of instanceMods and lockedMods, or the ones in onlyMods
 val devMods = findProperty("devMods") as String? ?: "instance"
 require(devMods in listOf("minimal", "instance")) { "Unknown devMods \"$devMods\", use minimal or instance" }
 
@@ -266,6 +271,7 @@ val instanceMods = listOf(
     "biolith-852512",
     "blockui-522992",
     "blueprint-382216",
+    "book-of-dragons-1413424",
     "bosses-of-mass-destruction-forge-941573",
     "brandons-core-231382",
     "building-gadgets-298187",
@@ -285,6 +291,8 @@ val instanceMods = listOf(
     "crafting-tweaks-233071",
     "crash-utilities-371813",
     "create-328085",
+    "create-aeronautics-676721",
+    "createloconautics-1793084",
     "creativecore-257814",
     "cult-of-azazel-1571005",
     "cupboard-326652",
@@ -292,6 +300,7 @@ val instanceMods = listOf(
     "curios-continuation-1037991",
     "cyclops-core-232758",
     "datapack-anvil-432817",
+    "diorama-1748961",
     "dmr-975216",
     "doggy-talents-next-694492",
     "domum-ornamentum-527361",
@@ -310,6 +319,7 @@ val instanceMods = listOf(
     "ex-pattern-provider-892005",
     "extreme-reactors-250277",
     "fastworkbench-288885",
+    "fauna-engine-1766276",
     "ferritecore-429235",
     "findme-291936",
     "flux-networks-248020",
@@ -379,6 +389,7 @@ val instanceMods = listOf(
     "playeranimator-658587",
     "pneumaticcraft-repressurized-281849",
     "potionsmaster-356801",
+    "presence-footsteps-neoforge-1390302",
     "prickle-1023259",
     "primal-magick-545271",
     "productivebees-377897",
@@ -429,9 +440,17 @@ val instanceMods = listOf(
     "vortylib-1578928",
     "weavers-paradise-1334789",
     "what-are-they-up-to-945479",
+    "xaeros-minimap-263420",
     "xycraft-653786",
     "zerocore-247921",
     "zeta-968868",
+)
+
+// Mods that are only loaded when onlyMods names them. Accessories can't be loaded together with all the others
+val namedMods = listOf(
+    "accessories-938917",
+    "accessories-compat-layer-1315611",
+    "lithium-360438",
 )
 
 // Mods that stay on one version, "<slug>-<project id>" to file id
@@ -458,7 +477,16 @@ val newestMods = extra["newestMods"] as (Collection<String>, String, Int) -> Map
 
 // "<slug>-<project id>" to file id. Lazy, so a plain build does not ask CurseForge
 val devRunMods: Map<String, String> by lazy {
-    if (devMods == "instance") newestMods(instanceMods, minecraftVersion, 6) + lockedMods else emptyMap()
+    if (devMods == "minimal") {
+        emptyMap()
+    } else if (onlyMods == null) {
+        newestMods(instanceMods, minecraftVersion, 6) + lockedMods
+    } else {
+        val all = newestMods(instanceMods + namedMods, minecraftVersion, 6) + lockedMods
+        val unknown = onlyMods - all.keys.map { it.substringBeforeLast("-") }.toSet()
+        require(unknown.isEmpty()) { "Unknown onlyMods: $unknown" }
+        all.filterKeys { it.substringBeforeLast("-") in onlyMods }
+    }
 }
 
 // Jars that are only published inside another mod. Missing ones are copied to the "libs" folder when Gradle syncs

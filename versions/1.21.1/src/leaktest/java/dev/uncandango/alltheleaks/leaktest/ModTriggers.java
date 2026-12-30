@@ -1,0 +1,154 @@
+package dev.uncandango.alltheleaks.leaktest;
+
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import io.wispforest.accessories.api.AccessoriesCapability;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.network.registration.NetworkRegistry;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Proxy;
+import java.util.UUID;
+
+/** What the passes of {@link LeakTest} can't do by themselves: a second player, and leaks that need special input */
+final class ModTriggers {
+    private static final String BOT = "AtlBot";
+    private static final CommonListenerCookie COOKIE = CommonListenerCookie.createInitial(
+            new GameProfile(UUIDUtil.createOfflinePlayerUUID(BOT), BOT), false);
+
+    private ModTriggers() {
+    }
+
+    /** A player without a client, the same as in game tests. The client sees it as any other remote player */
+    static void botJoin() {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.execute(() -> {
+            var host = server.getPlayerList().getPlayers().getFirst();
+            var bot = new ServerPlayer(server, host.serverLevel(), COOKIE.gameProfile(), COOKIE.clientInformation());
+            var connection = new Connection(PacketFlow.SERVERBOUND);
+            new EmbeddedChannel(connection);
+            // Without it, a mod that sends its own packets during the login stops it
+            NetworkRegistry.configureMockConnection(connection);
+            server.getPlayerList().placeNewPlayer(connection, bot, COOKIE);
+            bot.teleportTo(host.getX() + 2, host.getY(), host.getZ() + 2);
+            LeakTest.log("BOT joined");
+            guarded("diorama", () -> {
+                // What its client sends when it has the mod
+                var listening = Class.forName("dev.diorama.share.OperatorWaypoints").getDeclaredMethod("listening",
+                        ServerPlayer.class);
+                listening.setAccessible(true);
+                listening.invoke(null, bot);
+            });
+            guarded("sophisticatedbackpacks", () -> {
+                if (!ModList.get().isLoaded("accessories"))
+                    return;
+                var backpack = new ItemStack(BuiltInRegistries.ITEM.get(
+                        ResourceLocation.parse("sophisticatedbackpacks:backpack")));
+                // Nothing happens when it still wears the one of an earlier run
+                AccessoriesCapability.get(bot).attemptToEquipAccessory(backpack);
+                var worn = AccessoriesCapability.get(bot).getAllEquipped();
+                LeakTest.log("worn accessories " + worn.size());
+                for (var entry : worn) {
+                    // Only a backpack that was used before is cached
+                    setStorageId(entry.stack());
+                    Class.forName("net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.BackpackWrapper").getMethod(
+                            "fromStack", ItemStack.class).invoke(null, entry.stack());
+                }
+            });
+        });
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void setStorageId(ItemStack stack) {
+        var type = (DataComponentType<UUID>) BuiltInRegistries.DATA_COMPONENT_TYPE.getOrThrow(ResourceKey.create(
+                Registries.DATA_COMPONENT_TYPE, ResourceLocation.parse("sophisticatedcore:storage_uuid")));
+        stack.set(type, UUID.randomUUID());
+    }
+
+    static void botLeave() {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.execute(() -> {
+            var bot = server.getPlayerList().getPlayerByName(BOT);
+            if (bot == null) {
+                LeakTest.log("BOT IS MISSING");
+                return;
+            }
+            server.getPlayerList().remove(bot);
+            LeakTest.log("BOT left");
+        });
+    }
+
+    static void trigger(String modId) {
+        guarded(modId, switch (modId) {
+            // Set while the key to pause the recipe cycling is held in a screen
+            case "jei" -> () -> {
+                var runtime = Class.forName("mezz.jei.common.Internal").getMethod("getJeiRuntime").invoke(null);
+                var controller = get(get(get(runtime, "guiRuntime"), "bookmarkOverlay"), "previewTooltipController");
+                field(controller, "lastScreen").set(controller, new InventoryScreen(Minecraft.getInstance().player));
+            };
+            // A step sound with a delay, which some blocks have
+            case "presencefootsteps" -> () -> {
+                var mod = Class.forName("eu.ha3.presencefootsteps.PresenceFootsteps").getMethod("getInstance").invoke(
+                        null);
+                var player = get(get(get(get(mod, "engine"), "isolator"), "acoustics"), "soundPlayer");
+                var optionsClass = Class.forName("eu.ha3.presencefootsteps.sound.Options");
+                var options = Proxy.newProxyInstance(optionsClass.getClassLoader(), new Class<?>[]{optionsClass},
+                        (proxy, method, args) -> switch (method.getName()) {
+                            case "containsKey" -> ((String) args[0]).startsWith("delay_");
+                            case "get" -> args[0].equals("delay_max") ? 200F : 100F;
+                            case "getOrDefault" -> args[1];
+                            default -> null;
+                        });
+                player.getClass().getMethod("playSound", LivingEntity.class, String.class, float.class, float.class,
+                        optionsClass).invoke(player, Minecraft.getInstance().player, "block.stone.step", 0F, 1F,
+                                options);
+            };
+            default -> throw new IllegalArgumentException("no trigger for " + modId);
+        });
+    }
+
+    private interface Trigger {
+        void run() throws ReflectiveOperationException;
+    }
+
+    private static void guarded(String modId, Trigger trigger) {
+        if (!ModList.get().isLoaded(modId))
+            return;
+        try {
+            trigger.run();
+            LeakTest.log("TRIGGERED " + modId);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LeakTest.logError("FAILED trigger " + modId, e);
+        }
+    }
+
+    private static Object get(Object object, String name) throws ReflectiveOperationException {
+        return field(object, name).get(object);
+    }
+
+    private static Field field(Object object, String name) throws NoSuchFieldException {
+        for (Class<?> clazz = object.getClass(); clazz != null; clazz = clazz.getSuperclass()) {
+            for (var field : clazz.getDeclaredFields()) {
+                if (field.getName().equals(name)) {
+                    field.setAccessible(true);
+                    return field;
+                }
+            }
+        }
+        throw new NoSuchFieldException(object.getClass() + " " + name);
+    }
+}

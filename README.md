@@ -53,4 +53,5 @@ The dev runs load the newest CurseForge version of the mods in `instanceMods`, a
 the pinned version of the ones in `lockedMods`, both in the build script of each version.
 This needs a key from https://console.curseforge.com, set as `curseForgeApiKey=<key>`
 in the `gradle.properties` of your user folder (`~/.gradle/`), never in this repository.
-Add `-PdevMods=minimal` to run without those mods and without a key.
+Add `-PdevMods=minimal` to run without those mods and without a key. On 1.21.1, `-PonlyMods=jei,mezzconfig` loads
+only the mods with these slugs, for a quick test. List the mods they need too.
