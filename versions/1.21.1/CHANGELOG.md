@@ -8,7 +8,7 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Client chunks that are left behind by a teleport or a lower render distance are tracked too, their leaks were never shown
 - Client chunks and block entities left behind by a teleport or a lower render distance, held by Minecraft, NeoForge and mods such as Nature's Aura, Ender IO and Immersive Engineering ([NeoForge #3902](https://github.com/neoforged/NeoForge/issues/3902))
 - Memory leaks of Diorama, Fauna Engine (Book of Dragons), Iron's Spells 'n Spellbooks, JEI, Loconautics, Presence Footsteps and Xaero's Minimap
-- Unloaded chunks held by the chunk builders of Sodium
+- Unloaded chunks held by the chunk builders of Sodium ([Sodium #4081](https://github.com/CaffeineMC/sodium/issues/4081))
 - Unloaded chunks with game event listeners held by Lithium, 2.1.0 only fixed a part of them ([Lithium #783](https://github.com/CaffeineMC/lithium/issues/783))
 - Players that left the server, held by Sophisticated Core when they wear a backpack with Accessories
 - Old client levels held by Waves 1.6, before only 1.6.1 was fixed
