@@ -4,6 +4,8 @@ Write changes under `[Unreleased]`. The publish workflow raises `mod_version` an
 
 ## [Unreleased]
 
+## 1.1.0
+
 ### Added
 - The mod has an icon in the mod list
 - `/atl process_dump` makes the report of a heap dump that has none, for example when the game was closed before `/atl find_leaks` was done. It takes the path of any `.hprof` file. After `/atl dominators` it makes a report that has both the leaks and the dominators of the same heap dump
