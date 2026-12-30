@@ -4,6 +4,9 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 
 ## [Unreleased]
 
+### Fixed
+- Client chunks and block entities left behind by a teleport or a lower render distance, held by Minecraft, Forge and mods that wait for the chunk unload event ([NeoForge #3902](https://github.com/neoforged/NeoForge/issues/3902))
+
 ## 2.2.0
 
 ### Added

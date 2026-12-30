@@ -19,6 +19,7 @@
 		"main.ChartaEntityRendererMixin",
 		"main.CitadelModelAnimatorMixin",
 		"main.ClarentEmiRecipeMixin",
+		"main.ClientChunkCacheUnloadMixin",
 		"main.ClientPacketListenerMixin",
 		"main.ClientPacketListenerMixin2",
 		"main.ClientPayloadHandlerMixin",

@@ -12,6 +12,7 @@
     "accessor.CameraControllerAccessor",
     "accessor.ClientLevelAccessor",
     "accessor.ClientMagicDataAccessor",
+    "main.ClientChunkCacheUnloadMixin",
     "main.accessor.EnderDragonRendererModelAccessor",
     "accessor.EntityComparatorAccessor",
     "accessor.LevelRendererAccessor",
