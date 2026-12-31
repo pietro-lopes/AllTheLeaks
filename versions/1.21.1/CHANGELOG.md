@@ -4,6 +4,9 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 
 ## [Unreleased]
 
+### Fixed
+- The errors of Ingredient Dedupe with the ore hammers of AllTheOres, which could disable a part of JEI ([#118](https://github.com/pietro-lopes/AllTheLeaks/issues/118))
+
 ## 2.2.0
 
 ### Fixed
