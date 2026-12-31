@@ -52,7 +52,7 @@
     "main.GenericRecipeMixin",
     "main.GeoArmorRendererMixin",
     "main.GeoModelMixin",
-    "main.GeoModelMixin2",
+    "main.LazyVariableMixin",
     "main.GeoReplacedEntityRendererMixin",
     "main.HumanoidArmorLayerMixin",
     "main.IronFarmRendererMixin",

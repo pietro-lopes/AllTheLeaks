@@ -46,6 +46,7 @@
 		"main.ExanimateEssenceRepairExtensionMixin",
 		"main.GenericRecipeMixin",
 		"main.GeoArmorRendererMixin",
+		"main.GeckoVariableMixin",
 		"main.GeoModelMixin",
 		"main.GeOreGolemRendererMixin",
 		"main.GlodiumHelpersMixin",
