@@ -337,6 +337,7 @@ val instanceMods = listOf(
     "elemental-craft-395158",
     "emi-580555",
     "emi-loot-681783",
+    "emf-compat-core-1605113",
     "ender-io-64578",
     "ender-storage-1-8-245174",
     "entity-model-features-844662",

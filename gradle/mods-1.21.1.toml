@@ -60,6 +60,7 @@ easy-villagers = { module = "curse.maven:easy-villagers-400514", version = "5724
 elemental-craft = { module = "curse.maven:elemental-craft-395158", version = "7789218" }
 emi = { module = "curse.maven:emi-580555", version = "5769216" } # emi-1.1.14+1.21.1+neoforge.jar
 emi-loot = { module = "curse.maven:emi-loot-681783", version = "5760220" } # emi_loot-0.7.4+1.21+neoforge.jar
+emf-compat-core = { module = "curse.maven:emf-compat-core-1605113", version = "9524632" } # emf_compat_core_neoforge_1.21.1_2.4.0.jar
 ender-storage = { module = "curse.maven:ender-storage-1-8-245174", version = "6159037" }
 entity-model-features = { module = "curse.maven:entity-model-features-844662", version = "5722727" } # entity_model_features_neoforge_1.21-2.2.6.jar
 entity-texture-features = { module = "curse.maven:entity-texture-features-fabric-568563", version = "5734430" } # entity_texture_features_neoforge_1.21-6.2.5.jar
@@ -173,6 +174,7 @@ zeta = { module = "curse.maven:zeta-968868", version = "9804404" } # 1.1-41
 [bundles]
 # Everything our mixins and fixes compile against
 compile = [
+    "emf-compat-core",
     "fairylights",
     "journeymap",
     "railcraft-reborn",

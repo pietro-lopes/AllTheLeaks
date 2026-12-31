@@ -28,6 +28,7 @@
 {"id":"client/doggytalents/UntrackedIssue001","modId":"doggytalents","suspects":{"doggytalents.client.screen.widget.DogInventoryButton.inventoryButton":"2.0.0"},"releases":[{"versions":"[1.18.49,)","since":"2.0.0"}]},
 {"id":"client/draconicevolution/UntrackedIssue001","modId":"draconicevolution","suspects":{"com.brandon3055.draconicevolution.items.MobSoul.renderEntityMap":"2.0.0"},"releases":[{"versions":"*","since":"2.0.0"}]},
 {"id":"client/draconicevolution/UntrackedIssue002","modId":"draconicevolution","suspects":{"com.brandon3055.draconicevolution.client.render.entity.DraconicGuardianRenderer$DragonModel.entity":"2.1.0"},"releases":[{"versions":"*","since":"2.0.0"}]},
+{"id":"client/emf_compat_core/UntrackedIssue001","modId":"emf_compat_core","suspects":{"strm.emfcompat.core.SubLevelHeight.RIDES":null},"releases":[{"versions":"[2.4.0,)","since":null}]},
 {"id":"client/emi/UntrackedIssue001","modId":"emi","suspects":{"dev.emi.emi.runtime.EmiHistory.HISTORIES":"2.0.0"},"releases":[{"versions":"[1.1.7,)","since":"2.0.0"}]},
 {"id":"client/emi_loot/UntrackedIssue001","modId":"emi_loot","suspects":{"fzzyhmstrs.emi_loot.util.EntityEmiStack.entity":"2.1.0"},"releases":[{"versions":"[0.7.2,)","since":"2.0.0"}]},
 {"id":"client/emi_loot/UntrackedIssue002","modId":"emi_loot","suspects":{"fzzyhmstrs.emi_loot.emi.EmiClientPlugin.mobFuture":"2.1.0"},"releases":[{"versions":"[0.7.6,)","since":"2.1.0"}]},

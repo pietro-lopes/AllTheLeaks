@@ -8,6 +8,7 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - The errors of Ingredient Dedupe with the ore hammers of AllTheOres, which could disable a part of JEI ([#118](https://github.com/pietro-lopes/AllTheLeaks/issues/118))
 - Players that left the world or respawned, held by Fairy Lights
 - Players and other entities held by the last hit that the Extendo Grip of Create remembers ([Create #10070](https://github.com/Creators-of-Create/Create/issues/10070))
+- Old client levels held by EMF Compat Core
 
 ## 2.2.0
 
