@@ -24,7 +24,9 @@ public class ATLMixinPlugin implements IMixinConfigPlugin {
 		"it.hurts.octostudios.octolib.module.particle.OctoRenderManager",
 		"it.hurts.octostudios.octolib.modules.particles.OctoRenderManager",
 		"fzzyhmstrs.emi_loot.util.EntityEmiStack",
-		"fzzyhmstrs.emi_loot.util.stack.EntityEmiStack"
+		"fzzyhmstrs.emi_loot.util.stack.EntityEmiStack",
+		"net.allthemods.alltheores.items.OreHammer",
+		"net.allthemods.alltheores.content.items.OreHammer"
 	);
 
 	private static boolean containsReviveInst(AbstractInsnNode instruction) {

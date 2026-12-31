@@ -162,6 +162,7 @@
 		"main.ModernFixSparkPluginMixin",
 		"main.NeoForgeEventHandlerMixin",
 		"main.OctoRenderManagerMixin",
+		"main.OreHammerMixin",
 		"main.PlayerAccessorBEMixin",
 		"main.PlayerListMixin",
 		"main.PlayerMixin",
