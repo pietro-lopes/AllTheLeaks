@@ -48,6 +48,12 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Old client levels held by the particle list of Smart Particles
 - Players that died, held by the rarity data of Iron's Restrictions
 - Players that died, held by Bandwidth Optimizer
+- Old client players held by the item that Punchy drew last
+- Old client levels held by the coast of Island Wave
+- Old client levels and entities held by the effects of Immersive Particles after changing the dimension
+- Old entities and client levels held by Roundabout after rendering the items that they hold
+- Old client levels held by the entity models of Blueprint, which Upgrade Aquatic uses
+- Unloaded chunks held by the paths of mobs that use Citadel, such as the leafcutter ants of Alex's Mobs
 - The player who runs `/atl find_leaks` is no longer held until the search ends
 
 ## 2.2.0

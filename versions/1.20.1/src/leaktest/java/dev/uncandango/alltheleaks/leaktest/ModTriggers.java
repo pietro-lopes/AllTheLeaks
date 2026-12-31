@@ -1,13 +1,16 @@
 package dev.uncandango.alltheleaks.leaktest;
 
 import com.google.gson.JsonObject;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.BlockPos;
@@ -16,16 +19,19 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.PacketListener;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -41,9 +47,17 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.Consumer;
 
 /** What the passes of {@link LeakTest} can't do by themselves: leaks that need special input */
@@ -161,6 +175,47 @@ final class ModTriggers {
                     }
                 };
                 MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LevelEvent.Unload.class, listener);
+            };
+            // The same call as when an item with its own renderer is drawn in the hand
+            case "punchy" -> () -> Class.forName("punchy.client.api.ItemDraws")
+                    .getMethod("draw", Object.class, Object.class, boolean.class, float.class, Object.class,
+                            Object.class, int.class, int.class, String.class)
+                    .invoke(null, new ItemStack(Items.STICK), Minecraft.getInstance().player, false, 0F,
+                            new PoseStack(), Minecraft.getInstance().renderBuffers().bufferSource(), 0, 0, "");
+            case "immersiveparticles" -> () -> {
+                var player = Minecraft.getInstance().player;
+                var ember = Class.forName("dev.moreparticles.fx.FireEffects").getMethod("emberFrom", ClientLevel.class,
+                        double.class, double.class, double.class, double.class, double.class, double.class,
+                        boolean.class);
+                for (var i = 0; i < 10; i++)
+                    ember.invoke(null, Minecraft.getInstance().level, player.getX(), player.getEyeY(),
+                            player.getZ() + 3, 0D, 0.05D, 0D, false);
+            };
+            // The ants calculate a path and then stand still in the middle of it
+            case "citadel" -> () -> {
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                server.execute(() -> guarded(modId, () -> {
+                    var ants = ants(server);
+                    if (ants.isEmpty())
+                        throw new IllegalStateException("No ants");
+                    for (var ant : ants) {
+                        var navigation = ant.getNavigation();
+                        navigation.stop();
+                        navigation.moveTo(ant.getX() + 24, ant.getY(), ant.getZ(), 1);
+                        var result = get(navigation, "pathResult");
+                        if (result == null)
+                            throw new IllegalStateException("No path");
+                        var calculation = (Future<?>) get(result, "pathCalculation");
+                        try {
+                            if (calculation != null)
+                                calculation.get(5, TimeUnit.SECONDS);
+                        } catch (InterruptedException | ExecutionException | TimeoutException e) {
+                            throw new IllegalStateException(e);
+                        }
+                        navigation.tick();
+                        ant.setNoAi(true);
+                    }
+                }));
             };
             // A notification of a quest
             case "questlog" -> () -> {
@@ -389,6 +444,48 @@ final class ModTriggers {
                 logHeld("eclipticseasons", () -> "levels " + identities(((Map<?, ?>) Class.forName(
                         "com.teamtea.eclipticseasons.common.core.map.MapChecker").getField("REGION_LIST_COLLECTOR")
                         .get(null)).keySet()));
+                logHeld("punchy", () -> "player " + identity(get(
+                        field(Class.forName("punchy.client.api.ItemDraws"), "NOW").get(null), "player")) + ", current "
+                        + identity(Minecraft.getInstance().player));
+                logHeld("immersiveparticles", () -> "levels " + ((Collection<?>) field(
+                        Class.forName("dev.moreparticles.fx.FireEffects"), "LIVE").get(null)).stream()
+                        .map(ModTriggers::levelOf).distinct().toList() + ", current "
+                        + identity(Minecraft.getInstance().level));
+                logHeld("islandwaves", () -> {
+                    var loader = field(Class.forName("cozy.IslandWaves"), "loader").get(null);
+                    var coast = get(get(loader, "waves"), "coast");
+                    return "level " + (coast == null ? "none" : identity(get(coast, "level"))) + ", current "
+                            + identity(Minecraft.getInstance().level);
+                });
+                logHeld("roundabout", () -> {
+                    var stored = new StringBuilder("last rendered");
+                    var renderers = (Map<?, ?>) field(EntityRenderDispatcher.class, "renderers")
+                            .get(Minecraft.getInstance().getEntityRenderDispatcher());
+                    for (var layer : (Collection<?>) get(renderers.get(EntityType.ZOMBIE), "layers")) {
+                        if (layer instanceof ItemInHandLayer<?, ?>)
+                            stored.append(' ').append(identity(get(layer, "stored$Ent")));
+                    }
+                    return stored;
+                });
+                logHeld("upgrade_aquatic", () -> {
+                    var renderers = (Map<?, ?>) field(EntityRenderDispatcher.class, "renderers")
+                            .get(Minecraft.getInstance().getEntityRenderDispatcher());
+                    var type = ForgeRegistries.ENTITY_TYPES
+                            .getValue(new ResourceLocation("upgrade_aquatic", "thrasher"));
+                    return "last rendered "
+                            + identity(get(((LivingEntityRenderer<?, ?>) renderers.get(type)).getModel(), "entity"));
+                });
+                logHeld("citadel", () -> {
+                    var chunks = new StringBuilder("chunks in paths");
+                    for (var ant : ants(Minecraft.getInstance().getSingleplayerServer())) {
+                        var result = get(ant.getNavigation(), "pathResult");
+                        var job = result == null ? null : get(result, "job");
+                        chunks.append(' ').append(job == null ? "none"
+                                : Arrays.stream((Object[][]) get(get(job, "world"), "chunkArray"))
+                                        .flatMap(Arrays::stream).filter(Objects::nonNull).count());
+                    }
+                    return chunks;
+                });
                 logHeld("questlog", () -> {
                     var manager = field(Class.forName("org.infernalstudios.questlog.QuestlogClient"),
                             "QUEST_MANAGER_INSTANCE").get(null);
@@ -516,6 +613,28 @@ final class ModTriggers {
             LeakTest.log("HELD " + modId + " " + (value instanceof Entity ? identity(value) : value));
         } catch (ReflectiveOperationException | RuntimeException e) {
             LeakTest.logError("FAILED held " + modId, e);
+        }
+    }
+
+    private static List<Mob> ants(MinecraftServer server) {
+        var ants = new ArrayList<Mob>();
+        if (server == null)
+            return ants;
+        for (var level : server.getAllLevels()) {
+            for (var entity : level.getAllEntities()) {
+                if (entity instanceof Mob mob && EntityType.getKey(entity.getType()).toString()
+                        .equals("alexsmobs:leafcutter_ant"))
+                    ants.add(mob);
+            }
+        }
+        return ants;
+    }
+
+    private static String levelOf(Object particle) {
+        try {
+            return identity(get(particle, "level"));
+        } catch (ReflectiveOperationException e) {
+            return e.toString();
         }
     }
 
