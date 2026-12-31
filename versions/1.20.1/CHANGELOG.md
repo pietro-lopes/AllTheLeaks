@@ -12,6 +12,9 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Old client levels and entities held by Fauna Engine, which Book of Dragons uses: the last rendered entity, the arrow shown in dragons and the particle batches
 - Old players held by the generated textures of Palladium, and by its power screen, which scripts of addons such as Alien Evolution keep after it is closed
 - Entities and levels held by the entity maps of Cardinal-Lib
+- Players that died or left, held by the functions of data packs and advancements that they ran. This is a bug of Minecraft, one of them could show up as more than a hundred suspects
+- Players that died or left, held by Apoli, which Origins uses
+- Old levels held by Areas after it looked for signs in them
 - The player who runs `/atl find_leaks` is no longer held until the search ends
 
 ## 2.2.0

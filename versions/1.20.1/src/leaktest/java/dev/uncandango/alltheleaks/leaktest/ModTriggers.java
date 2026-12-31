@@ -53,6 +53,18 @@ final class ModTriggers {
                         levels.append(' ').append(identity(get(batch, "level")));
                     return levels;
                 });
+                logHeld("apoli", () -> {
+                    var players = (Collection<?>) field(Class.forName(
+                            "io.github.edwinmindcraft.apoli.common.power.ModifyPlayerSpawnPower"), "PLAYERS_TO_RESPAWN").get(null);
+                    return "players " + players.stream().map(ModTriggers::identity).toList();
+                });
+                for (var map : new String[]{"areaObjects", "enteredAreas"})
+                    logHeld("areas", () -> {
+                        var areas = Class.forName("com.serilum.areas_common_forge.data.AreaVariables").getField(map).get(null);
+                        return map + " " + (areas instanceof Map<?, ?> levels
+                                ? levels.keySet().stream().map(ModTriggers::identity).toList()
+                                : ((Collection<?>) areas).size());
+                    });
                 for (var map : new String[]{"ENTITY_MAP", "ENTITY_MAP2"})
                     logHeld("cardinal", () -> {
                         var entities = (Map<?, ?>) Class.forName("net.jaijorlon.cardinal.util.GCUtil").getField(map).get(null);

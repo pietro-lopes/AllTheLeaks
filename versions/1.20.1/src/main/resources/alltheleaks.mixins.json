@@ -158,6 +158,7 @@
     "main.IngredientWithCountMixin",
     "main.IntArrayTagMixin",
     "main.CardinalForgeModEventsMixin",
+    "main.CommandEntryMixin",
     "main.KnowledgeServiceMixin",
     "main.ItemStackLockMixin",
     "main.LevelMixin",

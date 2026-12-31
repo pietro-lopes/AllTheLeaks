@@ -11,6 +11,7 @@ alchemylib = { module = "curse.maven:alchemylib-293426", version = "5037781" }
 alexs-mobs = { module = "curse.maven:alexs-mobs-426558", version = "4618074" } # alexsmobs-1.22.5.jar
 appliede = { module = "curse.maven:appliede-tps-fix-1571176", version = "9560900" } # appliede-0.14.3-fix2.jar
 architectury-api = { module = "curse.maven:architectury-api-419699", version = "4581905" } # architectury-9.0.8-forge.jar
+areas = { module = "curse.maven:areas-391701", version = "10354161" } # areas-1.20.1-8.1.jar
 ars-elemental = { module = "curse.maven:ars-elemental-561470", version = "6390889" }
 ars-nouveau = { module = "curse.maven:ars-nouveau-401955", version = "4631012" } # ars_nouveau-1.20.1-4.0.0.jar
 athena = { module = "curse.maven:athena-841890", version = "4621937" } # athena-forge-1.20.1-3.0.0.jar
@@ -84,6 +85,7 @@ nei-features-for-jei = { module = "curse.maven:nei-features-for-jei-1759425", ve
 nuclearcraft = { module = "curse.maven:nuclearcraft-neoteric-840010", version = "4947601" } # NuclearCraft-1.20.1-1.0.0-beta.1.jar
 occultism = { module = "curse.maven:occultism-361026", version = "4586250" } # occultism-1.20.1-1.80.7.jar
 octolib = { module = "curse.maven:octo-lib-916747", version = "6274623" }
+origins = { module = "curse.maven:origins-forge-474438", version = "5314209" } # origins-forge-1.20.1-1.10.0.9-all.jar
 palladium = { module = "curse.maven:threetag-palladium-963363", version = "10527321" } # palladium-4.5.11-1.20.1-forge.jar
 patchouli = { module = "curse.maven:patchouli-306770", version = "7731017" } # Patchouli-1.20.1-85-FORGE.jar
 phosphophyllite = { module = "curse.maven:phosphophyllite-412551", version = "4633720" } # phosphophyllite-1.20.1-0.7.0-alpha.jar
@@ -219,6 +221,7 @@ compile = [
     "utilitix",
     "blockui",
     "codechicken-lib",
+    "areas",
     "cardinal-lib",
     "fauna-engine",
     "palladium",

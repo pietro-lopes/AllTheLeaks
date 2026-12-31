@@ -273,6 +273,7 @@ val instanceMods = listOf(
     "applied-energistics-2-wireless-terminals-459929",
     "appliede-tps-fix-1571176",
     "architectury-api-419699",
+    "areas-391701",
     "ars-elemental-561470",
     "ars-nouveau-401955",
     "athena-841890",
@@ -360,6 +361,7 @@ val instanceMods = listOf(
     "nei-features-for-jei-1759425",
     "nuclearcraft-neoteric-840010",
     "occultism-361026",
+    "origins-forge-474438",
     "patchouli-306770",
     "perception-1112793",
     "phosphophyllite-412551",
@@ -454,6 +456,7 @@ mapOf(
     "flywheel-forge-1.20-0.6.9-4.jar" to mods1201.create.asProvider(),
     "mclib-20.jar" to mods1201.geckolib,
     "fabric-networking-api-v1-1.3.11+503a202477.jar" to mods1201.forgified.fabric.api,
+    "apoli-forge-1.20.1-2.9.0.8.jar" to mods1201.origins,
 ).filterKeys { !file("libs/$it").isFile }.forEach { (jar, mod) ->
     val outerJar = configurations.detachedConfiguration(dependencies.create("${mod.get()}@jar")).singleFile
     zipTree(outerJar).matching { include("META-INF/jarjar/$jar") }.singleFile.copyTo(file("libs/$jar"))
@@ -523,6 +526,7 @@ dependencies {
     // Jars from the "libs" folder, copied there above
     modCompileOnly("blank:flywheel-forge-1.20:0.6.9-4") // flywheel-forge-1.20.1-0.6.9-4.jar
     modCompileOnly("blank:fabric-networking-api-v1:1.3.11+503a202477")
+    modCompileOnly("blank:apoli-forge-1.20.1:2.9.0.8")
 }
 
 // Mods loaded by the dev runs, see devMods above
