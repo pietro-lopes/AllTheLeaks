@@ -42,10 +42,12 @@ cyclops-core = { module = "curse.maven:cyclops-core-232758", version = "5262063"
 difficulty-lock = { module = "curse.maven:difficulty-lock-390886", version = "5146560" } # difficultylock-1.20.1-4.1.jar
 domestication-innovation = { module = "curse.maven:domestication-innovation-591149", version = "4578807" } # domesticationinnovation-1.7.0-1.20.jar
 draconic-evolution = { module = "curse.maven:draconic-evolution-223565", version = "6793843" }
+dynamic-lights = { module = "curse.maven:dynamic-lights-227874", version = "9007871" } # dynamiclights-1.20.1.3.jar
 dynamic-trees = { module = "curse.maven:dynamictrees-252818", version = "8227003" } # DynamicTrees-1.20.1-1.4.11.jar
 easy-piglins = { module = "curse.maven:easy-piglins-419372", version = "6213598" }
 easy-villagers = { module = "curse.maven:easy-villagers-400514", version = "5153629" }
 elementalcraft = { module = "curse.maven:elemental-craft-395158", version = "4800163" } # elementalcraft-1.20.1-6.0.1.jar
+elenai-dodge = { module = "curse.maven:elenai-dodge-2-442962", version = "4814313" } # elenaidodge2-1.1.jar
 emi = { module = "curse.maven:emi-580555", version = "4776467" } # emi-1.0.21+1.20.1+forge.jar
 emi-loot = { module = "curse.maven:emi-loot-681783", version = "4971064" } # emi_loot-0.6.5+1.20.1+forge.jar
 ender-io = { module = "curse.maven:ender-io-64578", version = "6761673" }
@@ -70,6 +72,7 @@ immersive-screens = { module = "curse.maven:immersive-screens-animated-halloween
 immersive-vehicles = { module = "curse.maven:minecraft-transport-simulator-286703", version = "7926604" }
 integrated-tunnels = { module = "curse.maven:integrated-tunnels-251389", version = "6829060" }
 irons-spellbooks = { module = "curse.maven:irons-spells-n-spellbooks-855414", version = "5616394" } # irons_spellbooks-1.20.1-3.4.0.jar
+jade = { module = "curse.maven:jade-324717", version = "10373603" } # Jade-1.20.1-Forge-11.13.4.jar
 jei = { module = "mezz.jei:jei-1.20.1-forge", version = "15.8.2.24" } # jei-1.20.1-forge-15.8.2.24.jar
 jei-latest = { module = "curse.maven:jei-238222", version = "5846810" } # jei-1.20.1-forge-15.20.0.105.jar
 journeymap = { module = "curse.maven:journeymap-32274", version = "5293067" }
@@ -102,6 +105,7 @@ powah = { module = "curse.maven:powah-rearchitected-633483", version = "6828054"
 presence-footsteps = { module = "curse.maven:presence-footsteps-forge-433068", version = "10713633" } # PresenceFootstepsForge-1.20.1-1.10.1.jar
 productivebees = { module = "curse.maven:productivebees-377897", version = "5566102" }
 project-red-expansion = { module = "curse.maven:project-red-expansion-229048", version = "6868144" } # ProjectRed-1.20.1-4.21.0-expansion.jar
+radiant-gear = { module = "curse.maven:radiant-gear-602199", version = "6029352" } # radiantgear-forge-2.2.0+1.20.1.jar
 railcraft-reborn = { module = "curse.maven:railcraft-reborn-901491", version = "5491848" } # railcraft-reborn-1.20.1-1.1.2.jar
 sanity = { module = "curse.maven:sanity-descent-into-madness-876448", version = "4625236" } # sanitydim-mc1.20-1.1.0.jar
 serene-seasons = { module = "curse.maven:serene-seasons-291874", version = "5790653" } # SereneSeasons-forge-1.20.1-9.1.0.0.jar
@@ -249,6 +253,10 @@ compile = [
     "xaeros-world-map",
     "accessories",
     "accessories-cc-layer",
+    "dynamic-lights",
+    "elenai-dodge",
+    "jade",
+    "radiant-gear",
     "lost-cities",
     "tree-harvester",
 ]

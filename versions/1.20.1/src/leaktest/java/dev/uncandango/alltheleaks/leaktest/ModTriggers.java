@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.PacketListener;
@@ -25,6 +26,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -226,6 +228,47 @@ final class ModTriggers {
                 logHeld("lostcities", () -> {
                     var feature = ForgeRegistries.FEATURES.getValue(new ResourceLocation("lostcities", "lostcity"));
                     return "dimensions " + ((Map<?, ?>) get(feature, "dimensionInfo")).keySet();
+                });
+                logHeld("mekanism", () -> {
+                    var registry = Class.forName("mekanism.common.lib.transmitter.TransmitterNetworkRegistry");
+                    var levels = new StringBuilder("client networks");
+                    for (var network : ((Map<?, ?>) get(registry.getMethod("getInstance").invoke(null),
+                            "clientNetworks")).values()) {
+                        for (var transmitter : (Collection<?>) get(network, "transmitters"))
+                            levels.append(' ').append(identity(((BlockEntity) get(transmitter, "transmitterTile"))
+                                    .getLevel()));
+                    }
+                    return levels;
+                });
+                logHeld("draconicevolution", () -> {
+                    var players = new StringBuilder("tools of");
+                    var models = (Map<?, ?>) field(ModelManager.class, "bakedRegistry")
+                            .get(Minecraft.getInstance().getModelManager());
+                    for (var model : models.values()) {
+                        var name = model.getClass().getSimpleName();
+                        if (name.equals("RenderModularStaff") || name.equals("RenderModularBow"))
+                            players.append(' ').append(identity(get(model, "entity")));
+                    }
+                    return players;
+                });
+                logHeld("jade", () -> {
+                    var accessor = Class.forName("snownee.jade.impl.ObjectDataCenter").getMethod("get").invoke(null);
+                    return "accessor of " + (accessor == null ? "none" : identity(get(accessor, "player")));
+                });
+                logHeld("elenaidodge2", () -> "players " + identities(((Map<?, ?>) Class.forName(
+                        "com.elenai.elenaidodge2.client.animation.DodgeAnimator").getField("animationData").get(null))
+                        .keySet()));
+                logHeld("dynamiclights", () -> "players " + identities(((Map<?, ?>) get(get(field(
+                        Class.forName("atomicstryker.dynamiclights.server.DynamicLights"), "instance").get(null),
+                        "playerSelfLightSource"), "playerLightsMap")).keySet()));
+                logHeld("radiantgear", () -> {
+                    var players = new StringBuilder("players");
+                    for (var listener : ((Map<?, ?>) get(MinecraftForge.EVENT_BUS, "listeners")).keySet()) {
+                        if (listener.getClass().getSimpleName().equals("CuriosLightSource"))
+                            players.append(' ')
+                                    .append(identities(((Map<?, ?>) get(listener, "playerLightsMap")).keySet()));
+                    }
+                    return players;
                 });
                 logHeld("sanitydim", () -> "players " + identities(((Map<?, ?>) Class.forName(
                         "croissantnova.sanitydim.entity.InnerEntitySpawner").getField("PLAYER_TO_SPAWN_TIMEOUT")

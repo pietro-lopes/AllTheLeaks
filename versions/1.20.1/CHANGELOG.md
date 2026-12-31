@@ -33,6 +33,11 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Old players held by the spell wheel of Iron's Spells 'n Spellbooks
 - Old players and levels held by Tree Harvester until the next tree is cut
 - Old levels held by The Lost Cities until the next city is generated
+- Old client levels held by the cables, pipes and transporters of Mekanism after changing the dimension
+- Old players and client levels held by the staff and bow renderers of Draconic Evolution
+- Old players and client levels held by Jade while the player looks at nothing
+- Old client players held by the dodge animations of Elenai Dodge 2
+- Players that left, held by Dynamic Lights and by Radiant Gear when it is used with it
 - The player who runs `/atl find_leaks` is no longer held until the search ends
 
 ## 2.2.0
