@@ -134,6 +134,8 @@
     "main.CrashUtilsMixin",
     "main.CrystallizerRecipeCategoryMixin",
     "main.CuriosEventHandlerMixin",
+    "main.DeathEventsMixin",
+    "main.DeathWrapperEventsImplMixin",
     "main.DefaultRecipeWrapperMixin",
     "main.DroneEntityMixin",
     "main.DroppedItemCapabilityMixin",

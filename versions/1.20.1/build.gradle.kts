@@ -1,5 +1,7 @@
 import org.gradle.jvm.tasks.Jar
 import net.neoforged.moddevgradle.legacyforge.tasks.RemapJar
+import java.io.IOException
+import java.nio.file.Files
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 
@@ -265,6 +267,8 @@ require(devMods in listOf("minimal", "instance")) { "Unknown devMods \"$devMods\
 // Mods loaded in their newest file, alphas included, for this version of Minecraft, as "<slug>-<project id>".
 // The ones that are commented out can't be loaded
 val instanceMods = listOf(
+    // "accessories-938917",
+    // "accessories-cc-layer-1005683", // has its own Curios
     "aether-255308",
     "alchemylib-293426",
     "alexs-mobs-426558",
@@ -407,6 +411,7 @@ val instanceMods = listOf(
     "supplementaries-412082",
     // "terrafirmacraft-302973", // crashes with serene-seasons, both redirect the same call in Biome
     // "tfc-volcanoes-962578", // its @Overwrite mixins break the run
+    "the-lost-cities-269024",
     "the-twilight-forest-227639",
     "theurgy-430636",
     "threetag-palladium-963363",
@@ -415,6 +420,7 @@ val instanceMods = listOf(
     "towntalk-900364",
     "transport-simulator-official-vehicle-set-292217",
     "travelers-backpack-321117",
+    "tree-harvester-367178",
     "utilitix-463703",
     "valhelsia-core-416935",
     "what-are-they-up-to-945479",
@@ -565,6 +571,40 @@ tasks.register<RemapJar>("reobfLeaktestJar") {
 // Both remap tasks read the mixin mappings of every source set
 tasks.withType<RemapJar>().configureEach {
     dependsOn(tasks.compileJava, tasks.named("compileLeaktestJava"))
+}
+
+/** Links the jars under short names. The remap tasks pass each one as an argument, and Windows limits the length of the command */
+abstract class LinkLibraries : DefaultTask() {
+    @get:Classpath
+    abstract val libraries: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val directory: DirectoryProperty
+
+    @TaskAction
+    fun link() {
+        val target = directory.get().asFile
+        target.listFiles()?.forEach { it.delete() }
+        libraries.files.filter { it.isFile }.forEachIndexed { index, jar ->
+            val link = target.resolve("%03d.jar".format(index)).toPath()
+            try {
+                Files.createLink(link, jar.toPath())
+            } catch (_: IOException) {
+                // Gradle's cache is on another drive
+                Files.copy(jar.toPath(), link)
+            }
+        }
+    }
+}
+// Elsewhere the remap tasks get the jars themselves
+if (System.getProperty("os.name").startsWith("Windows")) {
+    val linkLibraries = tasks.register<LinkLibraries>("linkLibraries") {
+        libraries.from(leaktestSourceSet.compileClasspath)
+        directory = layout.buildDirectory.dir("libs-short")
+    }
+    val shortLibraries = files(linkLibraries.map { it.directory.asFileTree })
+    tasks.named<RemapJar>("reobfJar") { libraries.setFrom(shortLibraries) }
+    tasks.named<RemapJar>("reobfLeaktestJar") { libraries.setFrom(sourceSets.main.get().output, shortLibraries) }
 }
 
 tasks {

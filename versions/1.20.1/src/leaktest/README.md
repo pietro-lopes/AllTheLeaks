@@ -22,9 +22,9 @@ The same works from outside, also at the title screen: write the steps to `atlte
 line. `run`, `skip` and `abort` are steps too, the others are in `LeakTest#run`. For example `blocks 0-300 ae2:.*` tests
 the first 300 blocks without those of AE2.
 
-`trigger` with `connectivity`, `dynamictrees`, `iceandfire`, `palladium`, `presencefootsteps`, `sounds` or `xaeroworldmap` does
-what needs special input in those mods, and `trigger held` logs what the tested mods hold at that moment. `settle` waits until
-a slow server has caught up.
+`trigger` with `connectivity`, `corpse`, `dynamictrees`, `iceandfire`, `irons_spellbooks`, `palladium`, `presencefootsteps`,
+`sounds`, `treeharvester` or `xaeroworldmap` does what needs special input in those mods, and `trigger held` logs what the
+tested mods hold at that moment. `settle` waits until a slow server has caught up.
 
 It lowers the graphics settings to use less memory, and puts `options.txt` back when the game closes. After a crash, the
 original is still in `atltest-options.txt` and is put back the next time.

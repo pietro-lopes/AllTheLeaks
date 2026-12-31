@@ -28,6 +28,11 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Old entities held by the pending and cached steps of Presence Footsteps
 - Old client levels held by the waypoints that Xaero's World Map looked at last
 - Old entities held by the models that Musket Mod changes
+- Players that died, held by Corpse when another mod cancels their drops
+- Players that died, held by the Curios layer of Accessories
+- Old players held by the spell wheel of Iron's Spells 'n Spellbooks
+- Old players and levels held by Tree Harvester until the next tree is cut
+- Old levels held by The Lost Cities until the next city is generated
 - The player who runs `/atl find_leaks` is no longer held until the search ends
 
 ## 2.2.0
