@@ -29,6 +29,7 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Old client levels of Ponder scenes held by Create, Create: Connected and Dashpanels
 - Players that left the level, held by Jade Addons after looking at a contraption of Create
 - The player who runs `/atl find_leaks` is no longer held until the search ends
+- Old players held by Ars Affinity 1.0.3 and newer after a respawn or after leaving a server, before only the versions up to 1.0.2 were fixed ([#40](https://github.com/zeroregard/Ars-Affinity/issues/40))
 
 ## 2.1.0
 

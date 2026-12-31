@@ -22,7 +22,7 @@ The same works from outside, also at the title screen: write the steps to `atlte
 line. `run`, `skip` and `abort` are steps too, the others are in `LeakTest#run`. For example `blocks 0-300 ae2:.*` tests
 the first 300 blocks without those of AE2.
 
-`bot join` and `bot leave` add and remove a second player. `trigger` with `cold_sweat`, `hephaestus_tools`, `jei`, `oritech`, `presencefootsteps`, `remains` or `xaeroworldmap` does what needs
+`bot join` and `bot leave` add and remove a second player. `trigger` with `ars_affinity`, `cold_sweat`, `hephaestus_tools`, `jei`, `oritech`, `presencefootsteps`, `remains` or `xaeroworldmap` does what needs
 special input in those mods. `settle` waits until a slow server has caught up. `hud off` and `hud on` do the same as F1, and
 `f3` shows or hides the debug screen.
 

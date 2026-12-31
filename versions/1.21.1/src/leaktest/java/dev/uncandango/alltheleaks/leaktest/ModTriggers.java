@@ -153,6 +153,7 @@ final class ModTriggers {
         });
     }
 
+    @SuppressWarnings("unchecked")
     static void trigger(String modId) {
         guarded(modId, switch (modId) {
             // Set while the key to pause the recipe cycling is held in a screen
@@ -192,6 +193,26 @@ final class ModTriggers {
                         "getDummyPlayer", Level.class);
                 var server = Minecraft.getInstance().getSingleplayerServer();
                 server.execute(() -> guarded(modId, () -> getDummyPlayer.invoke(null, server.overworld())));
+            };
+            // Logs the players it holds, and adds the one of the client. It is there on a server, or with Ars Affinity
+            // Fix,
+            // which has other keys for the client too
+            case "ars_affinity" -> () -> {
+                var player = Minecraft.getInstance().player;
+                var cache = (Map<UUID, Object>) staticField(
+                        "com.github.ars_affinity.capability.PlayerAffinityDataProvider", "playerDataCache").get(null);
+                for (var data : cache.values())
+                    LeakTest.log("HELD ars_affinity " + identity(get(data, "player")));
+                LeakTest.log("HELD ars_affinity, now " + identity(player) + " and " + Minecraft.getInstance()
+                        .getSingleplayerServer().getPlayerList().getPlayers().stream().map(ModTriggers::identity)
+                        .toList());
+                var key = new UUID(0, player.getUUID().getLeastSignificantBits());
+                if (!cache.containsKey(key)) {
+                    var data = Class.forName("com.github.ars_affinity.capability.PlayerAffinityData").getConstructor()
+                            .newInstance();
+                    data.getClass().getMethod("setPlayer", Player.class).invoke(data, player);
+                    cache.put(key, data);
+                }
             };
             // The same calls as when a corpse and armor are drawn, and as when the screen to create a world is opened
             case "remains" -> () -> {
@@ -327,6 +348,12 @@ final class ModTriggers {
         } catch (ReflectiveOperationException | RuntimeException e) {
             LeakTest.logError("FAILED trigger " + modId, e);
         }
+    }
+
+    private static Field staticField(String className, String name) throws ReflectiveOperationException {
+        var field = Class.forName(className).getDeclaredField(name);
+        field.setAccessible(true);
+        return field;
     }
 
     private static Object get(Object object, String name) throws ReflectiveOperationException {

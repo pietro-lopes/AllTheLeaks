@@ -16,7 +16,7 @@ all-the-tweaks = { module = "curse.maven:all-the-tweaks-364120", version = "8100
 ambientsounds = { module = "curse.maven:ambientsounds-254284", version = "5744185" } # AmbientSounds_NEOFORGE_v6.1.2_mc1.21.1.jar
 apotheosis = { module = "curse.maven:apotheosis-313970", version = "6926309" }
 aquamirae = { module = "curse.maven:aquamirae-536254", version = "9228645" } # aquamirae-neoforge-1.21.1-7.2.13.jar
-ars-affinity = { module = "curse.maven:ars-affinity-1319260", version = "7188856" }
+ars-affinity = { module = "curse.maven:ars-affinity-1319260", version = "7416588" } # 1.1.1
 ars-hex-unity = { module = "curse.maven:ars-hex-unity-1357380", version = "7404679" }
 ars-nouveau = { module = "curse.maven:ars-nouveau-401955", version = "6640732" } # 5.8.4
 athena = { module = "curse.maven:athena-841890", version = "5629395" } # athena-neoforge-1.21-4.0.1.jar

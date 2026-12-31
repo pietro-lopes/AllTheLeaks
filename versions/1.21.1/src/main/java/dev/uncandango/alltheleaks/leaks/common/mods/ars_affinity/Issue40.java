@@ -5,6 +5,7 @@ import com.github.ars_affinity.capability.PlayerAffinityDataProvider;
 import dev.uncandango.alltheleaks.annotation.Issue;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
@@ -13,14 +14,15 @@ import java.lang.invoke.VarHandle;
 import java.util.Map;
 import java.util.UUID;
 
-@Issue(issueId = "#40", modId = "ars_affinity", versionRange = "[1.0,1.0.3)", description = "Updates the player at `PlayerAffinityDataProvider#playerDataCache` on clone and removes it on logout")
+@Issue(issueId = "#40", modId = "ars_affinity", versionRange = "[1.0,)", description = "Updates the player at `PlayerAffinityDataProvider#playerDataCache` on clone and removes it on logout")
 public class Issue40 {
     public static final VarHandle PLAYER_DATA_CACHE;
 
     public Issue40() {
         var gameBus = NeoForge.EVENT_BUS;
         gameBus.addListener(this::updatePlayerOnClone);
-        gameBus.addListener(this::removePlayerOnLogout);
+        // The mod saves the data on logout, and needs it in the cache for that
+        gameBus.addListener(EventPriority.LOWEST, this::removePlayerOnLogout);
     }
 
     static {
