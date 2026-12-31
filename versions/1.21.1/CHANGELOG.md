@@ -21,6 +21,9 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Players that left the world, held by the immolate effect of Iron's Spells 'n Spellbooks ([#1325](https://github.com/iron431/irons-spells-n-spellbooks/issues/1325))
 - The other fixes of Iron's Spells 'n Spellbooks are not used with 4.0.0 and newer, which changed the code that they are for
 - Old client levels and entities held by the animation variables of GeckoLib, also when another mod sets them. Only their numbers are kept after each frame
+- Old client levels and players held by Create: Aeronautics, Simulated and Sable, and by their addons Deep Seas and Gadgets & Gizmos
+- Old client levels of Ponder scenes held by Create, Create: Connected and Dashpanels
+- Players that left the level, held by Jade Addons after looking at a contraption of Create
 
 ## 2.1.0
 

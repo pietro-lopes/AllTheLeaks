@@ -1,10 +1,12 @@
 package dev.uncandango.alltheleaks.leaktest;
 
+import com.google.common.cache.Cache;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import io.wispforest.accessories.api.AccessoriesCapability;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.core.BlockPos;
@@ -38,6 +40,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -232,8 +235,77 @@ final class ModTriggers {
                     host.serverLevel().addFreshEntity(portal);
                 }));
             };
+            // Assembles the mechanical bearings close to the player. Without one, opens the Ponder scenes of the redstone
+            // link, their levels are kept by the networks of Create and its addons
+            case "create" -> () -> {
+                var minecraft = Minecraft.getInstance();
+                var bearing = BuiltInRegistries.BLOCK.get(ResourceLocation.parse("create:mechanical_bearing"));
+                for (var pos : BlockPos.withinManhattan(minecraft.player.blockPosition(), 4, 1, 4)) {
+                    if (minecraft.level.getBlockState(pos).is(bearing)) {
+                        var target = pos.immutable();
+                        var server = minecraft.getSingleplayerServer();
+                        server.execute(() -> guarded(modId, () -> {
+                            var level = server.getPlayerList().getPlayers().getFirst().serverLevel();
+                            var blockEntity = level.getBlockEntity(target);
+                            blockEntity.getClass().getMethod("assemble").invoke(blockEntity);
+                            LeakTest.log("bearing moves " + get(blockEntity, "movedContraption") + ", error "
+                                    + get(blockEntity, "lastException"));
+                        }));
+                        return;
+                    }
+                }
+                minecraft.setScreen((Screen) Class.forName("net.createmod.ponder.foundation.ui.PonderUI").getMethod("of",
+                        ResourceLocation.class).invoke(null, ResourceLocation.parse("create:redstone_link")));
+            };
+            // Only logs what these mods hold now, so that a run without leaks is not one where nothing happened
+            case "sable" -> () -> {
+                logHeld("create", "com.simibubi.create.Create", "REDSTONE_LINK_NETWORK_HANDLER", "connections");
+                logHeld("create", "com.simibubi.create.Create", "TORQUE_PROPAGATOR", "networks");
+                logHeld("create_connected", "com.hlysine.create_connected.content.redstonelinkwildcard.LinkWildcardNetworkHandler",
+                        "receiver_connections");
+                logHeld("dashpanels", "moth.boxxed.panels.api.network.ModulesNetworkManager", "ALL");
+                logHeld("create_submarine", "com.maxenonyme.highseas.sail.BoatClassifier", "CACHE");
+                logHeld("aeronautics", "dev.eriksonn.aeronautics.content.blocks.levitite.LevititeShaderManager",
+                        "managers");
+                logHeld("simulated", "dev.simulated_team.simulated.util.SimpleSubLevelGroupRenderer", "CAMERA", "level");
+                logHeld("sable", "dev.ryanhcode.sable.sublevel.render.SubLevelRenderer", "dispatcher",
+                        "sectionRenderDispatcher", "level");
+                logHeld("createthrusters", "com.rieno.gadgetsandgizmos.neoforge.client.CTPhysicsGogglesClient",
+                        "diagramRenderer", "clientSubLevel");
+                logHeld("jadeaddons", "snownee.jade.addon.create.ContraptionExactBlockProvider", "INSTANCE",
+                        "accessorCache");
+            };
             default -> throw new IllegalArgumentException("no trigger for " + modId);
         });
+    }
+
+    /** Follows the fields from a static one, the levels are the keys of the maps */
+    private static void logHeld(String modId, String className, String... fields) {
+        if (!ModList.get().isLoaded(modId))
+            return;
+        var path = className.substring(className.lastIndexOf('.') + 1) + "." + String.join(".", fields);
+        try {
+            var clazz = Class.forName(className);
+            var first = clazz.getDeclaredField(fields[0]);
+            first.setAccessible(true);
+            var value = first.get(null);
+            for (int i = 1; i < fields.length && value != null; i++)
+                value = get(value, fields[i]);
+            if (value instanceof Cache<?, ?> cache)
+                value = cache.asMap();
+            if (value instanceof Map<?, ?> map)
+                value = map.size() + " keys " + map.keySet().stream().map(ModTriggers::identity).toList();
+            else
+                value = identity(value);
+            LeakTest.log("HELD " + path + " = " + value);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LeakTest.logError("FAILED held " + path, e);
+        }
+    }
+
+    private static String identity(Object object) {
+        return object == null ? "null"
+                : object.getClass().getSimpleName() + "@" + Integer.toHexString(System.identityHashCode(object));
     }
 
     private interface Trigger {

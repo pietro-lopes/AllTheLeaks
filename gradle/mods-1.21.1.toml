@@ -42,6 +42,7 @@ cooking-for-blockheads = { module = "curse.maven:cooking-for-blockheads-231484",
 corail-tombstone = { module = "curse.maven:corail-tombstone-243707", version = "6956885" } # tombstone-1.20.1-9.0.9.jar
 crafting-tweaks = { module = "curse.maven:crafting-tweaks-233071", version = "6784518" }
 create = { module = "curse.maven:create-328085", version = "6323264" }
+create-deep-seas = { module = "curse.maven:create-deep-seas-1533137", version = "9601142" } # create_submarine-3.4.8.jar
 creativecore = { module = "curse.maven:creativecore-257814", version = "5773866" } # CreativeCore_NEOFORGE_v2.12.17_mc1.21.1.jar
 cult-of-azazel = { module = "curse.maven:cult-of-azazel-1571005", version = "8655331" } # cultofazazelneoforge-1.1.4.12.jar
 curios = { module = "curse.maven:curios-continuation-1037991", version = "5638950" } # curios-neoforge-9.0.6+1.21.jar
@@ -84,6 +85,7 @@ inventory-tweaks-refoxed = { module = "curse.maven:inventory-tweaks-refoxed-9768
 irons-spellbooks = { module = "io.redspace:irons_spellbooks", version = "1.21-3.7.1" }
 irregular-implements = { module = "maven.modrinth:irregular-implements", version = "wPFDnaEd" } # irregular-implements-1.21.1-1.5.0-build.70.jar
 jade = { module = "curse.maven:jade-324717", version = "5639932" } # 15.1.8+neoforge
+jade-addons = { module = "curse.maven:jade-addons-583345", version = "9056575" } # JadeAddons-1.21.1-NeoForge-6.1.2.jar
 jei = { module = "curse.maven:jei-238222", version = "5781938" } # jei-1.21.1-neoforge-19.19.6.236.jar
 jonns-trophies = { module = "curse.maven:jonns-trophies-510170", version = "6298097" }
 journeymap = { module = "curse.maven:journeymap-32274", version = "5820528" } # 1.21.1-6.0.0-beta.28
@@ -210,6 +212,8 @@ compile = [
     "transfer-labels",
     "modernfix",
     "create",
+    "create-deep-seas",
+    "jade-addons",
     "jonns-trophies",
     "relics",
     "cataclysm",

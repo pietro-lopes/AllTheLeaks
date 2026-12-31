@@ -299,6 +299,9 @@ val instanceMods = listOf(
     "crash-utilities-371813",
     "create-328085",
     "create-aeronautics-676721",
+    "create-aeronautics-gadgets-and-gizmos-1537945",
+    "create-connected-947914",
+    "create-deep-seas-1533137",
     "createloconautics-1793084",
     "creativecore-257814",
     "cult-of-azazel-1571005",
@@ -306,6 +309,7 @@ val instanceMods = listOf(
     "curios-309927",
     "curios-continuation-1037991",
     "cyclops-core-232758",
+    "dashpanels-1585610",
     "datapack-anvil-432817",
     "diorama-1748961",
     "dmr-975216",
@@ -356,6 +360,7 @@ val instanceMods = listOf(
     "irregular-implements-1340717",
     "iskanderts-library-1516512",
     "jade-324717",
+    "jade-addons-583345",
     "jei-238222",
     "jonns-trophies-510170",
     "journeymap-32274",
@@ -523,6 +528,12 @@ mapOf(
     "org.confluence.lib.confluence_magic_lib-0.0.1.jar" to "maven.modrinth:confluence:Vtd8PeOW",
     "flywheel-neoforge-1.21.1-1.0.4.jar" to "curse.maven:create-328085:6641610",
     "Ponder-NeoForge-1.21.1-1.0.46.jar" to "curse.maven:create-328085:6323264",
+    "dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-1.3.3.jar" to "curse.maven:create-aeronautics-676721:9711672",
+    "dev.simulated_team.simulated.simulated-neoforge-1.21.1-1.3.3.jar" to "curse.maven:create-aeronautics-676721:9711672",
+    "createthrusters-2.2.4.jar" to "curse.maven:create-aeronautics-gadgets-and-gizmos-1537945:10448926",
+    "gadgetsngizmos-2.2.4.jar" to "curse.maven:create-aeronautics-gadgets-and-gizmos-1537945:10448926",
+    "veil-neoforge-1.21.1-4.3.2.jar" to "curse.maven:sable-1312371:8673825",
+    "sable-companion-common-1.21.1-1.6.0.jar" to "curse.maven:sable-1312371:8673825",
 ).forEach { (jar, mod) ->
     copyToLibs(jar) { configurations.detachedConfiguration(dependencies.create("$mod@jar")).singleFile }
 }
@@ -576,6 +587,12 @@ dependencies {
     compileOnly("blank:org.confluence.lib.confluence_magic_lib:0.0.1")
     compileOnly("blank:flywheel-neoforge:1.21.1:1.0.4")
     compileOnly("blank:Ponder-NeoForge:1.21.1:1.0.46")
+    compileOnly("blank:dev.eriksonn.aeronautics.aeronautics-neoforge:1.21.1:1.3.3")
+    compileOnly("blank:dev.simulated_team.simulated.simulated-neoforge:1.21.1:1.3.3")
+    compileOnly("blank:createthrusters:2.2.4")
+    compileOnly("blank:gadgetsngizmos:2.2.4")
+    compileOnly("blank:veil-neoforge:1.21.1:4.3.2")
+    compileOnly("blank:sable-companion-common:1.21.1:1.6.0")
 }
 
 // Mods loaded by the dev runs, see devMods above
