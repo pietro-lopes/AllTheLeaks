@@ -17,7 +17,7 @@ import java.util.Objects;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-@Issue(modId = "minecraft", issueId = "Ingredient Deduplication", versionRange = "1.20.1", mixins = {
+@Issue(modId = "minecraft", issueId = "Ingredient Deduplication", versionRange = "[1.20.1]", mixins = {
         "main.IngredientMixin", "main.IngredientMixin$IngredientAccessor", "main.IngredientMixin$TagValueMixin",
         "main.IngredientMixin$TagValueAccessor", "main.IngredientMixin$ItemValueAccessor", "main.IngredientLockMixin",
         "main.ItemStackLockMixin", "main.CompoundLockMixin", "main.ListTagLockMixin", "main.IntArrayTagMixin",

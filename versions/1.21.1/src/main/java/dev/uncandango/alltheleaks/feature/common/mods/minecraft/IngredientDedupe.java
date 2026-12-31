@@ -25,7 +25,7 @@ import java.util.concurrent.Executor;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-@Issue(modId = "minecraft", issueId = "Ingredient Deduplication", versionRange = "1.21.1", mixins = {
+@Issue(modId = "minecraft", issueId = "Ingredient Deduplication", versionRange = "[1.21.1]", mixins = {
         "main.IngredientMixin", "main.IngredientMixin$IngredientAccessor",
         "main.accessor.PatchedDataComponentMapAccessor", "main.IngredientLockMixin",
         "main.ItemStackLockMixin" }, config = "ingredientDedupe", configActivated = false, description = "Deduplicates VANILLA ingredients to reduce memory usage")

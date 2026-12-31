@@ -57,6 +57,7 @@ abstract class GenerateFixes : DefaultTask() {
         try {
             zips.forEach { zip -> zip.stream().forEach { entries.putIfAbsent(it.name, zip) } }
             val ours = classes.asFileTree.matching { include("$OURS**/*.class") }.map { read(it.readBytes()) }.associateBy { it.name }
+            checkRanges(ours.values)
             val before = previous()
             val unknown = ArrayList<String>()
             val fixes = ours.values.filter { it.name.startsWith("${OURS}leaks/") }.sortedBy { it.name }.mapNotNull { node ->
@@ -94,6 +95,16 @@ abstract class GenerateFixes : DefaultTask() {
     }
 
     /** One for each version range that was released, the last one has no version until the next release */
+    /** Maven takes a version without brackets as a recommendation, which any version matches */
+    private fun checkRanges(ours: Collection<ClassNode>) {
+        val bare = ours.flatMap { node ->
+            val issue = node.visibleAnnotations.orEmpty().find { it.desc == "L${OURS}annotation/Issue;" } ?: return@flatMap emptyList()
+            (listOf(issue.value("versionRange")) + (issue.value("extraModDepVersions") as List<*>?).orEmpty())
+                .filter { "$it" != "*" && "$it".first() !in "[(" }.map { "${node.name.removePrefix(OURS)}: \"$it\"" }
+        }
+        if (bare.isNotEmpty()) throw GradleException("Use \"*\" or a range like \"[1.0.0]\", these match every version: $bare")
+    }
+
     private fun releases(before: List<Map<String, String?>>?, range: String): List<Map<String, String?>> {
         val old = before.orEmpty().filter { it["since"] != null }
         val current = old.lastOrNull()

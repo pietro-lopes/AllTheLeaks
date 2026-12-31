@@ -10,7 +10,7 @@ import net.minecraftforge.event.server.ServerStoppedEvent;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
-@Issue(modId = "minecraft", issueId = "ResourceLocation Deduplication", versionRange = "1.20.1", mixins = {
+@Issue(modId = "minecraft", issueId = "ResourceLocation Deduplication", versionRange = "[1.20.1]", mixins = {
         "main.ResourceLocationMixin" }, config = "resourceLocationDedupe", description = "Deduplicates ResourceLocations, should be tested to check if it is worth for your case")
 public class ResourceLocationDedupe {
     public static final AtomicLong TIMER = new AtomicLong();

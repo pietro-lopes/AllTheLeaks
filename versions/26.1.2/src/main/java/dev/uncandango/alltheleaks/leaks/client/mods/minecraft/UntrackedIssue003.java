@@ -15,7 +15,7 @@ import java.lang.invoke.VarHandle;
 import java.util.HashSet;
 import java.util.Map;
 
-@Issue(modId = "minecraft", versionRange = "26.1.2", description = "Removes chunk meshes of the previous level from the buffers of `SectionRenderDispatcher`")
+@Issue(modId = "minecraft", versionRange = "[26.1.2]", description = "Removes chunk meshes of the previous level from the buffers of `SectionRenderDispatcher`")
 public class UntrackedIssue003 {
     public static final VarHandle CHUNK_UBER_BUFFERS;
     public static final VarHandle VERTEX_BUFFER;

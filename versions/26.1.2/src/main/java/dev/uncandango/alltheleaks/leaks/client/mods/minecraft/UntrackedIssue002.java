@@ -10,7 +10,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(modId = "minecraft", versionRange = "26.1.2", description = "Stops the recipe entry of `SessionSearchTrees#reloaders` from keeping the level it was created with")
+@Issue(modId = "minecraft", versionRange = "[26.1.2]", description = "Stops the recipe entry of `SessionSearchTrees#reloaders` from keeping the level it was created with")
 public class UntrackedIssue002 {
     public static final VarHandle RELOADERS;
     public static final VarHandle RECIPE_COLLECTIONS;

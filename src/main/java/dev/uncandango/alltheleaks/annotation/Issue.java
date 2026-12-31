@@ -15,6 +15,7 @@ public @interface Issue {
 
 	String issueId() default "[untracked]";
 
+	/** A range like "[1.0.0,2.0.0)" or "[1.0.0]", or "*" for all versions. Without brackets, any version would match */
 	String versionRange();
 
 	String[] mixins() default {};
