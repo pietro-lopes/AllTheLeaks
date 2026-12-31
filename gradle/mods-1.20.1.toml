@@ -42,6 +42,7 @@ create-mobile-packages = { module = "curse.maven:create-mobile-packages-1232978"
 createaddition = { module = "curse.maven:createaddition-439890", version = "4685223" } # createaddition-1.20.1-1.0.0b.jar
 curios = { module = "curse.maven:curios-309927", version = "4731891" } # curios-forge-5.2.0+1.20.1.jar
 cyclops-core = { module = "curse.maven:cyclops-core-232758", version = "5262063" } # CyclopsCore-1.20.1-1.19.1.jar
+dawn-of-the-flood = { module = "curse.maven:dawn-of-the-flood-965825", version = "8963735" } # dotf-0.6.3-R-1.20.1.jar
 difficulty-lock = { module = "curse.maven:difficulty-lock-390886", version = "5146560" } # difficultylock-1.20.1-4.1.jar
 domestication-innovation = { module = "curse.maven:domestication-innovation-591149", version = "4578807" } # domesticationinnovation-1.7.0-1.20.jar
 draconic-evolution = { module = "curse.maven:draconic-evolution-223565", version = "6793843" }
@@ -100,6 +101,7 @@ modernfix = { module = "curse.maven:modernfix-790626", version = "6766127" }
 moonlight = { module = "curse.maven:selene-499980", version = "5938277" } # moonlight-1.20-2.13.32-forge.jar
 mouse-tweaks = { module = "curse.maven:mouse-tweaks-60089", version = "5338457" } # MouseTweaks-forge-mc1.20.1-2.25.1.jar
 mowzies-mobs = { module = "curse.maven:mowzies-mobs-250498", version = "5399941" }
+munch = { module = "curse.maven:munch-1729883", version = "10299084" } # munch-forge-1.0.6-mc1.20.1.jar
 mythicbotany = { module = "curse.maven:mythicbotany-400058", version = "5101899" } # MythicBotany-1.20.1-4.0.3.jar
 nei-features-for-jei = { module = "curse.maven:nei-features-for-jei-1759425", version = "10162112" } # neiaddon-forge-1.20.1-1.4.1.jar
 nuclearcraft = { module = "curse.maven:nuclearcraft-neoteric-840010", version = "4947601" } # NuclearCraft-1.20.1-1.0.0-beta.1.jar
@@ -115,6 +117,7 @@ powah = { module = "curse.maven:powah-rearchitected-633483", version = "6828054"
 prefab = { module = "curse.maven:prefab-246550", version = "9512023" } # prefab-1.10.0.2.jar
 presence-footsteps = { module = "curse.maven:presence-footsteps-forge-433068", version = "10713633" } # PresenceFootstepsForge-1.20.1-1.10.1.jar
 productivebees = { module = "curse.maven:productivebees-377897", version = "5566102" }
+profets-veinminer = { module = "curse.maven:profets-veinminer-1709829", version = "10521839" } # veinminer-2.3.24-1.20.1-forge.jar
 project-red-expansion = { module = "curse.maven:project-red-expansion-229048", version = "6868144" } # ProjectRed-1.20.1-4.21.0-expansion.jar
 punchy = { module = "curse.maven:punchy-1374153", version = "10142458" } # punchy-3.2c-forge-1.20.1.jar
 questlog = { module = "curse.maven:questlog-1202066", version = "10182173" } # questlog-forge-1.20.1-3.6.0.jar
@@ -139,6 +142,7 @@ travelers-backpack = { module = "curse.maven:travelers-backpack-321117", version
 tree-harvester = { module = "curse.maven:tree-harvester-367178", version = "10380268" } # treeharvester-1.20.1-11.2.jar
 twilight-forest = { module = "curse.maven:the-twilight-forest-227639", version = "5468648" }
 utilitix = { module = "curse.maven:utilitix-463703", version = "9750698" } # UtilitiX-1.20.1-0.8.29.jar
+voxy-server-side = { module = "curse.maven:voxy-server-side-forge-neoforge-1591852", version = "10302998" } # vss-0.3.8-forge-1.20.1.jar
 what-are-they-up-to = { module = "curse.maven:what-are-they-up-to-945479", version = "6315241" }
 xaeros-minimap = { module = "curse.maven:xaeros-minimap-263420", version = "6778028" }
 xaeros-world-map = { module = "curse.maven:xaeros-world-map-317780", version = "9067273" } # xaeroworldmap-forge-1.20.1-1.47.0.jar
@@ -269,6 +273,9 @@ compile = [
     "blueprint",
     "immersive-particles",
     "island-wave",
+    "dawn-of-the-flood",
+    "munch",
+    "voxy-server-side",
     "punchy",
     "bandwidth-optimizer",
     "hex-casting",

@@ -54,6 +54,13 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Old entities and client levels held by Roundabout after rendering the items that they hold
 - Old client levels held by the entity models of Blueprint, which Upgrade Aquatic uses
 - Unloaded chunks held by the paths of mobs that use Citadel, such as the leafcutter ants of Alex's Mobs
+- Old client levels held by the light of Profet's Blocklook, which Profet's Veinminer contains, in dimensions without a sky
+- Old entities held by Munch after another mod cancels the rendering of an item
+- Mobs of Dawn of the Flood that were never released after they died or were unloaded, and those rendered last
+- Unloaded levels held by Voxy Server Side
+- Old entities and client levels held by the elytra renderer when Origins (Apoli) is installed
+- Players held by armor that is rendered with GeckoLib, such as TROL Armor with Origins
+- Unloaded chunks held by the paths of Ice and Fire mobs
 - The player who runs `/atl find_leaks` is no longer held until the search ends
 
 ## 2.2.0

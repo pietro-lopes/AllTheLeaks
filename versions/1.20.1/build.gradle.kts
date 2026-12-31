@@ -269,6 +269,7 @@ require(devMods in listOf("minimal", "instance")) { "Unknown devMods \"$devMods\
 val instanceMods = listOf(
     // "accessories-938917",
     // "accessories-cc-layer-1005683", // has its own Curios
+    "aaa-particles-979809",
     "aether-255308",
     "alchemylib-293426",
     "alexs-mobs-426558",
@@ -299,6 +300,7 @@ val instanceMods = listOf(
     "chemlib-340666",
     "citadel-331936",
     "clientsort-1049891",
+    "clockworklib-1009328",
     "cloth-config-348521",
     "codechicken-lib-1-8-242818",
     "cofh-core-69162",
@@ -318,6 +320,7 @@ val instanceMods = listOf(
     "curios-309927",
     "cyclops-core-232758",
     "datapack-anvil-432817",
+    "dawn-of-the-flood-965825",
     "difficulty-lock-390886",
     "domestication-innovation-591149",
     "domum-ornamentum-527361",
@@ -329,6 +332,7 @@ val instanceMods = listOf(
     "ecliptic-seasons-1118306",
     "elemental-craft-395158",
     "elenai-dodge-2-442962",
+    "embeddium-908741",
     "emi-580555",
     "emi-loot-681783",
     "ender-io-64578",
@@ -337,6 +341,7 @@ val instanceMods = listOf(
     "enigmatic-legacy-336184",
     "evilcraft-74610",
     "ewewukeks-musket-mod-354562",
+    "fabridge-1034994",
     "fauna-engine-1766276",
     "ferritecore-429235",
     "findme-291936",
@@ -384,10 +389,12 @@ val instanceMods = listOf(
     "mouse-tweaks-60089",
     "mowzies-mobs-250498",
     "mru-669659",
+    "munch-1729883",
     "mythicbotany-400058",
     "nei-features-for-jei-1759425",
     "nuclearcraft-neoteric-840010",
     "occultism-361026",
+    "oculus-581495", // Dawn of the Flood does not start without it
     "origins-forge-474438",
     "patchouli-306770",
     "paucal-597824",
@@ -402,6 +409,7 @@ val instanceMods = listOf(
     "presence-footsteps-forge-433068",
     "prism-lib-638111",
     "productivebees-377897",
+    "profets-veinminer-1709829",
     "project-red-core-228702",
     "project-red-expansion-229048",
     "projecte-226410",
@@ -431,6 +439,7 @@ val instanceMods = listOf(
     "structurize-298744",
     "super-factory-manager-306935",
     "supplementaries-412082",
+    "tacz-trol-armor-1588637",
     // "terrafirmacraft-302973", // crashes with serene-seasons, both redirect the same call in Biome
     // "tfc-volcanoes-962578", // its @Overwrite mixins break the run
     "the-lost-cities-269024",
@@ -501,6 +510,7 @@ mapOf(
     "mclib-20.jar" to mods1201.geckolib,
     "fabric-networking-api-v1-1.3.11+503a202477.jar" to mods1201.forgified.fabric.api,
     "apoli-forge-1.20.1-2.9.0.8.jar" to mods1201.origins,
+    "profet_blocklook-1.20.1-forge-0.1.36.jar" to mods1201.profets.veinminer,
 ).filterKeys { !file("libs/$it").isFile }.forEach { (jar, mod) ->
     val outerJar = configurations.detachedConfiguration(dependencies.create("${mod.get()}@jar")).singleFile
     zipTree(outerJar).matching { include("META-INF/jarjar/$jar") }.singleFile.copyTo(file("libs/$jar"))
@@ -571,6 +581,7 @@ dependencies {
     modCompileOnly("blank:flywheel-forge-1.20:0.6.9-4") // flywheel-forge-1.20.1-0.6.9-4.jar
     modCompileOnly("blank:fabric-networking-api-v1:1.3.11+503a202477")
     modCompileOnly("blank:apoli-forge-1.20.1:2.9.0.8")
+    modCompileOnly("blank:profet_blocklook-1.20.1-forge:0.1.36")
 }
 
 // Mods loaded by the dev runs, see devMods above

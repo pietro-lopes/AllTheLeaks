@@ -10,6 +10,7 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.layers.ElytraLayer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.ModelManager;
@@ -37,12 +38,15 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.LightChunkGetter;
+import net.minecraft.world.level.lighting.LayerLightSectionStorage;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.lang.reflect.Field;
@@ -191,17 +195,22 @@ final class ModTriggers {
                     ember.invoke(null, Minecraft.getInstance().level, player.getX(), player.getEyeY(),
                             player.getZ() + 3, 0D, 0.05D, 0D, false);
             };
-            // The ants calculate a path and then stand still in the middle of it
-            case "citadel" -> () -> {
+            // The same as when another mod cancels the rendering of the item after the mod has saved it
+            case "munch" -> () -> Class.forName("dev.munch.client.Hook")
+                    .getMethod("enter", LivingEntity.class, ItemStack.class)
+                    .invoke(null, Minecraft.getInstance().player, new ItemStack(Items.APPLE));
+            // The mobs calculate a path and then stand still in the middle of it
+            case "citadel", "iceandfire_path" -> () -> {
                 var server = Minecraft.getInstance().getSingleplayerServer();
-                server.execute(() -> guarded(modId, () -> {
-                    var ants = ants(server);
-                    if (ants.isEmpty())
-                        throw new IllegalStateException("No ants");
-                    for (var ant : ants) {
-                        var navigation = ant.getNavigation();
+                var owner = modId.equals("citadel") ? "citadel" : "iceandfire";
+                server.execute(() -> guarded(owner, () -> {
+                    var mobs = pathMobs(owner, server);
+                    if (mobs.isEmpty())
+                        throw new IllegalStateException("No mobs");
+                    for (var mob : mobs) {
+                        var navigation = mob.getNavigation();
                         navigation.stop();
-                        navigation.moveTo(ant.getX() + 24, ant.getY(), ant.getZ(), 1);
+                        navigation.moveTo(mob.getX() + 24, mob.getY(), mob.getZ(), 1);
                         var result = get(navigation, "pathResult");
                         if (result == null)
                             throw new IllegalStateException("No path");
@@ -213,7 +222,7 @@ final class ModTriggers {
                             throw new IllegalStateException(e);
                         }
                         navigation.tick();
-                        ant.setNoAi(true);
+                        mob.setNoAi(true);
                     }
                 }));
             };
@@ -475,17 +484,81 @@ final class ModTriggers {
                     return "last rendered "
                             + identity(get(((LivingEntityRenderer<?, ?>) renderers.get(type)).getModel(), "entity"));
                 });
-                logHeld("citadel", () -> {
-                    var chunks = new StringBuilder("chunks in paths");
-                    for (var ant : ants(Minecraft.getInstance().getSingleplayerServer())) {
-                        var result = get(ant.getNavigation(), "pathResult");
-                        var job = result == null ? null : get(result, "job");
-                        chunks.append(' ').append(job == null ? "none"
-                                : Arrays.stream((Object[][]) get(get(job, "world"), "chunkArray"))
-                                        .flatMap(Arrays::stream).filter(Objects::nonNull).count());
-                    }
-                    return chunks;
+                for (var owner : List.of("citadel", "iceandfire")) {
+                    logHeld(owner, () -> {
+                        var chunks = new StringBuilder("chunks in paths");
+                        for (var mob : pathMobs(owner, Minecraft.getInstance().getSingleplayerServer())) {
+                            var result = get(mob.getNavigation(), "pathResult");
+                            var job = result == null ? null : get(result, "job");
+                            chunks.append(' ').append(job == null ? "none"
+                                    : Arrays.stream((Object[][]) get(get(job, "world"), "chunkArray"))
+                                            .flatMap(Arrays::stream).filter(Objects::nonNull).count());
+                        }
+                        return chunks;
+                    });
+                }
+                logHeld("munch", () -> {
+                    var hook = Class.forName("dev.munch.client.Hook");
+                    return "depth " + field(hook, "depth").get(null) + ", entities "
+                            + Arrays.stream((Object[]) field(hook, "ENTITIES").get(null)).filter(Objects::nonNull)
+                                    .map(ModTriggers::identity).toList()
+                            + ", current " + identity(Minecraft.getInstance().player);
                 });
+                logHeld("profet_blocklook", () -> {
+                    var lightHold = Class.forName("io.github.profetgit.blocklook.LightHold");
+                    var levels = new StringBuilder("levels");
+                    for (var name : List.of("skyStorage", "blockStorage")) {
+                        var storage = field(lightHold, name).get(null);
+                        levels.append(' ').append(name).append(' ').append(storage == null ? "null"
+                                : identity(((LightChunkGetter) ObfuscationReflectionHelper
+                                        .findField(LayerLightSectionStorage.class, "f_75739_").get(storage))
+                                        .getLevel()));
+                    }
+                    return levels + ", current " + identity(Minecraft.getInstance().level);
+                });
+                logHeld("dotf", () -> {
+                    var mobs = (Collection<?>) field(Class.forName("net.teamabyssalofficial.registry.EntityRegistry"),
+                            "FLOOD_FORMS").get(null);
+                    var held = new StringBuilder("mobs " + mobs.size() + ", removed "
+                            + mobs.stream().filter(mob -> ((Entity) mob).isRemoved()).count() + ", levels "
+                            + mobs.stream().map(mob -> ((Entity) mob).level()).distinct().map(ModTriggers::identity)
+                                    .toList()
+                            + ", rendered");
+                    for (var renderer : Minecraft.getInstance().getEntityRenderDispatcher().renderers.values()) {
+                        if (!renderer.getClass().getName().startsWith("net.teamabyssalofficial."))
+                            continue;
+                        for (var field : renderer.getClass().getDeclaredFields()) {
+                            if (!Entity.class.isAssignableFrom(field.getType()))
+                                continue;
+                            field.setAccessible(true);
+                            if (field.get(renderer) != null)
+                                held.append(' ').append(identity(field.get(renderer)));
+                        }
+                    }
+                    return held;
+                });
+                logHeld("apoli", () -> {
+                    var held = new StringBuilder("elytra of");
+                    var renderer = Minecraft.getInstance().getEntityRenderDispatcher().renderers
+                            .get(EntityType.ARMOR_STAND);
+                    for (var layer : (Collection<?>) get(renderer, "layers")) {
+                        if (layer instanceof ElytraLayer<?, ?>)
+                            held.append(' ').append(identity(get(layer, "livingEntity")));
+                    }
+                    return held;
+                });
+                logHeld("trol_armor", () -> {
+                    var item = ForgeRegistries.ITEMS.getValue(new ResourceLocation("trol_armor", "lowexo_chestplate"));
+                    var renderer = get(item.getRenderPropertiesInternal(), "renderer");
+                    return renderer == null ? "not rendered"
+                            : "stack " + get(renderer, "currentStack") + ", entity "
+                                    + identity(get(renderer, "currentEntity"));
+                });
+                logHeld("vss",
+                        () -> "levels " + identities((Collection<?>) field(
+                                Class.forName("dev.xantha.vss.common.BlockEntityTickerCompactor"), "REQUESTED_LEVELS")
+                                .get(null))
+                                + ", current " + identity(Minecraft.getInstance().level));
                 logHeld("questlog", () -> {
                     var manager = field(Class.forName("org.infernalstudios.questlog.QuestlogClient"),
                             "QUEST_MANAGER_INSTANCE").get(null);
@@ -616,18 +689,19 @@ final class ModTriggers {
         }
     }
 
-    private static List<Mob> ants(MinecraftServer server) {
-        var ants = new ArrayList<Mob>();
+    /** The mobs that use the paths of Citadel, or of the copy in Ice and Fire */
+    private static List<Mob> pathMobs(String modId, MinecraftServer server) {
+        var type = modId.equals("citadel") ? "alexsmobs:leafcutter_ant" : "iceandfire:myrmex_worker";
+        var mobs = new ArrayList<Mob>();
         if (server == null)
-            return ants;
+            return mobs;
         for (var level : server.getAllLevels()) {
             for (var entity : level.getAllEntities()) {
-                if (entity instanceof Mob mob && EntityType.getKey(entity.getType()).toString()
-                        .equals("alexsmobs:leafcutter_ant"))
-                    ants.add(mob);
+                if (entity instanceof Mob mob && EntityType.getKey(entity.getType()).toString().equals(type))
+                    mobs.add(mob);
             }
         }
-        return ants;
+        return mobs;
     }
 
     private static String levelOf(Object particle) {
@@ -648,7 +722,8 @@ final class ModTriggers {
     }
 
     private static void guarded(String modId, Trigger trigger) {
-        if (!modId.equals("held") && !modId.equals("resources") && !ModList.get().isLoaded(modId))
+        if (!modId.equals("held") && !modId.equals("resources")
+                && !ModList.get().isLoaded(modId.equals("iceandfire_path") ? "iceandfire" : modId))
             return;
         try {
             trigger.run();
