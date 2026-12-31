@@ -30,6 +30,7 @@ bosses-of-mass-destruction = { module = "curse.maven:bosses-of-mass-destruction-
 building-gadgets = { module = "curse.maven:building-gadgets-298187", version = "5615703" } # buildinggadgets2-1.3.7.jar
 cataclysm = { module = "curse.maven:lendercataclysm-551586", version = "8706841" } # L_Enders Cataclysm 1.21.1-3.33.jar
 cb-multipart = { module = "curse.maven:cb-multipart-258426", version = "7280616" }
+celestisynth = { module = "curse.maven:celestisynth-1-21-1-1672331", version = "8867800" } # celestisynth-1.21.1-1.3.9.jar
 charta = { module = "curse.maven:charta-1150549", version = "8029373" } # charta-neoforge-1.21.1-1.2.5.jar
 citadel = { module = "curse.maven:citadel-1-21-1-port-1415723", version = "7982052" }
 coastal-waves = { module = "curse.maven:coastal-waves-1155936", version = "7208601" }
@@ -44,6 +45,7 @@ crafting-tweaks = { module = "curse.maven:crafting-tweaks-233071", version = "67
 create = { module = "curse.maven:create-328085", version = "6323264" }
 create-connected = { module = "curse.maven:create-connected-947914", version = "9868814" } # create_connected-1.3.4-mc1.21.1
 create-deep-seas = { module = "curse.maven:create-deep-seas-1533137", version = "9601142" } # create_submarine-3.4.8.jar
+create-pocket-sized = { module = "curse.maven:pocket-1672138", version = "10078359" } # pocket-0.40.3.jar
 creativecore = { module = "curse.maven:creativecore-257814", version = "5773866" } # CreativeCore_NEOFORGE_v2.12.17_mc1.21.1.jar
 cult-of-azazel = { module = "curse.maven:cult-of-azazel-1571005", version = "8655331" } # cultofazazelneoforge-1.1.4.12.jar
 curios = { module = "curse.maven:curios-continuation-1037991", version = "5638950" } # curios-neoforge-9.0.6+1.21.jar
@@ -91,6 +93,7 @@ jade-addons = { module = "curse.maven:jade-addons-583345", version = "9056575" }
 jei = { module = "curse.maven:jei-238222", version = "5781938" } # jei-1.21.1-neoforge-19.19.6.236.jar
 jonns-trophies = { module = "curse.maven:jonns-trophies-510170", version = "6298097" }
 journeymap = { module = "curse.maven:journeymap-32274", version = "5820528" } # 1.21.1-6.0.0-beta.28
+juicy-chests = { module = "curse.maven:juicy-chests-animated-chest-opening-loot-reveal-1812122", version = "9756082" } # juicychests-neoforge-mc1.21.1-0.2.1.jar
 just-dire-things = { module = "curse.maven:just-dire-things-1002348", version = "5615453" } # justdirethings-1.0.0.jar
 just-enough-professions = { module = "curse.maven:just-enough-professions-jep-417645", version = "5805652" } # JustEnoughProfessions-neoforge-1.21.1-4.0.3.jar
 lionfish-api = { module = "curse.maven:lionfish-api-1001614", version = "6168249" }
@@ -143,8 +146,10 @@ spectrum = { module = "curse.maven:spectrum-556967", version = "10079079" } # sp
 super-factory-manager = { module = "curse.maven:super-factory-manager-306935", version = "6361523" }
 supplementaries = { module = "curse.maven:supplementaries-412082", version = "6462647" }
 tfmg-community-edition = { module = "curse.maven:tfmg-community-edition-1653026", version = "9482161" } # tfmg-1.21.1-1.3.3a-community.jar
+the-awakening = { module = "curse.maven:the-awakening-1565092", version = "10537162" } # awakened-1.26.3-1.21.1.jar
 the-bumblezone = { module = "curse.maven:the-bumblezone-forge-362479", version = "9947061" } # the_bumblezone-7.20.2-1.21.1-neoforge.jar
 theurgy-kubejs = { module = "curse.maven:theurgy-kubejs-963206", version = "7128751" }
+tidy-pockets = { module = "curse.maven:tidy-pockets-1709849", version = "10622569" } # tidypockets-1.4.4-1.21.1-neoforge.jar
 titanium = { module = "curse.maven:titanium-287342", version = "6875285" }
 transfer-labels = { module = "curse.maven:transfer-labels-1184406", version = "6540203" } # transfer_labels-0.1.0.jar
 travelers-backpack = { module = "curse.maven:travelers-backpack-321117", version = "5602831" } # travelersbackpack-neoforge-1.21-10.0.5.jar
@@ -298,6 +303,11 @@ compile = [
     "vanillabackport",
     "vortylib",
     "weavers-paradise",
+    "celestisynth",
+    "create-pocket-sized",
+    "juicy-chests",
+    "the-awakening",
+    "tidy-pockets",
     "aaron",
     "geore-nouveau",
     "dragon-mounts-remastered",

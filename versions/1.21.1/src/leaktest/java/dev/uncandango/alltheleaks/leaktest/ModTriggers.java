@@ -2,6 +2,7 @@ package dev.uncandango.alltheleaks.leaktest;
 
 import com.google.common.cache.Cache;
 import com.mojang.authlib.GameProfile;
+import dev.uncandango.alltheleaks.leaktest.mixin.EntityRenderDispatcherAccessor;
 import io.netty.channel.embedded.EmbeddedChannel;
 import io.wispforest.accessories.api.AccessoriesCapability;
 import net.minecraft.client.KeyMapping;
@@ -9,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -28,6 +30,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -40,6 +43,8 @@ import net.neoforged.neoforge.common.NeoForge;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -282,6 +287,52 @@ final class ModTriggers {
                         .setScreen((Screen) Class.forName("net.createmod.ponder.foundation.ui.PonderUI").getMethod("of",
                                 ResourceLocation.class).invoke(null, ResourceLocation.parse("create:redstone_link")));
             };
+            // Opens the inventory and moves nothing, but the mod remembers the menu like for a click
+            case "tidypockets" -> () -> {
+                var minecraft = Minecraft.getInstance();
+                minecraft.setScreen(new InventoryScreen(minecraft.player));
+                var animations = Class.forName("io.github.profetgit.tidypockets.anim.FlyAnims");
+                animations.getMethod("begin", AbstractContainerMenu.class).invoke(null, minecraft.player.containerMenu);
+                animations.getMethod("end", AbstractContainerMenu.class).invoke(null, minecraft.player.containerMenu);
+            };
+            // The same as when a shrink ray is held
+            case "pocket" -> () -> Class.forName("com.misterblusky9.pocket.compression.EntityCompressionTargeting")
+                    .getMethod("find", Player.class, double.class).invoke(null, Minecraft.getInstance().player, 16D);
+            // Two docking connectors only pair on moving structures, so this adds the pair by itself
+            case "simulated" -> () -> {
+                var blocks = "dev.simulated_team.simulated.content.blocks.";
+                var level = Minecraft.getInstance().level;
+                var pos = Minecraft.getInstance().player.blockPosition();
+                var controller = staticField(blocks + "docking_connector.DockingConnectorBlockEntity",
+                        "MAGNET_CONTROLLER").get(null);
+                var newPair = Class.forName(blocks + "docking_connector.DockingConnectorPair").getConstructors()[0];
+                var consumer = Class.forName(blocks + "redstone_magnet.MagnetConsumer");
+                controller.getClass().getMethod("tryAddPair", Level.class, BlockPos.class, BlockPos.class, consumer)
+                        .invoke(controller, level, pos, pos.above(), Proxy.newProxyInstance(consumer.getClassLoader(),
+                                new Class<?>[] { consumer }, (proxy, method, args) -> newPair.newInstance(args)));
+            };
+            // Only logs what these mods hold now
+            case "celestisynth" -> () -> {
+                for (var data : List.of("animationData", "otherAnimationData", "mirroredAnimationData"))
+                    logHeld("celestisynth", "org.thecelestialworkshop.celestisynth.api.animation.player.CSAnimator",
+                            data);
+                logHeld("juicychests", "dev.vitral.juicychests.VaultFx", "lastLevel");
+                logHeld("tidypockets", "io.github.profetgit.tidypockets.anim.FlyAnims", "snapMenu");
+                logHeld("tidypockets", "io.github.profetgit.tidypockets.lock.ContainerLocks", "openMenu");
+                logHeld("tidypockets", "io.github.profetgit.tidypockets.tools.ContainerTools", "placedScreen");
+                logHeld("awakened", "com.awakenedmod.awakened.client.render.HeadAnchor", "level");
+                logHeld("pocket", "com.misterblusky9.pocket.compression.EntityCompressionTargeting", "cachedLevel");
+                logHeld("pocket", "com.misterblusky9.pocket.compression.EntityCompressionTargeting", "cachedPlayer");
+                logHeld("simulated",
+                        "dev.simulated_team.simulated.content.blocks.docking_connector.DockingConnectorBlockEntity",
+                        "MAGNET_CONTROLLER", "pairMap");
+                logHeld("create", "dev.engine_room.flywheel.impl.visualization.VisualizationManagerImpl", "MANAGERS",
+                        "cache");
+                logRendered("olympusmythology", "olympus$renderedEntity");
+                logRendered("awakened", "awakened$rendering");
+                LeakTest.log("HELD now " + identity(Minecraft.getInstance().level) + ", "
+                        + identity(Minecraft.getInstance().player));
+            };
             // Only logs what these mods hold now, so that a run without leaks is not one where nothing happened
             case "sable" -> () -> {
                 logHeld("create", "com.simibubi.create.Create", "REDSTONE_LINK_NETWORK_HANDLER", "connections");
@@ -327,6 +378,26 @@ final class ModTriggers {
             LeakTest.log("HELD " + path + " = " + value);
         } catch (ReflectiveOperationException | RuntimeException e) {
             LeakTest.logError("FAILED held " + path, e);
+        }
+    }
+
+    /** The entities in a field that a mixin of the mod adds to the renderers */
+    private static void logRendered(String modId, String name) {
+        if (!ModList.get().isLoaded(modId))
+            return;
+        var minecraft = Minecraft.getInstance();
+        var held = new ArrayList<String>();
+        try {
+            var renderers = new ArrayList<Object>(((EntityRenderDispatcherAccessor) minecraft
+                    .getEntityRenderDispatcher()).atlleaktest$getRenderers().values());
+            renderers.addAll(minecraft.getEntityRenderDispatcher().getSkinMap().values());
+            for (var renderer : renderers) {
+                if (renderer instanceof LivingEntityRenderer<?, ?> && get(renderer, name) != null)
+                    held.add(identity(get(renderer, name)));
+            }
+            LeakTest.log("HELD " + name + " = " + held);
+        } catch (ReflectiveOperationException e) {
+            LeakTest.logError("FAILED held " + name, e);
         }
     }
 

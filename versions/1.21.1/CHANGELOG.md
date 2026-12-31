@@ -31,6 +31,9 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Players that left the level, held by Jade Addons after looking at a contraption of Create
 - The player who runs `/atl find_leaks` is no longer held until the search ends
 - Old players held by Ars Affinity 1.0.3 and newer after a respawn or after leaving a server, before only the versions up to 1.0.2 were fixed ([#40](https://github.com/zeroregard/Ars-Affinity/issues/40))
+- Old players held by Celestisynth, Create: Pocket Sized and Tidy Pockets, and players that left the server held by Celestisynth
+- Old client levels held by Create: Pocket Sized, Juicy Chests, The Awakening and the docking connectors of Simulated
+- Entities that left the level, held by the renderers when Olympus! or The Awakening is installed
 
 ## 2.1.0
 
