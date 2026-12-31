@@ -88,6 +88,8 @@ file from the `@Issue` classes and their mixins, commit it together with the fix
   sets or clears them. Add others with `suspects = "com.example.Class#field"`,
   for example when a mixin only prevents the leak. `build/fixes-unmatched.txt` of
   each version lists the fixes without a field.
+- When a fix releases fields of other mods too, set `through` to a mod id or a
+  class that is always in the trace. Without it only fields of `modId` match.
 - When a fix gets better for a field that it already had, set the version of that
   field to `null` by hand.
 - A `suspects` field added to a fix that is already released starts with `null`,

@@ -14,7 +14,8 @@ import java.lang.invoke.VarHandle;
         suspects = {"com.rieno.gadgetsandgizmos.lib.client.render.SimulatedDiagramMiniRenderer#clientSubLevel",
                 "com.rieno.gadgetsandgizmos.lib.client.render.SimulatedDiagramMiniRenderer#screen",
                 "dev.simulated_team.simulated.content.entities.diagram.screen.DiagramScreen#subLevel",
-                "dev.simulated_team.simulated.content.entities.diagram.screen.DiagramScreen#diagram"})
+                "dev.simulated_team.simulated.content.entities.diagram.screen.DiagramScreen#diagram"},
+        through = "createthrusters")
 public class UntrackedIssue001 {
     public static final VarHandle DIAGRAM_RENDERER;
 

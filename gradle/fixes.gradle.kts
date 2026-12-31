@@ -74,6 +74,7 @@ abstract class GenerateFixes : DefaultTask() {
                     "releases" to releases(before[id]?.releases, issue.value("versionRange") as String))
                     // The mod releases it by itself, we only do it before checking for leaks
                     .also { if (issue.value("onLeakCheck") == true) it["onLeakCheck"] = true }
+                    .also { fix -> through(id, issue)?.let { fix["through"] = it } }
             }
             if (fixes.isEmpty()) throw GradleException("No fix was found in ${classes.files}")
             output.get().asFile.writeText("{\"minecraft\": ${JsonOutput.toJson(minecraft.get())}, \"fixes\": [\n" +
@@ -112,6 +113,13 @@ abstract class GenerateFixes : DefaultTask() {
         val current = old.lastOrNull()
         if (current != null && current["versions"] == range) return old
         return old + linkedMapOf("versions" to range, "since" to released.orNull)
+    }
+
+    /** A mod id or a class, which is only useful when it exists */
+    private fun through(id: String, issue: AnnotationNode): String? {
+        val through = (issue.value("through") as String?)?.ifEmpty { null } ?: return null
+        if ('.' in through && find(through.replace('.', '/')) == null) throw GradleException("\"$through\" of $id does not exist")
+        return through
     }
 
     private fun suspects(id: String, issue: AnnotationNode, node: ClassNode, others: List<ClassNode>, ours: Map<String, ClassNode>): List<String> {

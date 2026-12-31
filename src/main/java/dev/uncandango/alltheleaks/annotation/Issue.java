@@ -43,4 +43,10 @@ public @interface Issue {
 
 	/** Fields that hold what leaks, like {@code com.example.Class#field}. Only those that generateFixes does not find itself */
 	String[] suspects() default {};
+
+	/**
+	 * For a fix that releases fields of other mods too: the id of a mod or the name of a class that is always in the
+	 * trace of the suspect. The fields can also leak for another reason, which the fix does not help with
+	 */
+	String through() default "";
 }

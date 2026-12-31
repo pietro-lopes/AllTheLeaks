@@ -42,10 +42,12 @@ cooking-for-blockheads = { module = "curse.maven:cooking-for-blockheads-231484",
 corail-tombstone = { module = "curse.maven:corail-tombstone-243707", version = "6956885" } # tombstone-1.20.1-9.0.9.jar
 crafting-tweaks = { module = "curse.maven:crafting-tweaks-233071", version = "6784518" }
 create = { module = "curse.maven:create-328085", version = "6323264" }
+create-connected = { module = "curse.maven:create-connected-947914", version = "9868814" } # create_connected-1.3.4-mc1.21.1
 create-deep-seas = { module = "curse.maven:create-deep-seas-1533137", version = "9601142" } # create_submarine-3.4.8.jar
 creativecore = { module = "curse.maven:creativecore-257814", version = "5773866" } # CreativeCore_NEOFORGE_v2.12.17_mc1.21.1.jar
 cult-of-azazel = { module = "curse.maven:cult-of-azazel-1571005", version = "8655331" } # cultofazazelneoforge-1.1.4.12.jar
 curios = { module = "curse.maven:curios-continuation-1037991", version = "5638950" } # curios-neoforge-9.0.6+1.21.jar
+dashpanels = { module = "curse.maven:dashpanels-1585610", version = "8592505" } # dashpanels 2.1
 dimension-stacking = { module = "curse.maven:dimension-stacking-1833862", version = "10609061" } # dimensionstacking-neoforge-1.21.1-1.2.1.jar
 diorama = { module = "curse.maven:diorama-1748961", version = "10079859" } # diorama-0.13.0-neoforge-1.21.1.jar
 doggy-talents = { module = "curse.maven:doggy-talents-next-694492", version = "5611845" } # DoggyTalentsNext-1.21-1.18.28.jar
@@ -212,7 +214,9 @@ compile = [
     "transfer-labels",
     "modernfix",
     "create",
+    "create-connected",
     "create-deep-seas",
+    "dashpanels",
     "jade-addons",
     "jonns-trophies",
     "relics",
