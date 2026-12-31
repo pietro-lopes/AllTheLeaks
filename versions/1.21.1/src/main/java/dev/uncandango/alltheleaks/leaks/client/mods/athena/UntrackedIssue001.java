@@ -12,7 +12,8 @@ public class UntrackedIssue001 {
     static {
         // runtime integrity check
         if (ModList.get().isLoaded("modernfix")) {
-            ReflectionHelper.getFieldFromClass(ModernFixMixinPlugin.class, "instance", ModernFixMixinPlugin.class, true);
+            ReflectionHelper.getFieldFromClass(ModernFixMixinPlugin.class, "instance", ModernFixMixinPlugin.class,
+                    true);
             ReflectionHelper.getMethodFromClass(ModernFixMixinPlugin.class, "isOptionEnabled",
                     MethodType.methodType(boolean.class, String.class), false);
         }

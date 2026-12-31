@@ -19,7 +19,8 @@ public class UntrackedIssue001 {
     public static final VarHandle CHUNK_FUTURE;
 
     static {
-        CHUNK_FUTURE = ReflectionHelper.getFieldFromClass(LocationModule.class, "chunkFuture", CompletableFuture.class, false);
+        CHUNK_FUTURE = ReflectionHelper.getFieldFromClass(LocationModule.class, "chunkFuture", CompletableFuture.class,
+                false);
         // runtime integrity check
         ReflectionHelper.getFieldFromClass(BaseModule.class, "allModules", List.class, true);
     }

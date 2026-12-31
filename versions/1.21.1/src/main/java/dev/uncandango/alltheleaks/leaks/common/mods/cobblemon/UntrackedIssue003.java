@@ -12,8 +12,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import java.lang.invoke.MethodType;
 import java.util.HashMap;
 
-@Issue(modId = "cobblemon", versionRange = "[1.8.4,)", description = "Removes the last entity from `MoLangExtensionsKt#mainThreadRuntime` when the server stops",
-        suspects = "com.cobblemon.mod.common.util.MoLangExtensionsKt#mainThreadRuntime$delegate")
+@Issue(modId = "cobblemon", versionRange = "[1.8.4,)", description = "Removes the last entity from `MoLangExtensionsKt#mainThreadRuntime` when the server stops", suspects = "com.cobblemon.mod.common.util.MoLangExtensionsKt#mainThreadRuntime$delegate")
 public class UntrackedIssue003 {
     static {
         // runtime integrity check

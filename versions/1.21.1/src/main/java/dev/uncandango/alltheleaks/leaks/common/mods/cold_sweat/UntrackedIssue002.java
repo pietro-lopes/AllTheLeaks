@@ -11,10 +11,12 @@ import java.lang.invoke.MethodType;
 import java.util.Collections;
 import java.util.Set;
 
-@Issue(modId = "cold_sweat", versionRange = "[2.4.5,)", mixins = {"main.HearthBlockEntityMixin", "main.BlockTempModifierMixin"}, description = "Uses one listener for all `HearthBlockEntity` instead of one for each that is never unregistered, and clears `BlockTempModifier#chunks` after it is used")
+@Issue(modId = "cold_sweat", versionRange = "[2.4.5,)", mixins = { "main.HearthBlockEntityMixin",
+        "main.BlockTempModifierMixin" }, description = "Uses one listener for all `HearthBlockEntity` instead of one for each that is never unregistered, and clears `BlockTempModifier#chunks` after it is used")
 public class UntrackedIssue002 {
     // Compares by identity. The client and the server use it at once
-    private static final Set<HearthBlockEntity> HEARTHS = Collections.newSetFromMap(new MapMaker().weakKeys().makeMap());
+    private static final Set<HearthBlockEntity> HEARTHS = Collections
+            .newSetFromMap(new MapMaker().weakKeys().makeMap());
 
     static {
         // runtime integrity check

@@ -16,7 +16,8 @@ public class Issue1325 {
     public static final VarHandle EFFECT_CREDIT;
 
     static {
-        EFFECT_CREDIT = ReflectionHelper.getFieldFromClass(ReflectionHelper.getClass("io.redspace.ironsspellbooks.effect.ImmolateEffect"),
+        EFFECT_CREDIT = ReflectionHelper.getFieldFromClass(
+                ReflectionHelper.getClass("io.redspace.ironsspellbooks.effect.ImmolateEffect"),
                 "EFFECT_CREDIT", Map.class, true);
     }
 

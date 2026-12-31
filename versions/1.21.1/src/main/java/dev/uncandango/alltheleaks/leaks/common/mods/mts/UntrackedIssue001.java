@@ -22,9 +22,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-@Issue(modId = "mts", versionRange = "[25.0.0,)", mixins = "main.WrapperWorldMixin", description = "Uses one listener for all `WrapperWorld` instead of one for each level that is never unregistered, removes unloaded levels from `EntityManager#managers`, and clears the server wrappers when the server stops and when their entity leaves the level, and the helper entities of players that log out",
-        suspects = {"mcinterface1211.WrapperWorld#playerServerGunBuilders",
-        "mcinterface1211.WrapperWorld#world"})
+@Issue(modId = "mts", versionRange = "[25.0.0,)", mixins = "main.WrapperWorldMixin", description = "Uses one listener for all `WrapperWorld` instead of one for each level that is never unregistered, removes unloaded levels from `EntityManager#managers`, and clears the server wrappers when the server stops and when their entity leaves the level, and the helper entities of players that log out", suspects = {
+        "mcinterface1211.WrapperWorld#playerServerGunBuilders",
+        "mcinterface1211.WrapperWorld#world" })
 public class UntrackedIssue001 {
     public static final VarHandle WORLD_WRAPPERS;
     public static final VarHandle PLAYER_FOLLOWERS;
@@ -39,12 +39,17 @@ public class UntrackedIssue001 {
     static {
         WORLD_WRAPPERS = ReflectionHelper.getFieldFromClass(WrapperWorld.class, "worldWrappers", Map.class, true);
         PLAYER_FOLLOWERS = ReflectionHelper.getFieldFromClass(WrapperWorld.class, "playerFollowers", Map.class, true);
-        PLAYER_GUN_BUILDERS = ReflectionHelper.getFieldFromClass(WrapperWorld.class, "playerServerGunBuilders", Map.class, false);
-        TICKS_SINCE_JOIN = ReflectionHelper.getFieldFromClass(WrapperWorld.class, "ticksSincePlayerJoin", Map.class, false);
-        ENTITY_SERVER_WRAPPERS = ReflectionHelper.getFieldFromClass(WrapperEntity.class, "entityServerWrappers", Map.class, true);
-        PLAYER_SERVER_WRAPPERS = ReflectionHelper.getFieldFromClass(WrapperPlayer.class, "playerServerWrappers", Map.class, true);
+        PLAYER_GUN_BUILDERS = ReflectionHelper.getFieldFromClass(WrapperWorld.class, "playerServerGunBuilders",
+                Map.class, false);
+        TICKS_SINCE_JOIN = ReflectionHelper.getFieldFromClass(WrapperWorld.class, "ticksSincePlayerJoin", Map.class,
+                false);
+        ENTITY_SERVER_WRAPPERS = ReflectionHelper.getFieldFromClass(WrapperEntity.class, "entityServerWrappers",
+                Map.class, true);
+        PLAYER_SERVER_WRAPPERS = ReflectionHelper.getFieldFromClass(WrapperPlayer.class, "playerServerWrappers",
+                Map.class, true);
         MANAGERS = ReflectionHelper.getFieldFromClass(EntityManager.class, "managers", List.class, true);
-        MANAGERS_TO_HOTLOAD = ReflectionHelper.getFieldFromClass(EntityManager.class, "managersToHotload", Set.class, true);
+        MANAGERS_TO_HOTLOAD = ReflectionHelper.getFieldFromClass(EntityManager.class, "managersToHotload", Set.class,
+                true);
         // runtime integrity check
         ReflectionHelper.getMethodFromClass(WrapperWorld.class, "onIVWorldTickPost",
                 MethodType.methodType(void.class, LevelTickEvent.Post.class), false);

@@ -13,17 +13,20 @@ import java.util.IdentityHashMap;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
-@Issue(modId = "geckolib", versionRange = "[4.6,)", mixins = { "main.GeoModelMixin", "main.GeckoVariableMixin" }, description = "Keeps only the numbers of the variables in `MolangQueries#VARIABLES` after each frame. The lambdas that mods and GeckoLib set there held the last animated entity",
-        suspects = { "software.bernie.geckolib.loading.math.MolangQueries#VARIABLES",
-        "software.bernie.geckolib.loading.math.value.Variable#value" })
+@Issue(modId = "geckolib", versionRange = "[4.6,)", mixins = { "main.GeoModelMixin",
+        "main.GeckoVariableMixin" }, description = "Keeps only the numbers of the variables in `MolangQueries#VARIABLES` after each frame. The lambdas that mods and GeckoLib set there held the last animated entity", suspects = {
+                "software.bernie.geckolib.loading.math.MolangQueries#VARIABLES",
+                "software.bernie.geckolib.loading.math.value.Variable#value" })
 public class UntrackedIssue001 {
     private static final Set<Variable> CHANGED = Collections.newSetFromMap(new IdentityHashMap<>());
     private static int animating;
 
     static {
         // runtime integrity check
-        ReflectionHelper.getMethodFromClass(Variable.class, "value", MethodType.methodType(AtomicReference.class), false);
-        ReflectionHelper.getMethodFromClass(Variable.class, "set", MethodType.methodType(void.class, double.class), false);
+        ReflectionHelper.getMethodFromClass(Variable.class, "value", MethodType.methodType(AtomicReference.class),
+                false);
+        ReflectionHelper.getMethodFromClass(Variable.class, "set", MethodType.methodType(void.class, double.class),
+                false);
     }
 
     public UntrackedIssue001() {

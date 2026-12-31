@@ -13,7 +13,8 @@ import java.lang.invoke.MethodType;
 public class UntrackedIssue001 {
     static {
         // runtime integrity check
-        ReflectionHelper.getFieldFromClass(BetterFakePlayerFactory.class, "INSTANCE", BetterFakePlayerFactory.class, true);
+        ReflectionHelper.getFieldFromClass(BetterFakePlayerFactory.class, "INSTANCE", BetterFakePlayerFactory.class,
+                true);
         ReflectionHelper.getMethodFromClass(BetterFakePlayerFactory.class, "unloadLevel",
                 MethodType.methodType(void.class, ServerLevel.class), false);
     }

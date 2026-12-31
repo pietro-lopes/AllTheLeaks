@@ -42,9 +42,9 @@ public class UntrackedIssue001 {
         // Only on first use, all items are registered by then
         if (glassMeters == null) {
             glassMeters = BuiltInRegistries.ITEM.stream()
-                .filter(GlassMeter.class::isInstance)
-                .map(GlassMeter.class::cast)
-                .toList();
+                    .filter(GlassMeter.class::isInstance)
+                    .map(GlassMeter.class::cast)
+                    .toList();
         }
         for (var glassMeter : glassMeters) {
             ((Map<?, Entity>) CARRIERS.get(glassMeter)).values().removeIf(predicate);

@@ -19,8 +19,8 @@ import java.util.List;
 @Mixin(value = DelayedSoundPlayer.class, remap = false)
 public class DelayedSoundPlayerMixin
         implements
-            UpdateableLevel<DelayedSoundPlayer>,
-            UpdateablePlayer<DelayedSoundPlayer> {
+        UpdateableLevel<DelayedSoundPlayer>,
+        UpdateablePlayer<DelayedSoundPlayer> {
     @Shadow
     @Final
     private List<?> pending;

@@ -18,7 +18,8 @@ public abstract class LithiumLevelChunkMixin {
     // Lithium only checks that there is a chunk in the position, which can be a newer one.
     // The method is missing when mixin.world.game_events is off in the config of Lithium
     @WrapWithCondition(method = "setGameEventListenerRegistrySections", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/lithium/common/world/GameEventDispatcherStorage;replace(JLit/unimi/dsi/fastutil/ints/Int2ObjectMap;)V"), require = 0)
-    private boolean atl$onlyWhenLoaded(GameEventDispatcherStorage storage, long pos, Int2ObjectMap<GameEventListenerRegistry> sections) {
+    private boolean atl$onlyWhenLoaded(GameEventDispatcherStorage storage, long pos,
+            Int2ObjectMap<GameEventListenerRegistry> sections) {
         return this.loaded;
     }
 }

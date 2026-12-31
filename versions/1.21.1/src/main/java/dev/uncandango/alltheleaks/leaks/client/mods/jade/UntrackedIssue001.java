@@ -14,8 +14,7 @@ import snownee.jade.impl.ObjectDataCenter;
 import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "jade", versionRange = "[15.1.8,)", description = "Clears the accessor of `ObjectDataCenter` on client level unload and clone and when its entity leaves the level, and `JadeClient#hideModName` on client level unload",
-        suspects = "snownee.jade.impl.ObjectDataCenter#lastObject")
+@Issue(modId = "jade", versionRange = "[15.1.8,)", description = "Clears the accessor of `ObjectDataCenter` on client level unload and clone and when its entity leaves the level, and `JadeClient#hideModName` on client level unload", suspects = "snownee.jade.impl.ObjectDataCenter#lastObject")
 public class UntrackedIssue001 {
     private static final VarHandle HIDE_MOD_NAME;
 

@@ -13,8 +13,7 @@ import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
-@Issue(modId = "modonomicon", versionRange = "[1.120.4,)", description = "Clears the level of all multiblocks and the block entities of `MultiblockPreviewRenderer` when the client level changes",
-        suspects = "com.klikli_dev.modonomicon.client.render.MultiblockPreviewRenderer#multiblock")
+@Issue(modId = "modonomicon", versionRange = "[1.120.4,)", description = "Clears the level of all multiblocks and the block entities of `MultiblockPreviewRenderer` when the client level changes", suspects = "com.klikli_dev.modonomicon.client.render.MultiblockPreviewRenderer#multiblock")
 public class UntrackedIssue001 {
     public static final VarHandle BLOCK_ENTITY_CACHE;
 

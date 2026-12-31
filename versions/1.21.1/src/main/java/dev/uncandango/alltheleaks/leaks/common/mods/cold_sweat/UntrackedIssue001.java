@@ -15,20 +15,22 @@ import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.util.function.Predicate;
 
-@Issue(modId = "cold_sweat", versionRange = "[2.4.5,2.5-b01a)", description = "Clears the entities of the server from the caches of Cold Sweat when it stops, they only drop removed entities",
-        suspects = {"com.momosoftworks.coldsweat.common.capability.handler.EntityTempManager#CAP_CACHE",
+@Issue(modId = "cold_sweat", versionRange = "[2.4.5,2.5-b01a)", description = "Clears the entities of the server from the caches of Cold Sweat when it stops, they only drop removed entities", suspects = {
+        "com.momosoftworks.coldsweat.common.capability.handler.EntityTempManager#CAP_CACHE",
         "com.momosoftworks.coldsweat.common.capability.handler.EntityTempManager#TEMP_MODIFIER_IMMUNITIES",
-        "com.momosoftworks.coldsweat.common.capability.handler.ShearableFurManager#CAP_CACHE"})
+        "com.momosoftworks.coldsweat.common.capability.handler.ShearableFurManager#CAP_CACHE" })
 public class UntrackedIssue001 {
     public static final VarHandle ENTITY_DATA_CACHE;
 
     static {
-        ENTITY_DATA_CACHE = ReflectionHelper.getFieldFromClass(EntityHelper.class, "ENTITY_DATA_CACHE", MappedCache.class, true);
+        ENTITY_DATA_CACHE = ReflectionHelper.getFieldFromClass(EntityHelper.class, "ENTITY_DATA_CACHE",
+                MappedCache.class, true);
         // runtime integrity check
         ReflectionHelper.getMethodFromClass(SidedCapabilityCache.class, "clearServer",
                 MethodType.methodType(void.class), false);
         ReflectionHelper.getFieldFromClass(EntityTempManager.class, "CAP_CACHE", SidedCapabilityCache.class, true);
-        ReflectionHelper.getFieldFromClass(EntityTempManager.class, "TEMP_MODIFIER_IMMUNITIES", MappedCache.class, true);
+        ReflectionHelper.getFieldFromClass(EntityTempManager.class, "TEMP_MODIFIER_IMMUNITIES", MappedCache.class,
+                true);
         ReflectionHelper.getFieldFromClass(ShearableFurManager.class, "CAP_CACHE", SidedCapabilityCache.class, true);
         ReflectionHelper.getMethodFromClass(MappedCache.class, "removeIf",
                 MethodType.methodType(void.class, Predicate.class), false);

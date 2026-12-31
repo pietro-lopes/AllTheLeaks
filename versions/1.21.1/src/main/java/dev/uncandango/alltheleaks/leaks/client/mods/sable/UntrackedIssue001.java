@@ -17,8 +17,10 @@ public class UntrackedIssue001 {
     public static final VarHandle SECTION_RENDER_DISPATCHER;
 
     static {
-        DISPATCHER = ReflectionHelper.getFieldFromClass(SubLevelRenderer.class, "dispatcher", SubLevelRenderDispatcher.class, true);
-        SECTION_RENDER_DISPATCHER = ReflectionHelper.getFieldFromClass(ReachAroundSubLevelRenderDispatcher.class, "sectionRenderDispatcher", SectionRenderDispatcher.class, false);
+        DISPATCHER = ReflectionHelper.getFieldFromClass(SubLevelRenderer.class, "dispatcher",
+                SubLevelRenderDispatcher.class, true);
+        SECTION_RENDER_DISPATCHER = ReflectionHelper.getFieldFromClass(ReachAroundSubLevelRenderDispatcher.class,
+                "sectionRenderDispatcher", SectionRenderDispatcher.class, false);
     }
 
     public UntrackedIssue001() {

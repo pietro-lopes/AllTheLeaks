@@ -167,7 +167,7 @@ final class ModTriggers {
                         null);
                 var player = get(get(get(get(mod, "engine"), "isolator"), "acoustics"), "soundPlayer");
                 var optionsClass = Class.forName("eu.ha3.presencefootsteps.sound.Options");
-                var options = Proxy.newProxyInstance(optionsClass.getClassLoader(), new Class<?>[]{optionsClass},
+                var options = Proxy.newProxyInstance(optionsClass.getClassLoader(), new Class<?>[] { optionsClass },
                         (proxy, method, args) -> switch (method.getName()) {
                             case "containsKey" -> ((String) args[0]).startsWith("delay_");
                             case "get" -> args[0].equals("delay_max") ? 200F : 100F;
@@ -212,11 +212,13 @@ final class ModTriggers {
                         KeyMapping.click(mapping.getKey());
                 }
             };
-            // Assembles the augmenter close to the player with a click. Without one, the portal of its augment, which the
+            // Assembles the augmenter close to the player with a click. Without one, the portal of its augment, which
+            // the
             // player walks into
             case "oritech" -> () -> {
                 var minecraft = Minecraft.getInstance();
-                var augmenter = BuiltInRegistries.BLOCK.get(ResourceLocation.parse("oritech:augment_application_block"));
+                var augmenter = BuiltInRegistries.BLOCK
+                        .get(ResourceLocation.parse("oritech:augment_application_block"));
                 for (var pos : BlockPos.withinManhattan(minecraft.player.blockPosition(), 4, 1, 4)) {
                     if (minecraft.level.getBlockState(pos).is(augmenter)) {
                         minecraft.gameMode.useItemOn(minecraft.player, InteractionHand.MAIN_HAND,
@@ -235,7 +237,8 @@ final class ModTriggers {
                     host.serverLevel().addFreshEntity(portal);
                 }));
             };
-            // Assembles the mechanical bearings close to the player. Without one, opens the Ponder scenes of the redstone
+            // Assembles the mechanical bearings close to the player. Without one, opens the Ponder scenes of the
+            // redstone
             // link, their levels are kept by the networks of Create and its addons
             case "create" -> () -> {
                 var minecraft = Minecraft.getInstance();
@@ -254,20 +257,23 @@ final class ModTriggers {
                         return;
                     }
                 }
-                minecraft.setScreen((Screen) Class.forName("net.createmod.ponder.foundation.ui.PonderUI").getMethod("of",
-                        ResourceLocation.class).invoke(null, ResourceLocation.parse("create:redstone_link")));
+                minecraft
+                        .setScreen((Screen) Class.forName("net.createmod.ponder.foundation.ui.PonderUI").getMethod("of",
+                                ResourceLocation.class).invoke(null, ResourceLocation.parse("create:redstone_link")));
             };
             // Only logs what these mods hold now, so that a run without leaks is not one where nothing happened
             case "sable" -> () -> {
                 logHeld("create", "com.simibubi.create.Create", "REDSTONE_LINK_NETWORK_HANDLER", "connections");
                 logHeld("create", "com.simibubi.create.Create", "TORQUE_PROPAGATOR", "networks");
-                logHeld("create_connected", "com.hlysine.create_connected.content.redstonelinkwildcard.LinkWildcardNetworkHandler",
+                logHeld("create_connected",
+                        "com.hlysine.create_connected.content.redstonelinkwildcard.LinkWildcardNetworkHandler",
                         "receiver_connections");
                 logHeld("dashpanels", "moth.boxxed.panels.api.network.ModulesNetworkManager", "ALL");
                 logHeld("create_submarine", "com.maxenonyme.highseas.sail.BoatClassifier", "CACHE");
                 logHeld("aeronautics", "dev.eriksonn.aeronautics.content.blocks.levitite.LevititeShaderManager",
                         "managers");
-                logHeld("simulated", "dev.simulated_team.simulated.util.SimpleSubLevelGroupRenderer", "CAMERA", "level");
+                logHeld("simulated", "dev.simulated_team.simulated.util.SimpleSubLevelGroupRenderer", "CAMERA",
+                        "level");
                 logHeld("sable", "dev.ryanhcode.sable.sublevel.render.SubLevelRenderer", "dispatcher",
                         "sectionRenderDispatcher", "level");
                 logHeld("createthrusters", "com.rieno.gadgetsandgizmos.neoforge.client.CTPhysicsGogglesClient",

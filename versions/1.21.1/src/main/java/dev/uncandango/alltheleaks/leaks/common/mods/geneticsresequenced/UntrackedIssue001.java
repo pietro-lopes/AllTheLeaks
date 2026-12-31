@@ -17,7 +17,8 @@ public class UntrackedIssue001 {
                 MethodType.methodType(void.class, ServerPlayer.class), false);
         ReflectionHelper.getMethodFromClass(InventoryListener.Companion.class, "stopListening",
                 MethodType.methodType(void.class, ServerPlayer.class), false);
-        ReflectionHelper.getFieldFromClass(InventoryListener.class, "Companion", InventoryListener.Companion.class, true);
+        ReflectionHelper.getFieldFromClass(InventoryListener.class, "Companion", InventoryListener.Companion.class,
+                true);
     }
 
     public UntrackedIssue001() {

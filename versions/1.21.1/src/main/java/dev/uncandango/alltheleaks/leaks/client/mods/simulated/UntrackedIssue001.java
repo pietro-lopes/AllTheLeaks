@@ -15,7 +15,8 @@ public class UntrackedIssue001 {
     public static final VarHandle CAMERA;
 
     static {
-        CAMERA = ReflectionHelper.getFieldFromClass(SimpleSubLevelGroupRenderer.class, "CAMERA", LevelPerspectiveCamera.class, true);
+        CAMERA = ReflectionHelper.getFieldFromClass(SimpleSubLevelGroupRenderer.class, "CAMERA",
+                LevelPerspectiveCamera.class, true);
     }
 
     public UntrackedIssue001() {

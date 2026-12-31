@@ -35,7 +35,9 @@ public class UntrackedIssue001 {
         ReflectionHelper.getMethodFromClass(PlayerAnimationAccess.PlayerAssociatedAnimationData.class, "get",
                 MethodType.methodType(IAnimation.class, ResourceLocation.class), false);
         ReflectionHelper.getMethodFromClass(PlayerAnimationAccess.class, "getPlayerAssociatedData",
-                MethodType.methodType(PlayerAnimationAccess.PlayerAssociatedAnimationData.class, AbstractClientPlayer.class), true);
+                MethodType.methodType(PlayerAnimationAccess.PlayerAssociatedAnimationData.class,
+                        AbstractClientPlayer.class),
+                true);
         ReflectionHelper.getFieldFromClass(SpellAnimations.class, "ANIMATION_RESOURCE", ResourceLocation.class, true);
     }
 

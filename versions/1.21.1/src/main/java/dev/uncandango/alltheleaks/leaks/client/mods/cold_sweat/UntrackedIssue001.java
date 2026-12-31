@@ -23,17 +23,20 @@ public class UntrackedIssue001 {
     public static final VarHandle CLIENT_CACHE;
 
     static {
-        CLIENT_CACHE = ReflectionHelper.getFieldFromClass(SidedCapabilityCache.class, "clientCache", CapabilityCache.class, false);
+        CLIENT_CACHE = ReflectionHelper.getFieldFromClass(SidedCapabilityCache.class, "clientCache",
+                CapabilityCache.class, false);
         // runtime integrity check
         ReflectionHelper.getMethodFromClass(CapabilityCache.class, "removeIf",
                 MethodType.methodType(void.class, Predicate.class), false);
         ReflectionHelper.getFieldFromClass(EntityTempManager.class, "CAP_CACHE", SidedCapabilityCache.class, true);
-        ReflectionHelper.getFieldFromClass(EntityTempManager.class, "TEMP_MODIFIER_IMMUNITIES", MappedCache.class, true);
+        ReflectionHelper.getFieldFromClass(EntityTempManager.class, "TEMP_MODIFIER_IMMUNITIES", MappedCache.class,
+                true);
         ReflectionHelper.getFieldFromClass(ShearableFurManager.class, "CAP_CACHE", SidedCapabilityCache.class, true);
         ReflectionHelper.getMethodFromClass(MappedCache.class, "remove",
                 MethodType.methodType(void.class, Object.class), false);
         // Skips this one too when the common one does not support the installed version
-        ReflectionHelper.getClass(dev.uncandango.alltheleaks.leaks.common.mods.cold_sweat.UntrackedIssue001.class.getName());
+        ReflectionHelper
+                .getClass(dev.uncandango.alltheleaks.leaks.common.mods.cold_sweat.UntrackedIssue001.class.getName());
     }
 
     public UntrackedIssue001() {

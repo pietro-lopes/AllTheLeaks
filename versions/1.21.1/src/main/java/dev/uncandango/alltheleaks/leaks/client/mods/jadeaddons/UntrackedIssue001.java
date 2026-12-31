@@ -15,9 +15,11 @@ public class UntrackedIssue001 {
     public static final VarHandle ACCESSOR_CACHE;
 
     static {
-        ACCESSOR_CACHE = ReflectionHelper.getFieldFromClass(ContraptionExactBlockProvider.class, "accessorCache", Cache.class, false);
+        ACCESSOR_CACHE = ReflectionHelper.getFieldFromClass(ContraptionExactBlockProvider.class, "accessorCache",
+                Cache.class, false);
         // runtime integrity check
-        ReflectionHelper.getFieldFromClass(ContraptionExactBlockProvider.class, "INSTANCE", ContraptionExactBlockProvider.class, true);
+        ReflectionHelper.getFieldFromClass(ContraptionExactBlockProvider.class, "INSTANCE",
+                ContraptionExactBlockProvider.class, true);
     }
 
     public UntrackedIssue001() {

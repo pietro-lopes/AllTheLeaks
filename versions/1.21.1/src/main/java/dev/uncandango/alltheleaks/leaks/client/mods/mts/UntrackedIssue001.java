@@ -24,9 +24,12 @@ public class UntrackedIssue001 {
     public static final VarHandle CLIENT_PLAYER;
 
     static {
-        ENTITY_CLIENT_WRAPPERS = ReflectionHelper.getFieldFromClass(WrapperEntity.class, "entityClientWrappers", Map.class, true);
-        PLAYER_CLIENT_WRAPPERS = ReflectionHelper.getFieldFromClass(WrapperPlayer.class, "playerClientWrappers", Map.class, true);
-        CLIENT_PLAYER = ReflectionHelper.getFieldFromClass(ControlSystem.class, "clientPlayer", IWrapperPlayer.class, true);
+        ENTITY_CLIENT_WRAPPERS = ReflectionHelper.getFieldFromClass(WrapperEntity.class, "entityClientWrappers",
+                Map.class, true);
+        PLAYER_CLIENT_WRAPPERS = ReflectionHelper.getFieldFromClass(WrapperPlayer.class, "playerClientWrappers",
+                Map.class, true);
+        CLIENT_PLAYER = ReflectionHelper.getFieldFromClass(ControlSystem.class, "clientPlayer", IWrapperPlayer.class,
+                true);
         // Skips this one too when the common one does not support the installed version
         ReflectionHelper.getClass(dev.uncandango.alltheleaks.leaks.common.mods.mts.UntrackedIssue001.class.getName());
     }

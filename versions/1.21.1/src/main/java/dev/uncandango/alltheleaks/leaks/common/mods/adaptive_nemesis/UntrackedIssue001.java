@@ -15,7 +15,8 @@ public class UntrackedIssue001 {
     public static final VarHandle PLAYER_SPATIAL_INDEX;
 
     static {
-        PLAYER_SPATIAL_INDEX = ReflectionHelper.getFieldFromClass(EnemyScalingHandler.class, "playerSpatialIndex", Map.class, false);
+        PLAYER_SPATIAL_INDEX = ReflectionHelper.getFieldFromClass(EnemyScalingHandler.class, "playerSpatialIndex",
+                Map.class, false);
         // runtime integrity check
         ReflectionHelper.getMethodFromClass(EnemyScalingHandler.class, "getInstance",
                 MethodType.methodType(EnemyScalingHandler.class), true);

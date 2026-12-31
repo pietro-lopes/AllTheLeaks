@@ -18,7 +18,8 @@ public class Issue895 {
     public static final VarHandle LAST_CONTACT;
 
     static {
-        LAST_CONTACT = ReflectionHelper.getFieldFromClass(AugmentApplicationBlock.class, "lastContact", HashMap.class, false);
+        LAST_CONTACT = ReflectionHelper.getFieldFromClass(AugmentApplicationBlock.class, "lastContact", HashMap.class,
+                false);
         // runtime integrity check
         ReflectionHelper.getFieldFromClass(AugmentApplicationBlock.class, "lastTeleportedPlayer", Tuple.class, true);
         ReflectionHelper.getFieldFromClass(BlockContent.class, "AUGMENT_APPLICATION_BLOCK", Block.class, true);
