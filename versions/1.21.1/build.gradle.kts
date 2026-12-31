@@ -188,7 +188,8 @@ neoForge {
         }
         configureEach {
             logLevel = org.slf4j.event.Level.DEBUG
-            jvmArgument("-Xmx8000m")
+            // The leak test goes through all the mods, joining the world again is very slow with less
+            jvmArgument(if (leakTest && onlyMods == null) "-Xmx10000m" else "-Xmx8000m")
             jvmArgument("-XX:+IgnoreUnrecognizedVMOptions")
             jvmArgument("-XX:+AllowEnhancedClassRedefinition")
             jvmArgument("-XX:+DisableExplicitGC")
@@ -199,6 +200,10 @@ neoForge {
                 gameDirectory = file(if (onlyMods == null) "runs/client" else "runs/client-few")
                 systemProperty("alltheleaks.indev", "true")
                 systemProperty("mixin.debug.export", "true")
+                if (leakTest) {
+                    // Off by default. Models are only loaded when they are needed, which saves a lot of memory
+                    systemProperty("modernfix.config.mixin.perf.dynamic_resources", "true")
+                }
                 jvmArguments.addAll(
                     "-XX:+UnlockExperimentalVMOptions",
                     "-XX:+UseG1GC",
@@ -302,7 +307,6 @@ val instanceMods = listOf(
     "create-aeronautics-676721",
     "create-aeronautics-gadgets-and-gizmos-1537945",
     "create-connected-947914",
-    "create-deep-seas-1533137",
     "createloconautics-1793084",
     "creativecore-257814",
     "cult-of-azazel-1571005",
@@ -476,11 +480,12 @@ val instanceMods = listOf(
 )
 
 // Mods that are only loaded when onlyMods names them. Accessories can't be loaded together with all the others,
-// and Dimension Stacking needs Better Cubic Chunks, which changes the worlds
+// Dimension Stacking needs Better Cubic Chunks, which changes the worlds, and Deep Seas needs Sodium in the mods folder
 val namedMods = listOf(
     "accessories-938917",
     "accessories-compat-layer-1315611",
     "better-cubic-chunks-1730932",
+    "create-deep-seas-1533137",
     "dimension-stacking-1833862",
     "lithium-360438",
 )

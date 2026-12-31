@@ -2,6 +2,7 @@ package dev.uncandango.alltheleaks.leaktest;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -58,6 +59,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Goes through a list of steps, one after the other. They come from {@code /atltest run} or from the lines of
@@ -94,7 +96,7 @@ public class LeakTest {
     //?}
     // These work outside of the test world
     private static final Set<String> ANYWHERE = Set.of("run", "wait", "world", "create", "joined", "leave", "release",
-            "stop");
+            "stop", "screen", "press", "shot", "searched");
 
     private static final String REJOIN = """
             wait 200
@@ -177,6 +179,9 @@ public class LeakTest {
     private static int ticks;
     private static int pause;
     private static int waited;
+    private static CompletableFuture<Void> reload;
+    private static long reloadStart;
+    private static int jeiStarts;
     private static int jeiWaited;
     private static int deadTicks;
     // How many times the server still has to catch up, and what it answered
@@ -205,9 +210,10 @@ public class LeakTest {
         LightGraphics.apply();
         var gameBus = MinecraftForge.EVENT_BUS;
         *///?} else {
-        LightGraphics.apply();
         var gameBus = NeoForge.EVENT_BUS;
         //?}
+        //? if 1.21.1
+        /*LightGraphics.apply();*/
         gameBus.addListener(LeakTest::tick);
         gameBus.addListener(LeakTest::readBypassAnswer);
         gameBus.addListener(LeakTest::registerCommands);
@@ -330,6 +336,9 @@ public class LeakTest {
     private static void readStepsFile() throws IOException {
         if (!started) {
             started = true;
+            // There is no game yet when the mods are made
+            //? if >1.21.1
+            LightGraphics.apply();
             // Goes on by itself after a crash
             if (Progress.interrupted() && !Files.exists(STEPS_FILE))
                 STEPS.add("run");
@@ -466,7 +475,7 @@ public class LeakTest {
         if (!ANYWHERE.contains(step) && !inTestWorld()) {
             throw new IllegalStateException("\"" + line + "\" only runs in the test world");
         }
-        if (!step.equals("passed") && !step.equals("joined") && !step.equals("create") && !step.equals("bypassed"))
+        if (!step.equals("passed") && !step.equals("reloaded") && !step.equals("searched") && !step.equals("joined") && !step.equals("create") && !step.equals("bypassed"))
             log("step " + (scouting ? "scout " : "") + line);
         switch (step) {
             // Scouts the pack first when that was not done yet
@@ -530,8 +539,16 @@ public class LeakTest {
                     *///?} else {
                     state.setAllowCommands(true);
                     //?}
+                    var button = findButton(screen, Component.translatable("selectWorld.create").getString());
+                    if (button == null) {
+                        // Vaskar's Remains locks the button until its box is ticked
+                        tickBoxes(screen);
+                        STEPS.addFirst(line);
+                        pause = 20;
+                        return;
+                    }
                     creating = true;
-                    press(findButton(screen, Component.translatable("selectWorld.create").getString()));
+                    press(button);
                 } else {
                     STEPS.addFirst(line);
                     pause = 20;
@@ -560,6 +577,30 @@ public class LeakTest {
                     //? if <=1.21.1 {
                     /*minecraft.setScreen(new TitleScreen());
                     *///?}
+                }
+            }
+            // Same as /reload, but goes on when it is done: first the server, then JEI, which starts last on the client
+            case "reload" -> {
+                var server = minecraft.getSingleplayerServer();
+                reload = CompletableFuture.supplyAsync(
+                        () -> server.reloadResources(server.getPackRepository().getSelectedIds()), server)
+                        .thenCompose(future -> future);
+                reloadStart = System.currentTimeMillis();
+                jeiStarts = ModList.get().isLoaded("jei") ? JeiRecipes.starts : -1;
+                STEPS.addFirst("reloaded");
+            }
+            case "reloaded" -> {
+                // Throws when the reload failed
+                boolean server = reload.isDone() && reload.join() == null;
+                long seconds = (System.currentTimeMillis() - reloadStart) / 1000;
+                if (server && (jeiStarts < 0 || JeiRecipes.starts > jeiStarts)) {
+                    log("RELOADED after " + seconds + " s");
+                    reload = null;
+                } else if (seconds > 900) {
+                    throw new IllegalStateException("The reload is not done on the " + (server ? "client" : "server"));
+                } else {
+                    STEPS.addFirst(line);
+                    pause = 20;
                 }
             }
             case "s" -> serverCommand(argument);
@@ -705,6 +746,15 @@ public class LeakTest {
             //? if <=1.21.1 {
             /*case "trigger" -> ModTriggers.trigger(argument);
             *///?}
+            case "screen" -> ScreenSteps.open();
+            case "press" -> ScreenSteps.press(argument);
+            case "shot" -> ScreenSteps.shot(argument);
+            case "searched" -> {
+                if (dev.uncandango.alltheleaks.heap.FindLeaks.isRunning()) {
+                    STEPS.addFirst(line);
+                    pause = 20;
+                }
+            }
             case "distance" -> minecraft.options.renderDistance().set(Integer.parseInt(argument));
             case "hold" -> held = minecraft.level;
             case "release" -> held = null;
@@ -790,6 +840,19 @@ public class LeakTest {
         *///?} else {
         button.onPress(null);
         //?}
+    }
+
+    private static void tickBoxes(ContainerEventHandler parent) {
+        for (var child : parent.children()) {
+            if (child instanceof Checkbox box && box.active && !box.selected()) {
+                log("tick " + box.getMessage().getString());
+                //? if <=1.21.1 {
+                /*box.onPress();
+                *///?} else {
+                box.onPress(null);
+                //?}
+            }
+        }
     }
 
     private static Button findButton(ContainerEventHandler parent, String text) {

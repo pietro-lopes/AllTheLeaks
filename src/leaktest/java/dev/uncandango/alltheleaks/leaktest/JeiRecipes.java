@@ -16,6 +16,8 @@ import java.util.List;
 @JeiPlugin
 public class JeiRecipes implements IModPlugin {
     private static IJeiRuntime runtime;
+    /** How often JEI has started, it does so again after each reload */
+    static int starts;
 
     //? if <=1.20.1 {
     /*@Override
@@ -36,6 +38,7 @@ public class JeiRecipes implements IModPlugin {
 
     @Override
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
+        starts++;
         runtime = jeiRuntime;
     }
 
