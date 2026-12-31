@@ -4,6 +4,8 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 
 ## [Unreleased]
 
+## 2.2.0
+
 ### Fixed
 - The JEI recipes of MineColonies are no longer missing after leaving a world and joining again. All The Leaks removed the listener that newer versions of MineColonies only add once
 - Client chunks that are left behind by a teleport or a lower render distance are tracked too, their leaks were never shown
