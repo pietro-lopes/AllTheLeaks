@@ -87,7 +87,8 @@ file from the `@Issue` classes and their mixins, commit it together with the fix
 - Fields are found in the description (`` `Class#field` ``) and in the code that
   sets or clears them. Add others with `suspects = "com.example.Class#field"`,
   for example when a mixin only prevents the leak. `build/fixes-unmatched.txt` of
-  each version lists the fixes without a field.
+  each version lists the fixes without a field. What a lambda captured is named like
+  in the reports, `com.example.Class$$Lambda#arg$1`.
 - When a fix releases fields of other mods too, set `through` to a mod id or a
   class that is always in the trace. Without it only fields of `modId` match.
 - When a fix gets better for a field that it already had, set the version of that

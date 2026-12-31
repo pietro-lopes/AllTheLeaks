@@ -127,7 +127,9 @@ abstract class GenerateFixes : DefaultTask() {
         // Written by hand, so a mistake must not go unnoticed
         for (name in (issue.value("suspects") as List<*>?).orEmpty()) {
             val (owner, field) = "$name".split('#').takeIf { it.size == 2 } ?: throw GradleException("\"$name\" of $id is not like com.example.Class#field")
-            found += declared(owner.replace('.', '/'), field) ?: throw GradleException("\"$name\" of $id does not exist")
+            // Like in the reports, com.example.Class$$Lambda#arg$1. Only the class around the lambda can be checked
+            val lambda = owner.takeIf { it.endsWith(LAMBDA) && find(it.removeSuffix(LAMBDA).replace('.', '/')) != null }
+            found += lambda?.let { "$it.$field" } ?: declared(owner.replace('.', '/'), field) ?: throw GradleException("\"$name\" of $id does not exist")
         }
         val all = listOf(node) + others
         val known = all.flatMap { mentioned(it) }.toSet()
@@ -286,6 +288,7 @@ abstract class GenerateFixes : DefaultTask() {
         const val MIXIN = "Lorg/spongepowered/asm/mixin/Mixin;"
         const val SHADOW = "Lorg/spongepowered/asm/mixin/Shadow;"
         const val ACCESSOR = "Lorg/spongepowered/asm/mixin/gen/Accessor;"
+        const val LAMBDA = "\$\$Lambda"
         val EMPTIES = setOf("clear", "remove", "removeIf", "removeAll", "retainAll", "invalidateAll", "invalidate")
         val COLLECTIONS = listOf("Ljava/util/", "Lit/unimi/dsi/fastutil/", "Lcom/google/common/c")
         val VANILLA = listOf("java/", "net/minecraft/", "net/neoforged/", "net/minecraftforge/", "com/mojang/")
