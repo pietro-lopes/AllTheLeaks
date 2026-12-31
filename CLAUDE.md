@@ -28,6 +28,8 @@ static {
 - Methods that a mod inherits from Minecraft are left out. On 1.20.1 they have other names in the released jar.
 - When the proof fails, the class can't be used at all. A mixin that calls it needs `catch (LinkageError ignored)` and
   has to leave the mod as it is without us. An issue that uses another issue loads that class in its own static block.
+- What an issue registers with `LeakCheck.before` follows the same rule: the code stays in the class of the issue, and it is
+  registered in the constructor, so that it never exists when the proof fails.
 
 `./gradlew :<version>:checkLeakIntegrity` checks this, and the jar is not built when it fails. Never weaken the check or
 add an exception to make it pass, add the missing proof. It can't see the `catch` of the mixins, check those yourself.

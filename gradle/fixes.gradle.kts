@@ -70,8 +70,10 @@ abstract class GenerateFixes : DefaultTask() {
                     unknown += id
                     return@mapNotNull null
                 }
-                linkedMapOf("id" to id, "modId" to issue.value("modId"), "suspects" to suspects.associateWith { (before[id]?.suspects?.get(it)) ?: released.orNull },
+                linkedMapOf<String, Any?>("id" to id, "modId" to issue.value("modId"), "suspects" to suspects.associateWith { (before[id]?.suspects?.get(it)) ?: released.orNull },
                     "releases" to releases(before[id]?.releases, issue.value("versionRange") as String))
+                    // The mod releases it by itself, we only do it before checking for leaks
+                    .also { if (issue.value("onLeakCheck") == true) it["onLeakCheck"] = true }
             }
             if (fixes.isEmpty()) throw GradleException("No fix was found in ${classes.files}")
             output.get().asFile.writeText("{\"minecraft\": ${JsonOutput.toJson(minecraft.get())}, \"fixes\": [\n" +

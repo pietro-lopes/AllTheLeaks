@@ -3,6 +3,9 @@ package dev.uncandango.alltheleaks.leaktest;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.PacketListener;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.fml.ModList;
 
@@ -29,6 +32,15 @@ final class ModTriggers {
                     getTexture.invoke(texture, context);
                 minecraft.setScreen((Screen) Class.forName("net.threetag.palladium.client.screen.power.PowersScreen")
                         .getConstructor().newInstance());
+            };
+            // It only counts packets of real connections. One goes to the last minute, the other to the current one
+            case "connectivity" -> () -> {
+                var stats = Class.forName("com.connectivity.networkstats.NetworkStatGatherer");
+                var add = stats.getMethod("add", String.class, Packet.class, int.class);
+                var player = Minecraft.getInstance().getSingleplayerServer().getPlayerList().getPlayers().get(0);
+                add.invoke(null, "atltest", new HoldingPacket(player), 1000);
+                stats.getMethod("saveData").invoke(null);
+                add.invoke(null, "atltest", new HoldingPacket(player), 1000);
             };
             // Same as F3 + T
             case "resources" -> () -> Minecraft.getInstance().reloadResourcePacks();
@@ -117,6 +129,17 @@ final class ModTriggers {
             }
         }
         throw new NoSuchFieldException(clazz.getName() + "." + name);
+    }
+
+    /** Like the packets of mods that keep the object they were made from */
+    private record HoldingPacket(Entity entity) implements Packet<PacketListener> {
+        @Override
+        public void write(FriendlyByteBuf buffer) {
+        }
+
+        @Override
+        public void handle(PacketListener listener) {
+        }
     }
 
     private interface Held {

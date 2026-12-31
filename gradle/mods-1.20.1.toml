@@ -27,6 +27,7 @@ citadel = { module = "curse.maven:citadel-331936", version = "4613231" } # citad
 clientsort = { module = "curse.maven:clientsort-1049891", version = "7120739" }
 codechicken-lib = { module = "curse.maven:codechicken-lib-1-8-242818", version = "10539911" } # CodeChickenLib-1.20.1-4.4.0.538-universal.jar
 cofh-core = { module = "curse.maven:cofh-core-69162", version = "5374122" }
+connectivity = { module = "curse.maven:connectivity-470193", version = "8957366" } # connectivity-1.20.1-7.7.jar
 corail-tombstone = { module = "curse.maven:corail-tombstone-243707", version = "4575470" } # tombstone-8.5.0-1.20.jar
 corpse = { module = "curse.maven:corpse-316582", version = "4584202" } # corpse-1.20.1-1.0.3.jar
 crafting-tweaks = { module = "curse.maven:crafting-tweaks-233071", version = "8019501" } # craftingtweaks-forge-1.20.1-18.2.9.jar
@@ -159,6 +160,7 @@ compile = [
     "emi",
     "nuclearcraft",
     "difficulty-lock",
+    "connectivity",
     "corpse",
     "emi-loot",
     "findme",

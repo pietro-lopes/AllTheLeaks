@@ -38,6 +38,9 @@ public @interface Issue {
 
 	String description() default "";
 
+	/** The mod releases it by itself after a while, it is cleared with {@code LeakCheck} when a command checks for leaks */
+	boolean onLeakCheck() default false;
+
 	/** Fields that hold what leaks, like {@code com.example.Class#field}. Only those that generateFixes does not find itself */
 	String[] suspects() default {};
 }

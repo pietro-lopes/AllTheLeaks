@@ -4,6 +4,9 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 
 ## [Unreleased]
 
+### Changed
+- `/atl force_refresh` and `/atl find_leaks` clear what mods only keep for a while and release by themselves, so that it no longer shows up as a leak. For now these are the packets in the network statistics of Connectivity, its own commands start from zero after it
+
 ### Fixed
 - Client chunks that are left behind by a teleport or a lower render distance are tracked too, their leaks were never shown
 - Client chunks and block entities left behind by a teleport or a lower render distance, held by Minecraft, Forge and mods that wait for the chunk unload event ([NeoForge #3902](https://github.com/neoforged/NeoForge/issues/3902))

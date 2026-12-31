@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.datafixers.util.Pair;
+import dev.uncandango.alltheleaks.utils.LeakCheck;
 import dev.uncandango.alltheleaks.utils.Messages;
 import dev.uncandango.alltheleaks.AllTheLeaks;
 import dev.uncandango.alltheleaks.config.ATLProperties;
@@ -437,6 +438,7 @@ public final class ATLCommands {
 
     public static int checkLeaking(CommandSourceStack source, boolean shouldRunGc) {
         if (shouldRunGc) {
+            LeakCheck.clearTemporaryData();
             if (runGc(source) == 0) {
                 return 0;
             }
