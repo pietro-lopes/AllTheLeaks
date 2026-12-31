@@ -130,6 +130,7 @@ base {
 
 apply(from = rootProject.file("gradle/open-issues.gradle.kts"))
 apply(from = rootProject.file("gradle/integrity-checks.gradle.kts"))
+apply(from = rootProject.file("gradle/fixes.gradle.kts"))
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
@@ -143,6 +144,10 @@ sourceSets {
         runtimeClasspath += sourceSets.main.get().runtimeClasspath
     }
 }
+
+// Loads only these mods in the dev runs, for a quick test of a few: -PonlyMods=<slug>,<slug>. They come from instanceMods
+// and lockedMods, and the mods they need have to be named too
+val onlyMods = (findProperty("onlyMods") as String?)?.split(",")?.map { it.trim() }
 
 // A separate dev-only mod that plays through a test world for /atl find_leaks, see src/leaktest/README.md.
 // It is not part of the released jar. Build it with :1.20.1:reobfLeaktestJar, or add -PleakTest to a client run
@@ -197,7 +202,7 @@ legacyForge {
             jvmArgument("-Dgeckolib.disable_examples=true")
             if (type.get().startsWith("client")) {
                 programArguments.addAll("--width", "1920", "--height", "1080")
-                gameDirectory = file("runs/client")
+                gameDirectory = file(if (onlyMods == null) "runs/client" else "runs/client-few")
                 systemProperty("mixin.debug.export", "true")
                 systemProperty("alltheleaks.indev", "true")
                 jvmArguments.addAll(
@@ -253,7 +258,7 @@ afterEvaluate {
 
 // Which mods the dev runs load, set with -PdevMods=<mode> or in gradle.properties:
 //   minimal  - only this mod and the libraries it needs
-//   instance - the mods of instanceMods and lockedMods
+//   instance - the mods of instanceMods and lockedMods, or the ones in onlyMods
 val devMods = findProperty("devMods") as String? ?: "instance"
 require(devMods in listOf("minimal", "instance")) { "Unknown devMods \"$devMods\", use minimal or instance" }
 
@@ -424,7 +429,14 @@ val newestMods = extra["newestMods"] as (Collection<String>, String, Int) -> Map
 
 // "<slug>-<project id>" to file id. Lazy, so a plain build does not ask CurseForge
 val devRunMods: Map<String, String> by lazy {
-    if (devMods == "instance") newestMods(instanceMods, minecraftVersion, 1) + lockedMods else emptyMap()
+    if (devMods == "minimal") {
+        emptyMap()
+    } else {
+        val all = newestMods(instanceMods, minecraftVersion, 1) + lockedMods
+        val unknown = onlyMods.orEmpty() - all.keys.map { it.substringBeforeLast("-") }.toSet()
+        require(unknown.isEmpty()) { "Unknown onlyMods: $unknown" }
+        if (onlyMods == null) all else all.filterKeys { it.substringBeforeLast("-") in onlyMods }
+    }
 }
 
 fun modsOfRuns(filter: (String) -> Boolean) = provider {

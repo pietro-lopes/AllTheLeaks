@@ -8,7 +8,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.lang.invoke.VarHandle;
 
-@Issue(issueId = "#35", modId = "hephaestus_tools", versionRange = "[1.0.14,)", description = "Clears `ToolCombat#SWING` of the server thread after each tick, it is only used during an attack")
+@Issue(issueId = "#35", modId = "hephaestus_tools", versionRange = "[1.0.14,)", description = "Clears `ToolCombat#SWING` of the server thread after each tick, it is only used during an attack",
+        suspects = {"com.titammods.hephaestus_tools.tools.helper.ToolCombat$Swing#player",
+        "com.titammods.hephaestus_tools.tools.helper.ToolCombat$Swing#target"})
 public class Issue35 {
     public static final VarHandle SWING;
 

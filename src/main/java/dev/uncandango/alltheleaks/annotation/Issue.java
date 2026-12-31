@@ -36,4 +36,7 @@ public @interface Issue {
 	String onlyIfModAbsent() default "";
 
 	String description() default "";
+
+	/** Fields that hold what leaks, like {@code com.example.Class#field}. Only those that generateFixes does not find itself */
+	String[] suspects() default {};
 }

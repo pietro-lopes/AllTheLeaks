@@ -22,7 +22,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-@Issue(modId = "mts", versionRange = "[25.0.0,)", mixins = "main.WrapperWorldMixin", description = "Uses one listener for all `WrapperWorld` instead of one for each level that is never unregistered, removes unloaded levels from `EntityManager#managers`, and clears the server wrappers when the server stops and when their entity leaves the level, and the helper entities of players that log out")
+@Issue(modId = "mts", versionRange = "[25.0.0,)", mixins = "main.WrapperWorldMixin", description = "Uses one listener for all `WrapperWorld` instead of one for each level that is never unregistered, removes unloaded levels from `EntityManager#managers`, and clears the server wrappers when the server stops and when their entity leaves the level, and the helper entities of players that log out",
+        suspects = {"mcinterface1211.WrapperWorld#playerServerGunBuilders",
+        "mcinterface1211.WrapperWorld#world"})
 public class UntrackedIssue001 {
     public static final VarHandle WORLD_WRAPPERS;
     public static final VarHandle PLAYER_FOLLOWERS;

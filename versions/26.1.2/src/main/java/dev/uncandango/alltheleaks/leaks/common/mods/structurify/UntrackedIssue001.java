@@ -8,7 +8,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
-@Issue(modId = "structurify", versionRange = "[2.0.43,)", mixins = "main.ChunkGeneratorHeightCacheMixin", description = "Clears the height cache of every thread on server stopped")
+@Issue(modId = "structurify", versionRange = "[2.0.43,)", mixins = "main.ChunkGeneratorHeightCacheMixin", description = "Clears the height cache of every thread on server stopped",
+        suspects = "com.faboslav.structurify.common.world.level.chunk.ChunkGeneratorHeightCacheKey#heightAccessor")
 public class UntrackedIssue001 {
     private static volatile Map<Thread, Object> caches = new ConcurrentHashMap<>();
 

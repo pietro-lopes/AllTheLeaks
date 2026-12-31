@@ -15,7 +15,10 @@ import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.util.function.Predicate;
 
-@Issue(modId = "cold_sweat", versionRange = "[2.4.5,2.5-b01a)", description = "Clears the entities of the server from the caches of Cold Sweat when it stops, they only drop removed entities")
+@Issue(modId = "cold_sweat", versionRange = "[2.4.5,2.5-b01a)", description = "Clears the entities of the server from the caches of Cold Sweat when it stops, they only drop removed entities",
+        suspects = {"com.momosoftworks.coldsweat.common.capability.handler.EntityTempManager#CAP_CACHE",
+        "com.momosoftworks.coldsweat.common.capability.handler.EntityTempManager#TEMP_MODIFIER_IMMUNITIES",
+        "com.momosoftworks.coldsweat.common.capability.handler.ShearableFurManager#CAP_CACHE"})
 public class UntrackedIssue001 {
     public static final VarHandle ENTITY_DATA_CACHE;
 

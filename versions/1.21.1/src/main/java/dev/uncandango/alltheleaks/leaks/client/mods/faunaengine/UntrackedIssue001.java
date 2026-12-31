@@ -13,7 +13,8 @@ import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import java.lang.invoke.VarHandle;
 
 @Issue(modId = "faunaengine", versionRange = "[1.4,)", mixins = {"main.SkeletonRendererMixin",
-        "main.accessor.FaunaRenderContextAccessor"}, description = "Clears the last rendered entity of `SkeletonRenderer` and `FaunaRenderer#memoEntity` on client level update, and when an entity leaves the level")
+        "main.accessor.FaunaRenderContextAccessor"}, description = "Clears the last rendered entity of `SkeletonRenderer` and `FaunaRenderer#memoEntity` on client level update, and when an entity leaves the level",
+        suspects = "net.magister.liberanimalium.render.SkeletonRenderer#context")
 public class UntrackedIssue001 {
     public static final VarHandle MEMO_ENTITY;
 

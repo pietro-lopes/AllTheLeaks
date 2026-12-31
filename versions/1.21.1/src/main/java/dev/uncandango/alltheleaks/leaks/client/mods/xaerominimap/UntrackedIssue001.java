@@ -15,7 +15,8 @@ import xaero.hud.minimap.waypoint.WaypointSession;
 import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 
-@Issue(modId = "xaerominimap", versionRange = "[24.7.1,)", description = "Clears the last rendered entity of `RadarStateUpdater` and `DestinationHandler` on client player clone")
+@Issue(modId = "xaerominimap", versionRange = "[24.7.1,)", description = "Clears the last rendered entity of `RadarStateUpdater` and `DestinationHandler` on client player clone",
+        suspects = "xaero.hud.minimap.radar.state.RadarStateUpdater#lastRenderEntity")
 public class UntrackedIssue001 {
     public static final VarHandle RENDER_ENTITY;
 

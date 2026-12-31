@@ -15,7 +15,8 @@ import net.neoforged.neoforge.common.NeoForge;
 
 import java.lang.invoke.MethodType;
 
-@Issue(modId = "watut", versionRange = "*", description = "Updates level at `CustomParticleEngine` on client level update")
+@Issue(modId = "watut", versionRange = "*", description = "Updates level at `CustomParticleEngine` on client level update",
+        suspects = "com.corosus.watut.client.CustomParticleEngine#level")
 public class UntrackedIssue001 {
     public UntrackedIssue001() {
         //? if forge {

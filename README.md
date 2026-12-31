@@ -76,6 +76,23 @@ moves the unreleased changes under the new version, commits that and publishes.
 - `none` publishes the current version again, for when the release was committed
   but the upload to CurseForge failed.
 
+### Fixes shown in reports
+
+The viewer of the `/atl find_leaks` reports shows which suspects have a fix. It
+reads `versions/<version>/fixes.json` from GitHub. The `jar` task updates that
+file from the `@Issue` classes and their mixins, commit it together with the fix.
+
+- A version of `null` means that the fix comes with the next release. The publish
+  workflow fills it in.
+- Fields are found in the description (`` `Class#field` ``) and in the code that
+  sets or clears them. Add others with `suspects = "com.example.Class#field"`,
+  for example when a mixin only prevents the leak. `build/fixes-unmatched.txt` of
+  each version lists the fixes without a field.
+- When a fix gets better for a field that it already had, set the version of that
+  field to `null` by hand.
+- A `suspects` field added to a fix that is already released starts with `null`,
+  set the version that has the fix by hand.
+
 ### Editing sources
 
 Run `./gradlew "Set active project to 1.21.1"` before editing the 1.21.1
@@ -111,7 +128,7 @@ The dev runs load the newest CurseForge version of the mods in `instanceMods`, a
 the pinned version of the ones in `lockedMods`, both in the build script of each version.
 This needs a key from https://console.curseforge.com, set as `curseForgeApiKey=<key>`
 in the `gradle.properties` of your user folder (`~/.gradle/`), never in this repository.
-Add `-PdevMods=minimal` to run without those mods and without a key. On 1.21.1, `-PonlyMods=jei,mezzconfig` loads
+Add `-PdevMods=minimal` to run without those mods and without a key. On 1.20.1 and 1.21.1, `-PonlyMods=jei` loads
 only the mods with these slugs, for a quick test. List the mods they need too.
 
 ## 📝 License

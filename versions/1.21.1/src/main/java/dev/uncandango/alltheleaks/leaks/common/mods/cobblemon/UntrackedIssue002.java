@@ -17,7 +17,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 
-@Issue(modId = "cobblemon", versionRange = "[1.8.4,)", mixins = "main.CobblemonCallbacksMixin", description = "Removes the values of the last events from `CobblemonCallbacks#runtime` when the server stops")
+@Issue(modId = "cobblemon", versionRange = "[1.8.4,)", mixins = "main.CobblemonCallbacksMixin", description = "Removes the values of the last events from `CobblemonCallbacks#runtime` when the server stops",
+        suspects = "com.cobblemon.mod.common.CobblemonCallbacks#runtime$delegate")
 public class UntrackedIssue002 {
     // What each function was before an event replaced it, empty when there was none
     private static final Map<String, Optional<Function<MoParams, Object>>> ORIGINALS = new HashMap<>();

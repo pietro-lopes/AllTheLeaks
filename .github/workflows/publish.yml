@@ -36,7 +36,7 @@ on:
         default: false
 
 permissions:
-  # To commit the new version, the changelog and OPEN_ISSUES.md
+  # To commit the new version, the changelog, OPEN_ISSUES.md and fixes.json
   contents: write
 
 jobs:
@@ -72,7 +72,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Build
-        run: ./gradlew ":$MINECRAFT:assemble" ":$MINECRAFT:generateOpenIssues"
+        # The fixes that were in no release before get this version in fixes.json, the viewer of the reports shows it
+        run: ./gradlew ":$MINECRAFT:assemble" ":$MINECRAFT:generateOpenIssues" -PreleasedVersion="$VERSION"
 
       - uses: actions/upload-artifact@v7
         with:
@@ -88,7 +89,7 @@ jobs:
           DRY_RUN: ${{ inputs.dry-run }}
         run: |
           issues="versions/$MINECRAFT/OPEN_ISSUES.md"
-          git add "versions/$MINECRAFT/gradle.properties" "versions/$MINECRAFT/CHANGELOG.md" "$issues"
+          git add "versions/$MINECRAFT/gradle.properties" "versions/$MINECRAFT/CHANGELOG.md" "$issues" "versions/$MINECRAFT/fixes.json"
           if [ "$DRY_RUN" != true ] && ! git diff --cached --quiet; then
             if [ "$BUMP" = none ]; then
               message="Update the open issues of $MINECRAFT"

@@ -10,7 +10,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodType;
 
-@Issue(modId = "emi", versionRange = "[1.1.7,)", description = "Clears `EmiHistory` on client player clone")
+@Issue(modId = "emi", versionRange = "[1.1.7,)", description = "Clears `EmiHistory` on client player clone",
+        suspects = "dev.emi.emi.runtime.EmiHistory#HISTORIES")
 public class UntrackedIssue001 {
     public static final MethodHandle CLEAR_HISTORY;
 
