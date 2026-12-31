@@ -40,6 +40,7 @@ cyclops-core = { module = "curse.maven:cyclops-core-232758", version = "5262063"
 difficulty-lock = { module = "curse.maven:difficulty-lock-390886", version = "5146560" } # difficultylock-1.20.1-4.1.jar
 domestication-innovation = { module = "curse.maven:domestication-innovation-591149", version = "4578807" } # domesticationinnovation-1.7.0-1.20.jar
 draconic-evolution = { module = "curse.maven:draconic-evolution-223565", version = "6793843" }
+dynamic-trees = { module = "curse.maven:dynamictrees-252818", version = "8227003" } # DynamicTrees-1.20.1-1.4.11.jar
 easy-piglins = { module = "curse.maven:easy-piglins-419372", version = "6213598" }
 easy-villagers = { module = "curse.maven:easy-villagers-400514", version = "5153629" }
 elementalcraft = { module = "curse.maven:elemental-craft-395158", version = "4800163" } # elementalcraft-1.20.1-6.0.1.jar
@@ -60,8 +61,10 @@ fauna-engine = { module = "curse.maven:fauna-engine-1766276", version = "1063868
 geckolib = { module = "software.bernie.geckolib:geckolib-forge-1.20.1", version = "4.4.8" }
 gtceu = { module = "curse.maven:gregtechceu-modern-890405", version = "5253480" }
 i-wanna-skate = { module = "curse.maven:i-wanna-skate-695018", version = "4576733" }
+ice-and-fire = { module = "curse.maven:ice-and-fire-dragons-264231", version = "5633453" } # iceandfire-2.1.13-1.20.1-beta-5.jar
 iceberg = { module = "curse.maven:iceberg-520110", version = "4627133" } # Iceberg-1.20.1-forge-1.1.25.jar
 immersive-engineering = { module = "curse.maven:immersive-engineering-231951", version = "6206989" }
+immersive-screens = { module = "curse.maven:immersive-screens-animated-halloween-hologram-gui-1724311", version = "9968099" } # immersivescreens-forge-mc1.20.1-0.5.4.jar
 immersive-vehicles = { module = "curse.maven:minecraft-transport-simulator-286703", version = "7926604" }
 integrated-tunnels = { module = "curse.maven:integrated-tunnels-251389", version = "6829060" }
 irons-spellbooks = { module = "curse.maven:irons-spells-n-spellbooks-855414", version = "5616394" } # irons_spellbooks-1.20.1-3.4.0.jar
@@ -93,12 +96,16 @@ phosphophyllite = { module = "curse.maven:phosphophyllite-412551", version = "46
 pneumaticcraft = { module = "curse.maven:pneumaticcraft-repressurized-281849", version = "5279325" } # pneumaticcraft-repressurized-6.0.15+mc1.20.1.jar
 potion-blender = { module = "curse.maven:potion-blender-697859", version = "6033408" }
 powah = { module = "curse.maven:powah-rearchitected-633483", version = "6828054" }
+presence-footsteps = { module = "curse.maven:presence-footsteps-forge-433068", version = "10713633" } # PresenceFootstepsForge-1.20.1-1.10.1.jar
 productivebees = { module = "curse.maven:productivebees-377897", version = "5566102" }
 project-red-expansion = { module = "curse.maven:project-red-expansion-229048", version = "6868144" } # ProjectRed-1.20.1-4.21.0-expansion.jar
 railcraft-reborn = { module = "curse.maven:railcraft-reborn-901491", version = "5491848" } # railcraft-reborn-1.20.1-1.1.2.jar
+sanity = { module = "curse.maven:sanity-descent-into-madness-876448", version = "4625236" } # sanitydim-mc1.20-1.1.0.jar
 serene-seasons = { module = "curse.maven:serene-seasons-291874", version = "5790653" } # SereneSeasons-forge-1.20.1-9.1.0.0.jar
 shulkerboxtooltip = { module = "curse.maven:shulkerboxtooltip-315811", version = "4611155" }
+simply-bows = { module = "curse.maven:simply-bows-1475770", version = "8715251" } # simplybows-forge-neoforge-0.1.4.jar
 sophisticated-core = { module = "curse.maven:sophisticated-core-618298", version = "10109429" } # sophisticatedcore-1.20.1-1.5.44.2519.jar
+sounds = { module = "curse.maven:sound-925889", version = "5940443" } # Sounds-2.2.1+1.20.1+forge.jar
 spark = { module = "curse.maven:spark-361579", version = "4738952" }
 stargate-journey = { module = "curse.maven:sgjourney-689083", version = "6390662" }
 structure-gel-api = { module = "curse.maven:structure-gel-api-378802", version = "5278429" } # structure_gel-1.20.1-2.16.2.jar
@@ -113,6 +120,7 @@ twilight-forest = { module = "curse.maven:the-twilight-forest-227639", version =
 utilitix = { module = "curse.maven:utilitix-463703", version = "9750698" } # UtilitiX-1.20.1-0.8.29.jar
 what-are-they-up-to = { module = "curse.maven:what-are-they-up-to-945479", version = "6315241" }
 xaeros-minimap = { module = "curse.maven:xaeros-minimap-263420", version = "6778028" }
+xaeros-world-map = { module = "curse.maven:xaeros-world-map-317780", version = "9067273" } # xaeroworldmap-forge-1.20.1-1.47.0.jar
 zeta = { module = "curse.maven:zeta-968868", version = "5418213" } # Zeta-1.0-19.jar
 
 [bundles]
@@ -227,4 +235,12 @@ compile = [
     "cardinal-lib",
     "fauna-engine",
     "palladium",
+    "dynamic-trees",
+    "ice-and-fire",
+    "immersive-screens",
+    "presence-footsteps",
+    "sanity",
+    "simply-bows",
+    "sounds",
+    "xaeros-world-map",
 ]

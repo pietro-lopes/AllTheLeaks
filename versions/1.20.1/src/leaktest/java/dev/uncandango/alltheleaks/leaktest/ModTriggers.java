@@ -1,17 +1,37 @@
 package dev.uncandango.alltheleaks.leaktest;
 
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.PacketListener;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.level.LevelEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Proxy;
 import java.util.Collection;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /** What the passes of {@link LeakTest} can't do by themselves: leaks that need special input */
 final class ModTriggers {
@@ -41,6 +61,63 @@ final class ModTriggers {
                 add.invoke(null, "atltest", new HoldingPacket(player), 1000);
                 stats.getMethod("saveData").invoke(null);
                 add.invoke(null, "atltest", new HoldingPacket(player), 1000);
+            };
+            // Waits with a sound that never plays, as the delayed steps of golems and wings
+            case "presencefootsteps" -> () -> {
+                var mod = Class.forName("eu.ha3.presencefootsteps.PresenceFootsteps").getMethod("getInstance").invoke(null);
+                var player = get(get(get(get(mod, "engine"), "isolator"), "acoustics"), "soundPlayer");
+                var optionsClass = Class.forName("eu.ha3.presencefootsteps.sound.Options");
+                var options = Proxy.newProxyInstance(optionsClass.getClassLoader(), new Class<?>[]{optionsClass},
+                        (proxy, method, args) -> switch (method.getName()) {
+                            case "containsKey" -> ((String) args[0]).startsWith("delay_");
+                            case "get" -> args[0].equals("delay_max") ? 200F : 100F;
+                            case "getOrDefault" -> args[1];
+                            default -> null;
+                        });
+                player.getClass().getMethod("playSound", LivingEntity.class, String.class, float.class, float.class,
+                        optionsClass).invoke(player, Minecraft.getInstance().player, "block.stone.step", 0F, 1F, options);
+            };
+            // Builds the hive of a queen, the ones of the world need luck and have to be far from the spawn
+            case "iceandfire" -> () -> {
+                var type = Class.forName("com.github.alexthe666.iceandfire.world.gen.WorldGenMyrmexHive");
+                var place = type.getMethod("placeSmallGen", WorldGenLevel.class, RandomSource.class, BlockPos.class);
+                var feature = ForgeRegistries.FEATURES.getValues().stream().filter(type::isInstance).findFirst().orElseThrow();
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                server.execute(() -> guarded(modId, () -> {
+                    var player = server.getPlayerList().getPlayers().get(0);
+                    place.invoke(feature, player.serverLevel(), player.getRandom(), player.blockPosition().offset(48, 0, 48));
+                }));
+            };
+            // A chunk that changes while the level unloads, it is saved after the event
+            case "dynamictrees" -> () -> {
+                var listener = new Consumer<LevelEvent.Unload>() {
+                    @Override
+                    public void accept(LevelEvent.Unload event) {
+                        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
+                            level.getChunk(level.getSharedSpawnPos()).setUnsaved(true);
+                            MinecraftForge.EVENT_BUS.unregister(this);
+                        }
+                    }
+                };
+                MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LevelEvent.Unload.class, listener);
+            };
+            // Opens the map with its key
+            case "xaeroworldmap" -> () -> {
+                for (var mapping : Minecraft.getInstance().options.keyMappings) {
+                    if (mapping.getName().equals("gui.xaero_open_map"))
+                        KeyMapping.click(mapping.getKey());
+                }
+            };
+            // Clicks an empty slot of the creative inventory
+            case "sounds" -> () -> {
+                var minecraft = Minecraft.getInstance();
+                var player = minecraft.player;
+                var screen = new CreativeModeInventoryScreen(player, player.connection.enabledFeatures(), false);
+                minecraft.setScreen(screen);
+                var clicked = CreativeModeInventoryScreen.class.getDeclaredMethod("slotClicked", Slot.class, int.class,
+                        int.class, ClickType.class);
+                clicked.setAccessible(true);
+                clicked.invoke(screen, player.inventoryMenu.getSlot(9), 9, 0, ClickType.PICKUP);
             };
             // Same as F3 + T
             case "resources" -> () -> Minecraft.getInstance().reloadResourcePacks();
@@ -77,6 +154,64 @@ final class ModTriggers {
                                 ? levels.keySet().stream().map(ModTriggers::identity).toList()
                                 : ((Collection<?>) areas).size());
                     });
+                logHeld("sanitydim", () -> "players " + identities(((Map<?, ?>) Class.forName(
+                        "croissantnova.sanitydim.entity.InnerEntitySpawner").getField("PLAYER_TO_SPAWN_TIMEOUT").get(null)).keySet()));
+                logHeld("dynamictrees", () -> {
+                    var levels = new StringBuilder("providers");
+                    var providers = (Map<?, ?>) get(Class.forName("com.ferreusveritas.dynamictrees.worldgen.DynamicTreeFeature")
+                            .getField("DISC_PROVIDER").get(null), "providerMap");
+                    for (var provider : providers.entrySet())
+                        levels.append(' ').append(provider.getKey()).append(' ')
+                                .append(identity(get(get(provider.getValue(), "radiusCoordinator"), "level")));
+                    return levels;
+                });
+                logHeld("iceandfire", () -> {
+                    var type = Class.forName("com.github.alexthe666.iceandfire.world.gen.WorldGenMyrmexHive");
+                    var hives = new StringBuilder("levels of hives");
+                    for (var feature : ForgeRegistries.FEATURES) {
+                        if (type.isInstance(feature)) {
+                            var hive = get(feature, "hive");
+                            hives.append(' ').append(hive == null ? "none" : identity(get(hive, "world")));
+                        }
+                    }
+                    return hives;
+                });
+                logHeld("simplybows", () -> "levels " + identities(((Map<?, ?>) field(Class.forName(
+                        "net.sweenus.simplybows.world.EarthChaosSunderManager"), "NEXT_ORPHAN_VISUAL_CLEANUP_TICK").get(null)).keySet()));
+                logHeld("simplybows", () -> {
+                    var type = ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation("simplybows", "bee_arrow"));
+                    var renderers = (Map<?, ?>) field(EntityRenderDispatcher.class, "renderers")
+                            .get(Minecraft.getInstance().getEntityRenderDispatcher());
+                    return "bee " + identity(get(renderers.get(type), "renderBee"));
+                });
+                logHeld("geckolib", () -> "synced " + identities(((Map<?, ?>) field(Class.forName(
+                        "software.bernie.geckolib.network.GeckoLibNetwork"), "SYNCED_ANIMATABLES").get(null)).values()
+                        .stream().filter(Entity.class::isInstance).toList()));
+                logHeld("immersivescreens", () -> "screens " + identities(((Map<?, ?>) field(Class.forName(
+                        "dev.vitral.immersivescreens.ScreenFx"), "STATES").get(null)).keySet()));
+                logHeld("sounds", () -> "slot " + identity(Class.forName("dev.imb11.sounds.util.MixinStatics")
+                        .getField("CURRENT_SLOT").get(null)));
+                logHeld("presencefootsteps", () -> {
+                    var engine = get(Class.forName("eu.ha3.presencefootsteps.PresenceFootsteps").getMethod("getInstance")
+                            .invoke(null), "engine");
+                    var pending = get(get(get(get(engine, "isolator"), "acoustics"), "soundPlayer"), "pending");
+                    return "pending " + ((Collection<?>) pending).size() + ", cached "
+                            + ((Map<?, ?>) get(get(engine, "solver"), "associationCache")).size();
+                });
+                logHeld("xaeroworldmap", () -> {
+                    var support = Class.forName("xaero.map.mods.SupportMods").getField("xaeroMinimap").get(null);
+                    return "waypoint world " + identity(get(support, "mouseBlockWaypointWorld"));
+                });
+                logHeld("musketmod", () -> {
+                    var models = new StringBuilder("last rendered");
+                    var renderers = (Map<?, ?>) field(EntityRenderDispatcher.class, "renderers")
+                            .get(Minecraft.getInstance().getEntityRenderDispatcher());
+                    for (var type : new EntityType<?>[]{EntityType.ZOMBIE, EntityType.SKELETON}) {
+                        var model = ((LivingEntityRenderer<?, ?>) renderers.get(type)).getModel();
+                        models.append(' ').append(identity(get(model, "entity")));
+                    }
+                    return models;
+                });
                 for (var map : new String[]{"ENTITY_MAP", "ENTITY_MAP2"})
                     logHeld("cardinal", () -> {
                         var entities = (Map<?, ?>) Class.forName("net.jaijorlon.cardinal.util.GCUtil").getField(map).get(null);
@@ -97,6 +232,10 @@ final class ModTriggers {
         } catch (ReflectiveOperationException | RuntimeException e) {
             LeakTest.logError("FAILED held " + modId, e);
         }
+    }
+
+    private static Collection<String> identities(Collection<?> values) {
+        return values.stream().map(ModTriggers::identity).toList();
     }
 
     private static String identity(Object value) {

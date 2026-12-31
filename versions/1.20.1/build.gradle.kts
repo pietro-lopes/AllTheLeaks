@@ -201,7 +201,7 @@ legacyForge {
             jvmArgument("-XX:+AllowEnhancedClassRedefinition")
             jvmArgument("-Dgeckolib.disable_examples=true")
             if (type.get().startsWith("client")) {
-                programArguments.addAll("--width", "1920", "--height", "1080")
+                programArguments.addAll("--width", if (leakTest) "854" else "1920", "--height", if (leakTest) "480" else "1080")
                 gameDirectory = file(if (onlyMods == null) "runs/client" else "runs/client-few")
                 systemProperty("mixin.debug.export", "true")
                 systemProperty("alltheleaks.indev", "true")
@@ -285,6 +285,7 @@ val instanceMods = listOf(
     "blood-magic-224791",
     "blue-skies-312918",
     "book-of-dragons-1413424",
+    "bossesrise-1314084",
     "botania-225643",
     "brandons-core-231382",
     "caelus-308989",
@@ -315,6 +316,7 @@ val instanceMods = listOf(
     "domestication-innovation-591149",
     "domum-ornamentum-527361",
     "draconic-evolution-223565",
+    "dynamictrees-252818",
     "easy-piglins-419372",
     "easy-villagers-400514",
     "elemental-craft-395158",
@@ -324,6 +326,7 @@ val instanceMods = listOf(
     "endfield-industry-1364504",
     "enigmatic-legacy-336184",
     "evilcraft-74610",
+    "ewewukeks-musket-mod-354562",
     "fauna-engine-1766276",
     "ferritecore-429235",
     "findme-291936",
@@ -332,13 +335,16 @@ val instanceMods = listOf(
     "forgified-fabric-api-889079",
     "ftb-library-forge-404465",
     "fzzy-config-1005914",
+    "fzzy-config-1005914",
     "geckolib-388172",
     "glitchcore-955399",
     "gregtechceu-modern-890405",
     "guideme-1173950",
     "i-wanna-skate-695018",
+    "ice-and-fire-dragons-264231",
     "iceberg-520110",
     "immersive-engineering-231951",
+    "immersive-screens-animated-halloween-hologram-gui-1724311",
     "immersive-ui-1021685",
     "integrated-dynamics-236307",
     "integrated-tunnels-251389",
@@ -359,6 +365,7 @@ val instanceMods = listOf(
     "modonomicon-538392",
     "mouse-tweaks-60089",
     "mowzies-mobs-250498",
+    "mru-669659",
     "mythicbotany-400058",
     "nei-features-for-jei-1759425",
     "nuclearcraft-neoteric-840010",
@@ -372,6 +379,7 @@ val instanceMods = listOf(
     "potion-blender-697859",
     "powah-rearchitected-633483",
     "powerborne-heroes-1480992",
+    "presence-footsteps-forge-433068",
     "productivebees-377897",
     "project-red-core-228702",
     "project-red-expansion-229048",
@@ -380,14 +388,18 @@ val instanceMods = listOf(
     "refined-storage-243076",
     "relics-mod-445274",
     "rhino-416294",
+    "sanity-descent-into-madness-876448",
     "selene-499980",
     "serene-seasons-291874",
     "sgjourney-689083",
     "shatterbyte-lib-916747",
     "shulkerboxtooltip-315811",
+    // "simply-bows-1475770", // needs simply-tooltips
+    // "simply-tooltips-1475755", // its mixins only have the names of the released game
     "small-ships-450659",
     "smartbrainlib-661293",
     "sophisticated-core-618298",
+    "sound-925889",
     "spark-361579",
     "structure-gel-api-378802",
     "structurize-298744",
@@ -407,6 +419,7 @@ val instanceMods = listOf(
     "valhelsia-core-416935",
     "what-are-they-up-to-945479",
     "xaeros-minimap-263420",
+    "xaeros-world-map-317780",
     "zeta-968868",
 )
 

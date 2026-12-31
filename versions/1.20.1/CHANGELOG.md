@@ -18,6 +18,16 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Players that died or left, held by the functions of data packs and advancements that they ran. This is a bug of Minecraft, one of them could show up as more than a hundred suspects
 - Players that died or left, held by Apoli, which Origins uses
 - Old levels held by Areas after it looked for signs in them
+- Players that died or left, held by Sanity: Descent Into Madness
+- Old levels held by the poisson disc providers of Dynamic Trees, which it adds again while the world is saved
+- Old levels held by the last Myrmex hive that Ice and Fire generated
+- Old levels held by the bow effects of Simply Bows, and by the bee that it renders on arrows
+- Old entities and block entities held by GeckoLib, which only registers items now. Bosses'Rise registered every boss and door
+- Closed screens held by Immersive Screens, with the players and levels they belong to
+- Old players held by the last clicked slot in Sounds
+- Old entities held by the pending and cached steps of Presence Footsteps
+- Old client levels held by the waypoints that Xaero's World Map looked at last
+- Old entities held by the models that Musket Mod changes
 - The player who runs `/atl find_leaks` is no longer held until the search ends
 
 ## 2.2.0
