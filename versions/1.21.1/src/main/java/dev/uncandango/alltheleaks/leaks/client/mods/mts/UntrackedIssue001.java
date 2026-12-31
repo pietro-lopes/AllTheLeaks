@@ -11,12 +11,13 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 
 import java.lang.invoke.VarHandle;
 import java.lang.ref.WeakReference;
 import java.util.Map;
 
-@Issue(modId = "mts", versionRange = "[25.0.0,)", description = "Clears the client wrappers and `ControlSystem#clientPlayer` that were set again after the level was unloaded")
+@Issue(modId = "mts", versionRange = "[25.0.0,)", description = "Clears the client wrappers and `ControlSystem#clientPlayer` that were set again after the level was unloaded, and the wrappers of entities that leave the level")
 public class UntrackedIssue001 {
     public static final VarHandle ENTITY_CLIENT_WRAPPERS;
     public static final VarHandle PLAYER_CLIENT_WRAPPERS;
@@ -26,6 +27,8 @@ public class UntrackedIssue001 {
         ENTITY_CLIENT_WRAPPERS = ReflectionHelper.getFieldFromClass(WrapperEntity.class, "entityClientWrappers", Map.class, true);
         PLAYER_CLIENT_WRAPPERS = ReflectionHelper.getFieldFromClass(WrapperPlayer.class, "playerClientWrappers", Map.class, true);
         CLIENT_PLAYER = ReflectionHelper.getFieldFromClass(ControlSystem.class, "clientPlayer", IWrapperPlayer.class, true);
+        // Skips this one too when the common one does not support the installed version
+        ReflectionHelper.getClass(dev.uncandango.alltheleaks.leaks.common.mods.mts.UntrackedIssue001.class.getName());
     }
 
     private WeakReference<ClientLevel> lastLevel = new WeakReference<>(null);
@@ -34,6 +37,7 @@ public class UntrackedIssue001 {
         var gameBus = NeoForge.EVENT_BUS;
         gameBus.addListener(this::clearClientWrappers);
         gameBus.addListener(this::removeOldPlayer);
+        gameBus.addListener(this::removeEntity);
     }
 
     @SuppressWarnings("unchecked")
@@ -49,6 +53,14 @@ public class UntrackedIssue001 {
         // It is set again in the next tick with a player
         if (level == null)
             CLIENT_PLAYER.set((IWrapperPlayer) null);
+    }
+
+    // They are made again when needed
+    private void removeEntity(EntityLeaveLevelEvent event) {
+        if (!event.getLevel().isClientSide())
+            return;
+        ((Map<?, ?>) ENTITY_CLIENT_WRAPPERS.get()).remove(event.getEntity());
+        ((Map<?, ?>) PLAYER_CLIENT_WRAPPERS.get()).remove(event.getEntity());
     }
 
     private void removeOldPlayer(ClientPlayerNetworkEvent.Clone event) {

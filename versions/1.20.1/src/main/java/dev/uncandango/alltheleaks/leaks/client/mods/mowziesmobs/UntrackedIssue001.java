@@ -2,11 +2,14 @@ package dev.uncandango.alltheleaks.leaks.client.mods.mowziesmobs;
 
 import com.bobmowzie.mowziesmobs.client.ClientProxy;
 import com.bobmowzie.mowziesmobs.client.sound.BossMusicPlayer;
+import com.bobmowzie.mowziesmobs.client.sound.BossMusicSound;
+import com.bobmowzie.mowziesmobs.server.entity.MowzieEntity;
 import dev.uncandango.alltheleaks.annotation.Issue;
 import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
 import net.minecraftforge.common.MinecraftForge;
 
+import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.util.List;
 
@@ -25,6 +28,9 @@ public class UntrackedIssue001 {
         SUNBLOCK_SOUNDS = ReflectionHelper.getFieldFromClass(ClientProxy.class, "sunblockSounds", List.class, true);
         // Dummy to validate variable call
         var dummy = BossMusicPlayer.bossMusic;
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(BossMusicSound.class, "setBoss",
+                MethodType.methodType(void.class, MowzieEntity.class), false);
     }
 
     private void clearSoundInstances(UpdateableLevel.RenderEnginesUpdated event) {

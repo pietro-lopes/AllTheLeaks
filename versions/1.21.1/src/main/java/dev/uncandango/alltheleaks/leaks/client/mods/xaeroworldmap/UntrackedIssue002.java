@@ -18,6 +18,8 @@ public class UntrackedIssue002 {
     static {
         PREVIOUS_HOVERED = ReflectionHelper.getFieldFromClass(MapElementRenderHandler.class, "previousHovered", HoveredMapElementHolder.class, false);
         WORKING_HOVERED = ReflectionHelper.getFieldFromClass(MapElementRenderHandler.class, "workingHovered", Object.class, false);
+        // runtime integrity check
+        ReflectionHelper.getFieldFromClass(WorldMap.class, "mapElementRenderHandler", MapElementRenderHandler.class, true);
     }
 
     public UntrackedIssue002() {

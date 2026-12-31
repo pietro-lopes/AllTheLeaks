@@ -28,6 +28,9 @@ public class UntrackedIssue001 {
         var enabled = ReflectionHelper.getFieldFromClass(LivingEntityRenderer.class, "atl$emfEnabled", boolean.class,
                 true);
         enabled.set(true);
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(EMFEntity.class, "etf$getWorld",
+                MethodType.methodType(Level.class), false);
     }
 
     public static void clearCachedEntityFromRenderer(LivingEntityRenderer<?, ?> renderer, Level level) {

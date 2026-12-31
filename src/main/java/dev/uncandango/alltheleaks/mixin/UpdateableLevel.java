@@ -66,7 +66,11 @@ public interface UpdateableLevel<T> {
 				for (var reference : List.copyOf(INSTANCES)) {
 					var instance = reference.get();
 					if (instance != null) {
-						instance.atl$onClientLevelUpdated(event.getLevel());
+						try {
+							instance.atl$onClientLevelUpdated(event.getLevel());
+						} catch (LinkageError ignored) {
+							// The integrity check of its issue failed, the game goes on without the fix
+						}
 					}
 				}
 				clearNullReferences();

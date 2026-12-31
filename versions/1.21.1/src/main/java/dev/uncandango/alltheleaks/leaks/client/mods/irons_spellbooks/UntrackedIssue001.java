@@ -1,5 +1,6 @@
 package dev.uncandango.alltheleaks.leaks.client.mods.irons_spellbooks;
 
+import dev.kosmx.playerAnim.api.layered.IAnimation;
 import dev.kosmx.playerAnim.api.layered.ModifierLayer;
 import dev.kosmx.playerAnim.api.layered.modifier.AbstractModifier;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess;
@@ -9,15 +10,17 @@ import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
 import io.redspace.ironsspellbooks.api.spells.SpellAnimations;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 
 import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.util.Optional;
 import java.util.function.BiFunction;
 
-@Issue(modId = "irons_spellbooks", versionRange = "[1.21.1-3.15.4,)", description = "Replaces `IronsAdjustmentModifier#INSTANCE` with an empty one when its player leaves and when the client level changes")
+@Issue(modId = "irons_spellbooks", versionRange = "[1.21.1-3.15.4,1.21.1-4.0.0)", description = "Replaces `IronsAdjustmentModifier#INSTANCE` with an empty one when its player leaves and when the client level changes")
 public class UntrackedIssue001 {
     public static final VarHandle INSTANCE;
     public static final VarHandle HOST;
@@ -28,6 +31,12 @@ public class UntrackedIssue001 {
         INSTANCE = ReflectionHelper.getFieldFromClass(clazz, "INSTANCE", clazz, true);
         HOST = ReflectionHelper.getFieldFromClass(AbstractModifier.class, "host", ModifierLayer.class, false);
         CONSTRUCTOR = ReflectionHelper.getConstructorFromClass(clazz, BiFunction.class);
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(PlayerAnimationAccess.PlayerAssociatedAnimationData.class, "get",
+                MethodType.methodType(IAnimation.class, ResourceLocation.class), false);
+        ReflectionHelper.getMethodFromClass(PlayerAnimationAccess.class, "getPlayerAssociatedData",
+                MethodType.methodType(PlayerAnimationAccess.PlayerAssociatedAnimationData.class, AbstractClientPlayer.class), true);
+        ReflectionHelper.getFieldFromClass(SpellAnimations.class, "ANIMATION_RESOURCE", ResourceLocation.class, true);
     }
 
     public UntrackedIssue001() {

@@ -21,8 +21,8 @@ public class ChunkMapMixin {
             MutableObject<ClientboundLevelChunkWithLightPacket> mutableObject, LevelChunk arg2, CallbackInfo ci) {
         try {
             UntrackedIssue001.clearSmallshipsVariables((ChunkMap) (Object) this);
-        } catch (ExceptionInInitializerError ignored) {
-
+        } catch (LinkageError ignored) {
+            // The integrity check of the issue failed, the game goes on without the fix
         }
     }
 }

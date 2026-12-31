@@ -23,7 +23,11 @@ line. `run`, `skip` and `abort` are steps too, the others are in `LeakTest#run`.
 the first 300 blocks without those of AE2.
 
 `bot join` and `bot leave` add and remove a second player. `trigger` with `cold_sweat`, `hephaestus_tools`, `jei`, `presencefootsteps`, `remains` or `xaeroworldmap` does what needs
-special input in those mods. `hud off` and `hud on` do the same as F1.
+special input in those mods. `settle` waits until a slow server has caught up. `hud off` and `hud on` do the same as F1, and
+`f3` shows or hides the debug screen.
+
+It lowers the graphics settings to use less memory, and puts `options.txt` back when the game closes. After a crash, the
+original is still in `atltest-options.txt` and is put back the next time.
 
 What it does is in the log, search for `AtlLeakTest`.
 

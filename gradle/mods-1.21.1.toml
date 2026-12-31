@@ -22,6 +22,7 @@ ars-nouveau = { module = "curse.maven:ars-nouveau-401955", version = "6640732" }
 athena = { module = "curse.maven:athena-841890", version = "5629395" } # athena-neoforge-1.21-4.0.1.jar
 badpackets = { module = "curse.maven:badpackets-615134", version = "5430629" } # badpackets-neo-0.8.1.jar
 better-compatibility-checker = { module = "curse.maven:better-compatibility-checker-551894", version = "7170665" }
+betterf3 = { module = "curse.maven:betterf3-401648", version = "5873258" } # 11.0.3
 biolith = { module = "curse.maven:biolith-852512", version = "8435635" } # biolith-neoforge-3.0.14.jar
 blockui = { module = "curse.maven:blockui-522992", version = "7790469" } # blockui-1.0.211-1.21.1-snapshot.jar
 blueprint = { module = "curse.maven:blueprint-382216", version = "8819375" } # blueprint-1.21.1-8.2.0.jar
@@ -274,6 +275,7 @@ compile = [
     "aquamirae",
     "biolith",
     "blueprint",
+    "betterf3",
     "bosses-of-mass-destruction",
     "charta",
     "cobblemon",

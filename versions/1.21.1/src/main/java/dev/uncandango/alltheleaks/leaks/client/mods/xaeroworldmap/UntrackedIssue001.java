@@ -18,6 +18,8 @@ public class UntrackedIssue001 {
     static {
         MOUSE_BLOCK_WAYPOINT_WORLD = ReflectionHelper.getFieldFromClass(SupportXaeroMinimap.class, "mouseBlockWaypointWorld", WaypointWorld.class, false);
         RIGHT_CLICK_WAYPOINT_WORLD = ReflectionHelper.getFieldFromClass(SupportXaeroMinimap.class, "rightClickWaypointWorld", WaypointWorld.class, false);
+        // runtime integrity check
+        ReflectionHelper.getFieldFromClass(SupportMods.class, "xaeroMinimap", SupportXaeroMinimap.class, true);
     }
 
     public UntrackedIssue001() {

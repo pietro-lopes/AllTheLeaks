@@ -15,7 +15,12 @@ public class ChunkDriverMixin {
     // The mod sets the previous chunk again when it finishes one, which is null for the outermost
     @Inject(method = "setPrimer", at = @At("TAIL"))
     private void atl$clearCache(LevelAccessor region, ChunkAccess primer, CallbackInfo ci) {
-        if (primer == null)
+        if (primer != null)
+            return;
+        try {
             UntrackedIssue001.clearCache(this);
+        } catch (LinkageError ignored) {
+            // The integrity check of the issue failed, the game goes on without the fix
+        }
     }
 }

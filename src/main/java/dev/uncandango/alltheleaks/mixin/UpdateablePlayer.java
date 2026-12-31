@@ -52,7 +52,11 @@ public interface UpdateablePlayer<T> {
 					count++;
 					var instance = it.next().get();
 					if (instance != null) {
-						instance.atl$onClientPlayerUpdated(event.getNewPlayer());
+						try {
+							instance.atl$onClientPlayerUpdated(event.getNewPlayer());
+						} catch (LinkageError ignored) {
+							// The integrity check of its issue failed, the game goes on without the fix
+						}
 					} else {
 						it.remove();
 					}

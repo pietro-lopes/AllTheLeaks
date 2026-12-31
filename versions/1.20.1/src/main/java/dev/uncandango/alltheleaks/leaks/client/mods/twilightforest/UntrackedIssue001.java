@@ -15,6 +15,7 @@ import twilightforest.client.model.entity.HydraModel;
 import twilightforest.client.renderer.entity.HydraRenderer;
 import twilightforest.compat.jei.categories.TransformationPowderCategory;
 import twilightforest.compat.jei.renderers.EntityRenderer;
+import twilightforest.entity.boss.Hydra;
 import twilightforest.init.TFEntities;
 
 import java.lang.invoke.MethodType;
@@ -43,6 +44,8 @@ public class UntrackedIssue001 {
                 MethodType.methodType(IRecipeManager.class), false);
         ReflectionHelper.getMethodFromClass(IRecipeManager.class, "getRecipeCategory",
                 MethodType.methodType(IRecipeCategory.class, RecipeType.class), false);
+        ReflectionHelper.getMethodFromClass(HydraModel.class, "setupAnim",
+                MethodType.methodType(void.class, Hydra.class, float.class, float.class, float.class, float.class, float.class), false);
     }
 
     public UntrackedIssue001() {

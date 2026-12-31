@@ -2,8 +2,11 @@ package dev.uncandango.alltheleaks.leaks.client.mods.emi;
 
 import dev.emi.emi.runtime.EmiHistory;
 import dev.uncandango.alltheleaks.annotation.Issue;
+import dev.uncandango.alltheleaks.utils.ReflectionHelper;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.common.MinecraftForge;
+
+import java.lang.invoke.MethodType;
 
 @Issue(modId = "emi", versionRange = "[1.0.21,)", description = "Clears `EmiHistory` when client player cloned or logout")
 public class UntrackedIssue001 {
@@ -19,6 +22,9 @@ public class UntrackedIssue001 {
         } catch (NoSuchMethodException e) {
             throw new RuntimeException(e);
         }
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(EmiHistory.class, "clear",
+                MethodType.methodType(void.class), true);
     }
 
     private void clearPlayerFromHistory(ClientPlayerNetworkEvent.Clone event) {

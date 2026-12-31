@@ -11,6 +11,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -107,6 +108,17 @@ public class LeakTest {
             tp minecraft:the_nether
             wait 600
             """;
+    // Mods such as BetterF3 keep what they showed
+    //? if 1.21.1 {
+    /*private static final String DEBUG_SCREEN = """
+            hud on
+            f3
+            wait 40
+            f3
+            """;
+    *///?} else {
+    private static final String DEBUG_SCREEN = "";
+    //?}
     private static final String SETUP = """
             leave
             wait 100
@@ -117,7 +129,7 @@ public class LeakTest {
             s gamemode creative @a
             tp minecraft:overworld
             bypass
-            """ + "s gamerule " + MOB_SPAWNING + " false\n" + """
+            """ + DEBUG_SCREEN + "s gamerule " + MOB_SPAWNING + " false\n" + """
             inventory
             wait 40
             close
@@ -137,10 +149,13 @@ public class LeakTest {
             """;
     private static final String SCOUT_PASSES = PASSES.replace("tour", "scout tour").replace("entities",
             "scout entities").replace("blocks", "scout blocks").replace("recipes", "scout recipes") + "scouted\n";
-    // Another player that joins and leaves. Last, a new local player can replace what still holds the other one
+    // Another player that joins and leaves, they meet on the platform. Last, a new local player can replace what still holds the other one
     //? if 1.21.1 {
     /*private static final String REMOTE_PLAYER = """
+            platform
+            wait 100
             bot join
+            settle
             wait 100
             bot leave
             wait 100
@@ -150,12 +165,13 @@ public class LeakTest {
     //?}
     // Further than the chunks that the client keeps, so it leaves all of them behind in the same level.
     // They are only replaced once the new chunks are generated. More than once, so what grows each time stands out
-    private static final String TELEPORT = """
+    // From above the roof of the Nether, or the players end up in lava
+    private static final String TELEPORT = "platform\nwait 40\n" + """
             s execute as @a at @s run tp @s ~1000 ~ ~
             wait 600
             """.repeat(3) + "wait 600\n";
     // The player leaves and joins again before the search, what is replaced by then is not a leak
-    private static final String SEARCH = REJOIN + "check\n" + TELEPORT + REMOTE_PLAYER + "c atl find_leaks delete_dump\n";
+    private static final String SEARCH = REJOIN + "check\n" + TELEPORT + REMOTE_PLAYER + "settle\nc atl find_leaks delete_dump\n";
 
     private static final ArrayDeque<String> STEPS = new ArrayDeque<>();
     private static int ticks;
@@ -163,6 +179,11 @@ public class LeakTest {
     private static int waited;
     private static int jeiWaited;
     private static int deadTicks;
+    // How many times the server still has to catch up, and what it answered
+    private static int settleRounds;
+    private static int settleTicks;
+    private static volatile boolean serverAnswered;
+    private static volatile int answerTick;
     private static int screenTicks;
     private static Screen lastScreen;
     private static String lastServerError;
@@ -181,8 +202,10 @@ public class LeakTest {
         //? if forge {
         /*if (FMLEnvironment.dist != Dist.CLIENT)
             return;
+        LightGraphics.apply();
         var gameBus = MinecraftForge.EVENT_BUS;
         *///?} else {
+        LightGraphics.apply();
         var gameBus = NeoForge.EVENT_BUS;
         //?}
         gameBus.addListener(LeakTest::tick);
@@ -274,6 +297,7 @@ public class LeakTest {
         STEPS.clear();
         endPass();
         targetDimension = null;
+        settleRounds = 0;
         pause = 0;
         log("STOPPED " + reason);
     }
@@ -389,6 +413,10 @@ public class LeakTest {
                 targetDimension = null;
                 return;
             }
+            if (settleRounds > 0) {
+                settle(minecraft.getSingleplayerServer());
+                return;
+            }
             if (pass != null) {
                 if (pass.tick(minecraft))
                     pass = null;
@@ -401,6 +429,29 @@ public class LeakTest {
             // The server can be crashing right now, so what is tested is not forgotten
             pass = null;
             stop("because of an error");
+        }
+    }
+
+    /** Its tasks run in order, so everything that waited before is done once it answers. Then it gets a few ticks */
+    private static void askServer(MinecraftServer server) {
+        serverAnswered = false;
+        server.execute(() -> {
+            answerTick = server.getTickCount();
+            serverAnswered = true;
+        });
+    }
+
+    private static void settle(MinecraftServer server) {
+        if (server == null) {
+            settleRounds = 0;
+        } else if (++settleTicks > 12000) {
+            log("STILL BEHIND, the search can find what is not a leak");
+            settleRounds = 0;
+        } else if (serverAnswered && server.getTickCount() - answerTick >= 3) {
+            if (--settleRounds > 0)
+                askServer(server);
+            else
+                log("settled after " + settleTicks + " ticks");
         }
     }
 
@@ -435,6 +486,12 @@ public class LeakTest {
                     addFirst(PASSES);
             }
             case "wait" -> pause = Integer.parseInt(argument);
+            // A slow server is behind, and what waits in its queue looks like a leak
+            case "settle" -> {
+                settleRounds = 3;
+                settleTicks = 0;
+                askServer(minecraft.getSingleplayerServer());
+            }
             // Opens the test world, creates it when there is none
             case "world" -> {
                 var folder = minecraft.gameDirectory.toPath().resolve("saves").resolve(WORLD);
@@ -643,6 +700,8 @@ public class LeakTest {
             case "trigger" -> ModTriggers.trigger(argument);
             // Same as F1
             case "hud" -> minecraft.options.hideGui = argument.equals("off");
+            // Shows or hides the debug screen
+            case "f3" -> minecraft.getDebugOverlay().toggleOverlay();
             *///?}
             case "distance" -> minecraft.options.renderDistance().set(Integer.parseInt(argument));
             case "hold" -> held = minecraft.level;

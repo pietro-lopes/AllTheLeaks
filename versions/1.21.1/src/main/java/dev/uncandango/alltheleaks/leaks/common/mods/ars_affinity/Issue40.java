@@ -4,9 +4,11 @@ import com.github.ars_affinity.capability.PlayerAffinityData;
 import com.github.ars_affinity.capability.PlayerAffinityDataProvider;
 import dev.uncandango.alltheleaks.annotation.Issue;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
+import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 import java.util.UUID;
@@ -24,6 +26,9 @@ public class Issue40 {
     static {
         PLAYER_DATA_CACHE = ReflectionHelper.getFieldFromClass(PlayerAffinityDataProvider.class, "playerDataCache",
                 Map.class, true);
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(PlayerAffinityData.class, "setPlayer",
+                MethodType.methodType(void.class, Player.class), false);
     }
 
     private void updatePlayerOnClone(PlayerEvent.Clone event) {

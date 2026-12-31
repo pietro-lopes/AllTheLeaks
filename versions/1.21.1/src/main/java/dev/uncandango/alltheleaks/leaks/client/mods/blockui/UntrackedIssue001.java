@@ -2,11 +2,13 @@ package dev.uncandango.alltheleaks.leaks.client.mods.blockui;
 
 import com.ldtteam.blockui.Loader;
 import com.ldtteam.blockui.PaneParams;
+import com.ldtteam.blockui.views.View;
 import dev.uncandango.alltheleaks.annotation.Issue;
 import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
 import net.neoforged.neoforge.common.NeoForge;
 
+import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +23,9 @@ public class UntrackedIssue001 {
         INSTANCE = ReflectionHelper.getFieldFromClass(Loader.class, "INSTANCE", Loader.class, true);
         XML_CACHE = ReflectionHelper.getFieldFromClass(Loader.class, "xmlCache", Map.class, false);
         CHILDREN = ReflectionHelper.getFieldFromClass(PaneParams.class, "children", List.class, false);
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(PaneParams.class, "setParentView",
+                MethodType.methodType(void.class, View.class), false);
     }
 
     public UntrackedIssue001() {

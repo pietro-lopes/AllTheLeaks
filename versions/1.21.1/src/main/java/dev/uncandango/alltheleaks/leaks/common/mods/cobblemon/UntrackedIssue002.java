@@ -1,11 +1,16 @@
 package dev.uncandango.alltheleaks.leaks.common.mods.cobblemon;
 
+import com.bedrockk.molang.runtime.MoLangEnvironment;
+import com.bedrockk.molang.runtime.MoLangRuntime;
 import com.bedrockk.molang.runtime.MoParams;
+import com.bedrockk.molang.runtime.struct.QueryStruct;
 import com.cobblemon.mod.common.CobblemonCallbacks;
 import dev.uncandango.alltheleaks.annotation.Issue;
+import dev.uncandango.alltheleaks.utils.ReflectionHelper;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
+import java.lang.invoke.MethodType;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -16,6 +21,17 @@ import java.util.function.Function;
 public class UntrackedIssue002 {
     // What each function was before an event replaced it, empty when there was none
     private static final Map<String, Optional<Function<MoParams, Object>>> ORIGINALS = new HashMap<>();
+
+    static {
+        // runtime integrity check
+        ReflectionHelper.getFieldFromClass(MoLangEnvironment.class, "query", QueryStruct.class, false);
+        ReflectionHelper.getMethodFromClass(MoLangRuntime.class, "getEnvironment",
+                MethodType.methodType(MoLangEnvironment.class), false);
+        ReflectionHelper.getFieldFromClass(QueryStruct.class, "functions", HashMap.class, false);
+        ReflectionHelper.getFieldFromClass(CobblemonCallbacks.class, "INSTANCE", CobblemonCallbacks.class, true);
+        ReflectionHelper.getMethodFromClass(CobblemonCallbacks.class, "getRuntime",
+                MethodType.methodType(MoLangRuntime.class), false);
+    }
 
     public UntrackedIssue002() {
         var gameBus = NeoForge.EVENT_BUS;

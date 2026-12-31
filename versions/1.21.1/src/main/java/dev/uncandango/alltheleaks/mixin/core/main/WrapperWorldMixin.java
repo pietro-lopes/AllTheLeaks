@@ -11,7 +11,12 @@ import org.spongepowered.asm.mixin.injection.At;
 public class WrapperWorldMixin {
     @WrapWithCondition(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/neoforged/bus/api/IEventBus;register(Ljava/lang/Object;)V"))
     private boolean atl$useSharedListener(IEventBus bus, Object wrapper) {
-        UntrackedIssue001.registerSharedListener();
-        return false;
+        try {
+            UntrackedIssue001.registerSharedListener();
+            return false;
+        } catch (LinkageError ignored) {
+            // The integrity check of the issue failed, so the wrapper needs its own listeners
+            return true;
+        }
     }
 }

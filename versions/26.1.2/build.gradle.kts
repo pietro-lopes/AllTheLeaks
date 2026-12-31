@@ -85,6 +85,7 @@ base {
 }
 
 apply(from = rootProject.file("gradle/open-issues.gradle.kts"))
+apply(from = rootProject.file("gradle/integrity-checks.gradle.kts"))
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 

@@ -4,6 +4,7 @@ import com.momosoftworks.coldsweat.common.capability.CapabilityCache;
 import com.momosoftworks.coldsweat.common.capability.SidedCapabilityCache;
 import com.momosoftworks.coldsweat.common.capability.handler.EntityTempManager;
 import com.momosoftworks.coldsweat.common.capability.handler.ShearableFurManager;
+import com.momosoftworks.coldsweat.util.math.MappedCache;
 import dev.uncandango.alltheleaks.annotation.Issue;
 import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
@@ -13,7 +14,9 @@ import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
+import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
+import java.util.function.Predicate;
 
 @Issue(modId = "cold_sweat", versionRange = "[2.4.5,2.5-b01a)", description = "Clears the entities of old client levels from the caches of Cold Sweat, they only drop removed entities")
 public class UntrackedIssue001 {
@@ -21,6 +24,16 @@ public class UntrackedIssue001 {
 
     static {
         CLIENT_CACHE = ReflectionHelper.getFieldFromClass(SidedCapabilityCache.class, "clientCache", CapabilityCache.class, false);
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(CapabilityCache.class, "removeIf",
+                MethodType.methodType(void.class, Predicate.class), false);
+        ReflectionHelper.getFieldFromClass(EntityTempManager.class, "CAP_CACHE", SidedCapabilityCache.class, true);
+        ReflectionHelper.getFieldFromClass(EntityTempManager.class, "TEMP_MODIFIER_IMMUNITIES", MappedCache.class, true);
+        ReflectionHelper.getFieldFromClass(ShearableFurManager.class, "CAP_CACHE", SidedCapabilityCache.class, true);
+        ReflectionHelper.getMethodFromClass(MappedCache.class, "remove",
+                MethodType.methodType(void.class, Object.class), false);
+        // Skips this one too when the common one does not support the installed version
+        ReflectionHelper.getClass(dev.uncandango.alltheleaks.leaks.common.mods.cold_sweat.UntrackedIssue001.class.getName());
     }
 
     public UntrackedIssue001() {

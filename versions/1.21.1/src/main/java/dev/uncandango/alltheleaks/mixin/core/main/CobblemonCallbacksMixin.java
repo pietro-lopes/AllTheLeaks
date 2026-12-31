@@ -18,8 +18,12 @@ public class CobblemonCallbacksMixin {
     @Inject(method = "run", at = @At("HEAD"))
     private void atl$rememberFunctions(ResourceLocation event, Map<String, ? extends MoValue> context,
             Map<String, ?> functions, Cancelable cancelable, CallbackInfo ci) {
-        UntrackedIssue002.rememberFunctions(context.keySet());
-        UntrackedIssue002.rememberFunctions(functions.keySet());
-        UntrackedIssue002.rememberFunctions(Set.of("cancel"));
+        try {
+            UntrackedIssue002.rememberFunctions(context.keySet());
+            UntrackedIssue002.rememberFunctions(functions.keySet());
+            UntrackedIssue002.rememberFunctions(Set.of("cancel"));
+        } catch (LinkageError ignored) {
+            // The integrity check of the issue failed, the game goes on without the fix
+        }
     }
 }

@@ -2,6 +2,7 @@ package dev.uncandango.alltheleaks.leaks.common.mods.fabric_networking_api_v1;
 
 import dev.uncandango.alltheleaks.annotation.Issue;
 import dev.uncandango.alltheleaks.utils.ReflectionHelper;
+import net.fabricmc.fabric.impl.networking.AbstractNetworkAddon;
 import net.fabricmc.fabric.impl.networking.GlobalReceiverRegistry;
 import net.fabricmc.fabric.impl.networking.server.ServerNetworkingImpl;
 import net.fabricmc.fabric.impl.networking.server.ServerPlayNetworkAddon;
@@ -9,6 +10,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 
+import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.util.List;
 import java.util.Set;
@@ -19,6 +21,13 @@ public class UntrackedIssue002 {
             "trackedAddons", Set.class, false);
     private static final VarHandle SERVER = ReflectionHelper.getFieldFromClass(ServerPlayNetworkAddon.class, "server",
             MinecraftServer.class, false);
+
+    static {
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(GlobalReceiverRegistry.class, "endSession",
+                MethodType.methodType(void.class, AbstractNetworkAddon.class), false);
+        ReflectionHelper.getFieldFromClass(ServerNetworkingImpl.class, "PLAY", GlobalReceiverRegistry.class, true);
+    }
 
     public UntrackedIssue002() {
         MinecraftForge.EVENT_BUS.addListener(this::endSessions);

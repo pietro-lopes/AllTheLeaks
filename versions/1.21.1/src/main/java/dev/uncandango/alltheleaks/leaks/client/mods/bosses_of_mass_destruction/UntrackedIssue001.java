@@ -5,6 +5,7 @@ import com.cerbon.bosses_of_mass_destruction.entity.custom.gauntlet.GauntletOver
 import com.cerbon.bosses_of_mass_destruction.entity.custom.obsidilith.ObsidilithArmorRenderer;
 import com.cerbon.bosses_of_mass_destruction.entity.custom.obsidilith.ObsidilithBoneLight;
 import com.cerbon.bosses_of_mass_destruction.entity.custom.void_blossom.NoRedOnDeathOverlay;
+import com.cerbon.bosses_of_mass_destruction.entity.custom.void_blossom.SporeBallOverlay;
 import com.cerbon.bosses_of_mass_destruction.entity.custom.void_blossom.VoidBlossomBoneLight;
 import com.cerbon.bosses_of_mass_destruction.entity.util.SimpleLivingGeoRenderer;
 import dev.uncandango.alltheleaks.annotation.Issue;
@@ -38,7 +39,8 @@ public class UntrackedIssue001 {
                         field(ObsidilithArmorRenderer.class, "geoModelProvider")),
                 VoidBlossomBoneLight.class, List.of(field(VoidBlossomBoneLight.class, "entity")),
                 NoRedOnDeathOverlay.class, List.of(field(NoRedOnDeathOverlay.class, "entity")), GauntletOverlay.class,
-                List.of(field(GauntletOverlay.class, "entity")), GauntletEnergyRenderer.class,
+                List.of(field(GauntletOverlay.class, "entity")), SporeBallOverlay.class,
+                List.of(field(SporeBallOverlay.class, "entity")), GauntletEnergyRenderer.class,
                 List.of(field(GauntletEnergyRenderer.class, "gauntletEntity"),
                         field(GauntletEnergyRenderer.class, "geoModelProvider")));
     }

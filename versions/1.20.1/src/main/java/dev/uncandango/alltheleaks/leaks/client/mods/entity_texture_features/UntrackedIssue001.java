@@ -10,6 +10,7 @@ import net.minecraftforge.common.MinecraftForge;
 import org.jetbrains.annotations.Nullable;
 import traben.entity_texture_features.features.ETFManager;
 import traben.entity_texture_features.features.player.ETFPlayerEntity;
+import traben.entity_texture_features.features.player.ETFPlayerTexture;
 import traben.entity_texture_features.utils.ETFEntity;
 
 import java.lang.invoke.MethodHandle;
@@ -36,6 +37,9 @@ public class UntrackedIssue001 {
         enabled.set(true);
         var gameBus = MinecraftForge.EVENT_BUS;
         gameBus.addListener(UntrackedIssue001::updateEntityFromManager);
+        // runtime integrity check
+        ReflectionHelper.getFieldFromClass(ETFPlayerTexture.class, "player", ETFPlayerEntity.class, false);
+        ReflectionHelper.getClass("traben.entity_texture_features.utils.ETFLruCache");
     }
 
     private static void updateEntityFromManager(ClientPlayerNetworkEvent.Clone event) {

@@ -6,6 +6,7 @@ import dev.uncandango.alltheleaks.utils.ReflectionHelper;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
+import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.util.Map;
 
@@ -15,6 +16,9 @@ public class UntrackedIssue001 {
 
     static {
         PLAYER_SPATIAL_INDEX = ReflectionHelper.getFieldFromClass(EnemyScalingHandler.class, "playerSpatialIndex", Map.class, false);
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(EnemyScalingHandler.class, "getInstance",
+                MethodType.methodType(EnemyScalingHandler.class), true);
     }
 
     public UntrackedIssue001() {

@@ -19,6 +19,8 @@ public class UntrackedIssue001 {
 
     static {
         MEMO_ENTITY = ReflectionHelper.getFieldFromClass(FaunaRenderer.class, "memoEntity", Entity.class, true);
+        // runtime integrity check
+        ReflectionHelper.getClass("net.magister.liberanimalium.render.SkeletonRenderer");
     }
 
     public UntrackedIssue001() {

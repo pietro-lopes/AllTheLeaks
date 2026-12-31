@@ -33,6 +33,9 @@ public class UntrackedIssue002 {
                 MethodType.methodType(eventBusClass), false);
         customRecipesReloadEventClass = ReflectionHelper
                 .getClass("com.minecolonies.api.eventbus.events.CustomRecipesReloadedEvent");
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(MinecoloniesAPIProxy.class, "getInstance",
+                MethodType.methodType(MinecoloniesAPIProxy.class), true);
     }
 
     private void clearCustomRecipeEvent(ClientPlayerNetworkEvent.LoggingOut event) {

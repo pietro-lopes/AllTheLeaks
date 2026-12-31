@@ -1,5 +1,6 @@
 package dev.uncandango.alltheleaks.leaks.common.mods.cold_sweat;
 
+import com.momosoftworks.coldsweat.common.capability.SidedCapabilityCache;
 import com.momosoftworks.coldsweat.common.capability.handler.EntityTempManager;
 import com.momosoftworks.coldsweat.common.capability.handler.ShearableFurManager;
 import com.momosoftworks.coldsweat.util.entity.EntityHelper;
@@ -10,6 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
+import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.util.function.Predicate;
 
@@ -19,6 +21,14 @@ public class UntrackedIssue001 {
 
     static {
         ENTITY_DATA_CACHE = ReflectionHelper.getFieldFromClass(EntityHelper.class, "ENTITY_DATA_CACHE", MappedCache.class, true);
+        // runtime integrity check
+        ReflectionHelper.getMethodFromClass(SidedCapabilityCache.class, "clearServer",
+                MethodType.methodType(void.class), false);
+        ReflectionHelper.getFieldFromClass(EntityTempManager.class, "CAP_CACHE", SidedCapabilityCache.class, true);
+        ReflectionHelper.getFieldFromClass(EntityTempManager.class, "TEMP_MODIFIER_IMMUNITIES", MappedCache.class, true);
+        ReflectionHelper.getFieldFromClass(ShearableFurManager.class, "CAP_CACHE", SidedCapabilityCache.class, true);
+        ReflectionHelper.getMethodFromClass(MappedCache.class, "removeIf",
+                MethodType.methodType(void.class, Predicate.class), false);
     }
 
     public UntrackedIssue001() {

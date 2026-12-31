@@ -7,12 +7,17 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 ### Fixed
 - Client chunks that are left behind by a teleport or a lower render distance are tracked too, their leaks were never shown
 - Client chunks and block entities left behind by a teleport or a lower render distance, held by Minecraft, NeoForge and mods such as Nature's Aura, Ender IO and Immersive Engineering ([NeoForge #3902](https://github.com/neoforged/NeoForge/issues/3902))
-- Memory leaks of Adaptive Nemesis, Applied Construction Sticks ([#4](https://github.com/benbenlaw/Applied-Construction-Sticks/issues/4)), Cold Sweat 2.4.5, Dimension Stacking, Diorama, Fauna Engine (Book of Dragons), Hephaestus Tools ([#35](https://github.com/titammods/hephaestustools/issues/35)), Immersive Vehicles, Iron's Spells 'n Spellbooks, JEI, Loconautics, Naturalist, Pollution of the Realms, Presence Footsteps, Vaskar's Remains, Xaero's Minimap and Xaero's World Map
+- Memory leaks of Adaptive Nemesis, Applied Construction Sticks ([#4](https://github.com/benbenlaw/Applied-Construction-Sticks/issues/4)), Cold Sweat, Dimension Stacking, Diorama, Fauna Engine (Book of Dragons), Hephaestus Tools ([#35](https://github.com/titammods/hephaestustools/issues/35)), Immersive Vehicles, Iron's Spells 'n Spellbooks, JEI, Loconautics, Naturalist, Pollution of the Realms, Presence Footsteps, Vaskar's Remains, Xaero's Minimap and Xaero's World Map
 - Unloaded chunks held by the chunk builders of Sodium ([Sodium #4081](https://github.com/CaffeineMC/sodium/issues/4081))
 - Unloaded chunks with game event listeners held by Lithium, 2.1.0 only fixed a part of them ([Lithium #783](https://github.com/CaffeineMC/lithium/issues/783))
 - Players that left the server, held by Sophisticated Core when they wear a backpack with Accessories
+- Players that left the server, held by Radical Cobblemon Trainers
+- Players and other entities that left the level, held by Immersive Vehicles, Jade and Vaskar's Remains
+- Old client levels held by the spore balls of Bosses of Mass Destruction
+- Old servers held by the chunk that BetterF3 shows
 - Old client levels held by the contraptions of Create 6.0.10, before only the versions up to 6.0.9 were fixed ([Create #9858](https://github.com/Creators-of-Create/Create/issues/9858))
 - Old client levels held by Waves 1.6, before only 1.6.1 was fixed
+- The fixes of Iron's Spells 'n Spellbooks are not used with 4.0.0 and newer, which changed the code that they are for
 
 ## 2.1.0
 

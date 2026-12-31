@@ -14,21 +14,26 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /** What the passes of {@link LeakTest} can't do by themselves: a second player, and leaks that need special input */
 final class ModTriggers {
@@ -36,11 +41,24 @@ final class ModTriggers {
     private static final CommonListenerCookie COOKIE = CommonListenerCookie.createInitial(
             new GameProfile(UUIDUtil.createOfflinePlayerUUID(BOT), BOT), false);
 
+    private static final Consumer<RenderPlayerEvent.Post> RENDER_LISTENER = ModTriggers::onRenderPlayer;
+    private static boolean botRendered;
+
     private ModTriggers() {
+    }
+
+    private static void onRenderPlayer(RenderPlayerEvent.Post event) {
+        if (!botRendered && event.getEntity().getGameProfile().getName().equals(BOT)) {
+            botRendered = true;
+            LeakTest.log("BOT rendered");
+        }
     }
 
     /** A player without a client, the same as in game tests. The client sees it as any other remote player */
     static void botJoin() {
+        botRendered = false;
+        NeoForge.EVENT_BUS.unregister(RENDER_LISTENER);
+        NeoForge.EVENT_BUS.addListener(RENDER_LISTENER);
         var server = Minecraft.getInstance().getSingleplayerServer();
         server.execute(() -> {
             var host = server.getPlayerList().getPlayers().getFirst();
@@ -50,7 +68,9 @@ final class ModTriggers {
             // Without it, a mod that sends its own packets during the login stops it
             NetworkRegistry.configureMockConnection(connection);
             server.getPlayerList().placeNewPlayer(connection, bot, COOKIE);
-            bot.teleportTo(host.getX() + 2, host.getY(), host.getZ() + 2);
+            // The host looks at it, so that it is rendered
+            host.teleportTo(host.serverLevel(), host.getX(), host.getY(), host.getZ(), 0, 0);
+            bot.teleportTo(host.serverLevel(), host.getX(), host.getY(), host.getZ() + 3, 180, 0);
             LeakTest.log("BOT joined");
             guarded("diorama", () -> {
                 // What its client sends when it has the mod
@@ -59,6 +79,9 @@ final class ModTriggers {
                 listening.setAccessible(true);
                 listening.invoke(null, bot);
             });
+            // What it does when the player uses its items or vehicles
+            guarded("mts", () -> Class.forName("mcinterface1211.WrapperPlayer").getMethod("getWrapperFor", Player.class)
+                    .invoke(null, bot));
             guarded("sophisticatedbackpacks", () -> {
                 if (!ModList.get().isLoaded("accessories"))
                     return;
@@ -86,6 +109,8 @@ final class ModTriggers {
     }
 
     static void botLeave() {
+        if (!botRendered)
+            LeakTest.log("BOT WAS NEVER RENDERED");
         var server = Minecraft.getInstance().getSingleplayerServer();
         server.execute(() -> {
             var bot = server.getPlayerList().getPlayerByName(BOT);
@@ -93,7 +118,12 @@ final class ModTriggers {
                 LeakTest.log("BOT IS MISSING");
                 return;
             }
-            server.getPlayerList().remove(bot);
+            // The same as when its connection is lost, some mods only clean up when the connection closes
+            var connection = bot.connection.getConnection();
+            connection.disconnect(Component.literal("bot leave"));
+            connection.handleDisconnection();
+            if (server.getPlayerList().getPlayerByName(BOT) != null)
+                LeakTest.log("BOT IS STILL HERE");
             LeakTest.log("BOT left");
         });
     }

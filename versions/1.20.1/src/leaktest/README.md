@@ -22,6 +22,8 @@ The same works from outside, also at the title screen: write the steps to `atlte
 line. `run`, `skip` and `abort` are steps too, the others are in `LeakTest#run`. For example `blocks 0-300 ae2:.*` tests
 the first 300 blocks without those of AE2.
 
+`settle` waits until a slow server has caught up.
+
 What it does is in the log, search for `AtlLeakTest`.
 
 ## Things that break the test

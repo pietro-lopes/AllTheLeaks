@@ -25,8 +25,12 @@ public abstract class AthenaResourceLoaderMixin {
     @Inject(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V", at = @At("TAIL"))
     private void clearGetter(Map<ResourceLocation, JsonElement> object, ResourceManager resourceManager,
             ProfilerFiller profilerFiller, CallbackInfo ci) {
-        if (!UntrackedIssue001.isModernFixDynResEnabled()) {
-            setGetter(null);
+        try {
+            if (!UntrackedIssue001.isModernFixDynResEnabled()) {
+                setGetter(null);
+            }
+        } catch (LinkageError ignored) {
+            // The integrity check of the issue failed, so it is not known if the getter is still needed
         }
     }
 }

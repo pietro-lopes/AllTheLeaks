@@ -11,6 +11,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ClientPacketListenerMixin {
     @Inject(method = "close", at = @At("TAIL"))
     private void atl$handleCloseForBadPackets(CallbackInfo ci) {
-        UntrackedIssue001.clearPacketsFromHandler((ClientPacketListener) (Object) this);
+        try {
+            UntrackedIssue001.clearPacketsFromHandler((ClientPacketListener) (Object) this);
+        } catch (LinkageError ignored) {
+            // The integrity check of the issue failed, the game goes on without the fix
+        }
     }
 }

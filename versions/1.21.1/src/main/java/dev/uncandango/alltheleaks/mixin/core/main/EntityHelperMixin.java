@@ -15,11 +15,19 @@ public abstract class EntityHelperMixin {
 
     @Inject(method = "getPlayersNearby", at = @At(value = "INVOKE", target = "Ljava/util/Collections;sort(Ljava/util/List;Ljava/util/Comparator;)V", shift = At.Shift.AFTER))
     private static void atl$clearPlayerFromComparator(CallbackInfoReturnable<List<EntityDTO>> cir) {
-        UntrackedIssue001.clearPlayerFromComparator();
+        try {
+            UntrackedIssue001.clearPlayerFromComparator();
+        } catch (LinkageError ignored) {
+            // The integrity check of the issue failed, the game goes on without the fix
+        }
     }
 
     @Inject(method = "getEntitiesNearby", at = @At(value = "INVOKE", target = "Ljava/util/Collections;sort(Ljava/util/List;Ljava/util/Comparator;)V", shift = At.Shift.AFTER))
     private static void atl$clearPlayerFromDTOComparator(CallbackInfoReturnable<List<EntityDTO>> cir) {
-        UntrackedIssue001.clearPlayerFromDTOComparator();
+        try {
+            UntrackedIssue001.clearPlayerFromDTOComparator();
+        } catch (LinkageError ignored) {
+            // The integrity check of the issue failed, the game goes on without the fix
+        }
     }
 }

@@ -115,6 +115,7 @@ base {
 }
 
 apply(from = rootProject.file("gradle/open-issues.gradle.kts"))
+apply(from = rootProject.file("gradle/integrity-checks.gradle.kts"))
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
@@ -191,7 +192,8 @@ neoForge {
             jvmArgument("-XX:+AllowEnhancedClassRedefinition")
             jvmArgument("-XX:+DisableExplicitGC")
             if (type.get().startsWith("client")) {
-                programArguments.addAll("--width", "1920", "--height", "1080")
+                // The leak test needs a lot of memory, see also LightGraphics
+                programArguments.addAll("--width", if (leakTest) "854" else "1920", "--height", if (leakTest) "480" else "1080")
                 // A few mods can't open the worlds of the other runs, so those have their own folder
                 gameDirectory = file(if (onlyMods == null) "runs/client" else "runs/client-few")
                 systemProperty("alltheleaks.indev", "true")
@@ -350,7 +352,6 @@ val instanceMods = listOf(
     "industrial-foregoing-266515",
     "inventory-tweaks-refoxed-976858",
     "irons-lib-1492763",
-    "irons-spells-n-spellbooks-855414",
     "irregular-implements-1340717",
     "iskanderts-library-1516512",
     "jade-324717",
@@ -472,6 +473,8 @@ val namedMods = listOf(
 // Mods that stay on one version, "<slug>-<project id>" to file id
 val lockedMods = mapOf<String, String>(
     // "<slug>-<project id>" to "<file id>",
+    // 3.16.5, Malum does not load with 4.0.0
+    "irons-spells-n-spellbooks-855414" to "10427295",
 )
 require(instanceMods.none { it in lockedMods }) { "In both instanceMods and lockedMods: ${instanceMods.filter { it in lockedMods }}" }
 
