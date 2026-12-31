@@ -125,7 +125,6 @@
     "accessor.ConnectionAccessor",
     "accessor.CraftingTerminalHandlerAccessor",
     "accessor.EntityTickListAccessor",
-    "accessor.ExtendoGripItemAccessor",
     "accessor.FakePlayerNetHandlerAccessor",
     "accessor.JourneymapAccessor",
     "accessor.LevelChunkAccessor",
