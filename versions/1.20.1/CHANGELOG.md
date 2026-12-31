@@ -4,6 +4,8 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 
 ## [Unreleased]
 
+## 2.3.0
+
 ### Added
 - A screen to search for leaks without commands: the Config button of All The Leaks in the mod list opens it, also from the main menu. It checks for leaks, runs `/atl find_leaks` with checkboxes for its options, opens or copies the last report, and changes the settings. Toasts tell when something is done
 - `mainMenuButton` in the config adds a button for that screen to the main menu. It is off by default
