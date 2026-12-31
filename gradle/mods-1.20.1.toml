@@ -34,6 +34,7 @@ corail-tombstone = { module = "curse.maven:corail-tombstone-243707", version = "
 corpse = { module = "curse.maven:corpse-316582", version = "4584202" } # corpse-1.20.1-1.0.3.jar
 crafting-tweaks = { module = "curse.maven:crafting-tweaks-233071", version = "8019501" } # craftingtweaks-forge-1.20.1-18.2.9.jar
 crash-utilities = { module = "curse.maven:crash-utilities-371813", version = "4716086" }
+crawl-on-demand = { module = "curse.maven:crawl-on-demand-876210", version = "7853559" } # crawlondemand-1.20-1.20.1-1.3.0+forge.jar
 create = { module = "curse.maven:create-328085", version = "4625535" } # create-1.20.1-0.5.1.c.jar
 create-mobile-packages = { module = "curse.maven:create-mobile-packages-1232978", version = "6763649" }
 createaddition = { module = "curse.maven:createaddition-439890", version = "4685223" } # createaddition-1.20.1-1.0.0b.jar
@@ -46,12 +47,14 @@ dynamic-lights = { module = "curse.maven:dynamic-lights-227874", version = "9007
 dynamic-trees = { module = "curse.maven:dynamictrees-252818", version = "8227003" } # DynamicTrees-1.20.1-1.4.11.jar
 easy-piglins = { module = "curse.maven:easy-piglins-419372", version = "6213598" }
 easy-villagers = { module = "curse.maven:easy-villagers-400514", version = "5153629" }
+ecliptic-seasons = { module = "curse.maven:ecliptic-seasons-1118306", version = "10399891" } # Ecliptic-Seasons-1.20.1-forge-0.15.6.2-all.jar
 elementalcraft = { module = "curse.maven:elemental-craft-395158", version = "4800163" } # elementalcraft-1.20.1-6.0.1.jar
 elenai-dodge = { module = "curse.maven:elenai-dodge-2-442962", version = "4814313" } # elenaidodge2-1.1.jar
 emi = { module = "curse.maven:emi-580555", version = "4776467" } # emi-1.0.21+1.20.1+forge.jar
 emi-loot = { module = "curse.maven:emi-loot-681783", version = "4971064" } # emi_loot-0.6.5+1.20.1+forge.jar
 ender-io = { module = "curse.maven:ender-io-64578", version = "6761673" }
 endfield-industry = { module = "curse.maven:endfield-industry-1364504", version = "8172647" }
+enhanced-block-entities = { module = "curse.maven:enhanced-block-entities-reloaded-1620400", version = "9290791" } # enhancedblockentities-0.13.3+1.20-forge.jar
 enigmatic-legacy = { module = "curse.maven:enigmatic-legacy-336184", version = "5600004" }
 entity-model-features = { module = "curse.maven:entity-model-features-844662", version = "5674620" } # entity_model_features_forge_1.20.1-2.2.2.jar
 entity-texture-features = { module = "curse.maven:entity-texture-features-fabric-568563", version = "5697083" } # entity_texture_features_forge_1.20.1-6.2.3.jar
@@ -80,6 +83,7 @@ just-enough-archaeology = { module = "curse.maven:just-enough-archaeology-890755
 just-enough-resources = { module = "curse.maven:just-enough-resources-jer-240630", version = "5057220" } # JustEnoughResources-1.20.1-1.4.0.247.jar
 kubejs = { module = "dev.latvian.mods:kubejs-forge", version = "2001.6.5-build.16" }
 ldlib = { module = "curse.maven:ldlib-626676", version = "5618585" } # ldlib-forge-1.20.1-1.0.26.b.jar
+legendary-tooltips = { module = "curse.maven:legendary-tooltips-532127", version = "4662781" } # LegendaryTooltips-1.20.1-forge-1.4.5.jar
 libx = { module = "curse.maven:libx-412525", version = "5207625" } # LibX-1.20.1-5.0.14.jar
 lost-cities = { module = "curse.maven:the-lost-cities-269024", version = "10463124" } # lostcities-1.20-7.5.13.jar
 mana-and-artifice = { module = "curse.maven:mana-and-artifice-406360", version = "6056053" } # mna-forge-1.20.1-3.1.0.4-all.jar
@@ -102,6 +106,7 @@ phosphophyllite = { module = "curse.maven:phosphophyllite-412551", version = "46
 pneumaticcraft = { module = "curse.maven:pneumaticcraft-repressurized-281849", version = "5279325" } # pneumaticcraft-repressurized-6.0.15+mc1.20.1.jar
 potion-blender = { module = "curse.maven:potion-blender-697859", version = "6033408" }
 powah = { module = "curse.maven:powah-rearchitected-633483", version = "6828054" }
+prefab = { module = "curse.maven:prefab-246550", version = "9512023" } # prefab-1.10.0.2.jar
 presence-footsteps = { module = "curse.maven:presence-footsteps-forge-433068", version = "10713633" } # PresenceFootstepsForge-1.20.1-1.10.1.jar
 productivebees = { module = "curse.maven:productivebees-377897", version = "5566102" }
 project-red-expansion = { module = "curse.maven:project-red-expansion-229048", version = "6868144" } # ProjectRed-1.20.1-4.21.0-expansion.jar
@@ -253,6 +258,11 @@ compile = [
     "xaeros-world-map",
     "accessories",
     "accessories-cc-layer",
+    "crawl-on-demand",
+    "ecliptic-seasons",
+    "enhanced-block-entities",
+    "legendary-tooltips",
+    "prefab",
     "dynamic-lights",
     "elenai-dodge",
     "jade",

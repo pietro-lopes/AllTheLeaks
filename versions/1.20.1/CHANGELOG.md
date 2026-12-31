@@ -38,6 +38,11 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Old players and client levels held by Jade while the player looks at nothing
 - Old client players held by the dodge animations of Elenai Dodge 2
 - Players that left, held by Dynamic Lights and by Radiant Gear when it is used with it
+- Old players held by the structure screens of Prefab
+- Old client players held by Crawl on Demand
+- Old client levels and block entities held by the chunk update tasks of Enhanced Block Entities
+- Item stacks held by the tooltip cache of Legendary Tooltips, and through Apoli the old players with them
+- Old levels held by Ecliptic Seasons when something asks for the season while the world closes
 - The player who runs `/atl find_leaks` is no longer held until the search ends
 
 ## 2.2.0

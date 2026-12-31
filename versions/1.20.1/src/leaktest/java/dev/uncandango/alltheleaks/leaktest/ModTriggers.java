@@ -22,6 +22,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -107,6 +108,50 @@ final class ModTriggers {
                     public void accept(LevelEvent.Unload event) {
                         if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
                             level.getChunk(level.getSharedSpawnPos()).setUnsaved(true);
+                            MinecraftForge.EVENT_BUS.unregister(this);
+                        }
+                    }
+                };
+                MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LevelEvent.Unload.class, listener);
+            };
+            // Opens the screen of the houses, as a click with their item. Others need more than a position
+            case "prefab" -> () -> {
+                var screens = (Map<?, ?>) Class.forName("com.wuest.prefab.proxy.ClientProxy").getField("ModGuis")
+                        .get(null);
+                var screen = screens.values().stream()
+                        .filter(value -> value.getClass().getSimpleName().equals("GuiHouseAdvanced")).findFirst()
+                        .orElseThrow();
+                var minecraft = Minecraft.getInstance();
+                field(screen.getClass(), "pos").set(screen, minecraft.player.blockPosition());
+                minecraft.setScreen((Screen) screen);
+            };
+            // The same call as when the server sends the state
+            case "crawlondemand" -> () -> Class
+                    .forName("me.thecraftycoder.minecraft.crawlondemand.client.ClientCrawlHandler")
+                    .getMethod("handleServerStateSync", boolean.class).invoke(null, false);
+            // A chest that opens where chunks are not rendered
+            case "enhancedblockentities" -> () -> {
+                var player = Minecraft.getInstance().player;
+                Class.forName("foundationgames.enhancedblockentities.util.WorldUtil")
+                        .getMethod("rebuildChunkAndThen", Level.class, BlockPos.class, Runnable.class)
+                        .invoke(null, player.level(), player.blockPosition().offset(800, 0, 0),
+                                (Runnable) player::isAlive);
+            };
+            // The same call as when a tooltip is rendered
+            case "legendarytooltips" -> () -> {
+                var config = Class.forName("com.anthonyhilyard.legendarytooltips.config.LegendaryTooltipsConfig");
+                config.getMethod("getFrameDefinition", ItemStack.class).invoke(config.getField("INSTANCE").get(null),
+                        Minecraft.getInstance().player.getMainHandItem());
+            };
+            // Something asks for the season of a level after its unload event
+            case "eclipticseasons" -> () -> {
+                var getMaps = Class.forName("com.teamtea.eclipticseasons.common.core.map.MapChecker")
+                        .getMethod("getMapsListOrCreate", Level.class);
+                var listener = new Consumer<LevelEvent.Unload>() {
+                    @Override
+                    public void accept(LevelEvent.Unload event) {
+                        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
+                            guarded(modId, () -> getMaps.invoke(null, level));
                             MinecraftForge.EVENT_BUS.unregister(this);
                         }
                     }
@@ -270,6 +315,29 @@ final class ModTriggers {
                     }
                     return players;
                 });
+                logHeld("prefab", () -> {
+                    var players = new StringBuilder("screens of");
+                    var screens = (Map<?, ?>) Class.forName("com.wuest.prefab.proxy.ClientProxy").getField("ModGuis")
+                            .get(null);
+                    for (var structure : screens.values()) {
+                        var player = get(structure, "player");
+                        if (player != null)
+                            players.append(' ').append(identity(player));
+                    }
+                    return players;
+                });
+                logHeld("crawlondemand", () -> field(
+                        Class.forName("me.thecraftycoder.minecraft.crawlondemand.client.ClientCrawlHandler"), "player")
+                        .get(null));
+                logHeld("enhancedblockentities", () -> "tasks " + ((Map<?, ?>) Class.forName(
+                        "foundationgames.enhancedblockentities.util.WorldUtil").getField("CHUNK_UPDATE_TASKS")
+                        .get(null)).size());
+                logHeld("legendarytooltips", () -> "stacks " + ((Map<?, ?>) field(Class.forName(
+                        "com.anthonyhilyard.legendarytooltips.config.LegendaryTooltipsConfig"), "frameDefinitionCache")
+                        .get(null)).keySet());
+                logHeld("eclipticseasons", () -> "levels " + identities(((Map<?, ?>) Class.forName(
+                        "com.teamtea.eclipticseasons.common.core.map.MapChecker").getField("REGION_LIST_COLLECTOR")
+                        .get(null)).keySet()));
                 logHeld("sanitydim", () -> "players " + identities(((Map<?, ?>) Class.forName(
                         "croissantnova.sanitydim.entity.InnerEntitySpawner").getField("PLAYER_TO_SPAWN_TIMEOUT")
                         .get(null)).keySet()));
