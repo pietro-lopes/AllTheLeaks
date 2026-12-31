@@ -1641,10 +1641,17 @@ public class HeapLeaks {
         return end < start ? "" : shortModule(modules.getOrDefault(cls.substring(start, end), ""));
     }
 
-    /** Fields that a mixin added belong to the mod of the mixin, not to the one of the class */
+    /**
+     * Fields that a mixin added belong to the mod of the mixin, not to the one of the class. A field that is inherited from
+     * a class of another mod has both, a fix is usually made for the one that declares it
+     */
     String module(Ref r) {
         var mixin = mixinOf(r);
-        if (mixin == null && (owner(r) != 2 || !inGame(className(r.declared.id)))) return module(name(r.holder));
+        if (mixin == null && (owner(r) != 2 || !inGame(className(r.declared.id)))) {
+            var holder = module(name(r.holder));
+            var declaring = owner(r) == 2 ? module(className(r.declared.id)) : "";
+            return holder.isEmpty() || declaring.isEmpty() || declaring.equals(holder) ? holder : holder + ", field of " + declaring;
+        }
         return mixinModule(mixin, string(r.nameId), module(className(r.declared.id)));
     }
 
