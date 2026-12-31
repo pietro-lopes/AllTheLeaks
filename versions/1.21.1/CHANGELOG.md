@@ -6,6 +6,7 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 
 ### Fixed
 - The errors of Ingredient Dedupe with the ore hammers of AllTheOres, which could disable a part of JEI ([#118](https://github.com/pietro-lopes/AllTheLeaks/issues/118))
+- Players that left the world or respawned, held by Fairy Lights
 
 ## 2.2.0
 

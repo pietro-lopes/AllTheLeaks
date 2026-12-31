@@ -66,6 +66,7 @@ entity-texture-features = { module = "curse.maven:entity-texture-features-fabric
 entityculling = { module = "maven.modrinth:entityculling", version = "VgprkY4E" } # entityculling-neoforge-1.6.7-mc1.21.jar
 eternal-starlight = { module = "curse.maven:eternal-starlight-1080592", version = "7125945" }
 evilcraft = { module = "curse.maven:evilcraft-74610", version = "5602422" } # 1.2.50
+fairylights = { module = "curse.maven:fairylights-1537594", version = "8085852" } # fairylights-neoforge-1.21.1-1.1.2.jar
 fauna-engine = { module = "curse.maven:fauna-engine-1766276", version = "10638463" } # faunaengine-1.4-1.21.1-neoforge.jar
 findme = { module = "curse.maven:findme-291936", version = "5511906" } # 3.3.1
 flux-networks = { module = "curse.maven:flux-networks-248020", version = "6089446" }
@@ -172,6 +173,7 @@ zeta = { module = "curse.maven:zeta-968868", version = "9804404" } # 1.1-41
 [bundles]
 # Everything our mixins and fixes compile against
 compile = [
+    "fairylights",
     "journeymap",
     "railcraft-reborn",
     "spark",

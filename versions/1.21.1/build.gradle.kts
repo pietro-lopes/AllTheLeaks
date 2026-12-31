@@ -346,6 +346,7 @@ val instanceMods = listOf(
     "evilcraft-74610",
     "ex-pattern-provider-892005",
     "extreme-reactors-250277",
+    "fairylights-1537594",
     "fastworkbench-288885",
     "fauna-engine-1766276",
     "ferritecore-429235",
