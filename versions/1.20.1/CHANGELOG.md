@@ -66,7 +66,11 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - The player who runs `/atl find_leaks` is no longer held until the search ends
 - Unloaded levels and chunks held by the leaves cache of Dynamic Trees: Tweaks in the threads that generate chunks
 - Old entities held by the GeckoLib render layers of Palladium
-- Players that died or left, held by their items in a corpse or a chest when Origins (Apoli) is installed
+- Players that died or left, held by their items in a corpse or a chest when Origins (Apoli) or Apugli is installed
+- Unloaded chunks held by the last path of an NPC of Custom NPCs
+- Old players held by the 1.0.0 port of Presence Footsteps
+- Old players held by Voxy World Gen V2 after they respawn
+- Old levels held by Ecliptic Seasons: Voxy Compact when the renderer of Voxy failed to start
 - The report of `/atl find_leaks` showed `PLEASE_CHANGE_ME` as the modpack when the pack did not set its name in Better Compatibility Checker
 
 ## 2.2.0

@@ -22,10 +22,11 @@ The same works from outside, also at the title screen: write the steps to `atlte
 line. `run`, `skip` and `abort` are steps too, the others are in `LeakTest#run`. For example `blocks 0-300 ae2:.*` tests
 the first 300 blocks without those of AE2.
 
-`trigger` with `bandwidthoptimizer`, `citadel`, `connectivity`, `corpse`, `crawlondemand`, `dynamictrees`, `eclipticseasons`,
+`trigger` with `bandwidthoptimizer`, `citadel`, `connectivity`, `corpse`, `crawlondemand`, `customnpcs`, `customnpcs_moved`, `dynamictrees`, `eclipticseasons`,
+`eclipticseasons_voxycompact`,
 `enhancedblockentities`, `hexcasting`, `iceandfire`, `iceandfire_path`, `immersiveparticles`, `irons_spellbooks`,
 `legendarytooltips`, `munch`, `palladium`, `palladium_geckolib`, `prefab`, `presencefootsteps`, `punchy`, `questlog`,
-`smart_particles`, `sounds`, `treeharvester` or `xaeroworldmap` does what needs special input in those mods, and
+`smart_particles`, `sounds`, `treeharvester`, `voxyworldgenv2` or `xaeroworldmap` does what needs special input in those mods, and
 `trigger held` logs what the tested mods hold at that moment. `settle` waits until a slow server has caught up.
 
 It lowers the graphics settings to use less memory, and puts `options.txt` back when the game closes. After a crash, the

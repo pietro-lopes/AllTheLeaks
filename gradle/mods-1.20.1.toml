@@ -42,6 +42,7 @@ create-mobile-packages = { module = "curse.maven:create-mobile-packages-1232978"
 createaddition = { module = "curse.maven:createaddition-439890", version = "4685223" } # createaddition-1.20.1-1.0.0b.jar
 curios = { module = "curse.maven:curios-309927", version = "4731891" } # curios-forge-5.2.0+1.20.1.jar
 cyclops-core = { module = "curse.maven:cyclops-core-232758", version = "5262063" } # CyclopsCore-1.20.1-1.19.1.jar
+custom-npcs = { module = "curse.maven:customnpcs-unofficial-1052708", version = "8414335" } # CustomNPCs-1.20.1-GBPort-Unofficial-1.20.1.20260711.jar
 dawn-of-the-flood = { module = "curse.maven:dawn-of-the-flood-965825", version = "8963735" } # dotf-0.6.3-R-1.20.1.jar
 difficulty-lock = { module = "curse.maven:difficulty-lock-390886", version = "5146560" } # difficultylock-1.20.1-4.1.jar
 domestication-innovation = { module = "curse.maven:domestication-innovation-591149", version = "4578807" } # domesticationinnovation-1.7.0-1.20.jar
@@ -52,6 +53,7 @@ dynamic-trees-tweaks = { module = "curse.maven:dtt-dynamic-trees-tweaks-1701350"
 easy-piglins = { module = "curse.maven:easy-piglins-419372", version = "6213598" }
 easy-villagers = { module = "curse.maven:easy-villagers-400514", version = "5153629" }
 ecliptic-seasons = { module = "curse.maven:ecliptic-seasons-1118306", version = "10399891" } # Ecliptic-Seasons-1.20.1-forge-0.15.6.2-all.jar
+ecliptic-seasons-voxy-compact = { module = "curse.maven:ecliptic-seasons-voxy-compact-1519898", version = "9527256" } # EclipticSeasons-VoxyCompact-1.20.1-forge-0.2.14-alpha-v3-2.jar
 elementalcraft = { module = "curse.maven:elemental-craft-395158", version = "4800163" } # elementalcraft-1.20.1-6.0.1.jar
 elenai-dodge = { module = "curse.maven:elenai-dodge-2-442962", version = "4814313" } # elenaidodge2-1.1.jar
 emi = { module = "curse.maven:emi-580555", version = "4776467" } # emi-1.0.21+1.20.1+forge.jar
@@ -263,6 +265,8 @@ compile = [
     "palladium",
     "dynamic-trees",
     "dynamic-trees-tweaks",
+    "ecliptic-seasons-voxy-compact",
+    "custom-npcs",
     "ice-and-fire",
     "immersive-screens",
     "presence-footsteps",

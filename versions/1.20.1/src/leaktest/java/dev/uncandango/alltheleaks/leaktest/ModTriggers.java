@@ -23,6 +23,7 @@ import net.minecraft.network.PacketListener;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.DistanceManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -30,6 +31,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
@@ -42,6 +44,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.lighting.LayerLightSectionStorage;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.PathNavigationRegion;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.pathfinder.NodeEvaluator;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
@@ -148,7 +155,52 @@ final class ModTriggers {
                 player.getClass().getMethod("playSound", LivingEntity.class, String.class, float.class, float.class,
                         optionsClass)
                         .invoke(player, Minecraft.getInstance().player, "block.stone.step", 0F, 1F, options);
+                // Only in the other port of the mod
+                if (footstepsOfOtherPort())
+                    Class.forName("eu.ha3.presencefootsteps.sound.StepSoundSource$Helper").getMethod("get",
+                            LivingEntity.class).invoke(null, Minecraft.getInstance().player);
             };
+            // A path that is longer than what stays loaded around a chunk of forceload
+            case "customnpcs" -> () -> {
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                server.execute(() -> guarded("customnpcs", () -> {
+                    var npc = customNpc(server);
+                    npc.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(64);
+                    var path = npc.getNavigation().createPath(npc.blockPosition().east(6), 0);
+                    LeakTest.log("Path of the NPC: " + path + ", follows it: " + npc.getNavigation().moveTo(path, 1));
+                }));
+            };
+            // Moves the NPC away from its path and freezes it, or it would soon make a new one. It has to forget the
+            // block
+            // it stood on, it asks for that one each tick and that would keep the old chunks loaded
+            case "customnpcs_moved" -> () -> {
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                server.execute(() -> guarded("customnpcs", () -> {
+                    var npc = customNpc(server);
+                    npc.setNoAi(true);
+                    npc.getNavigation().stop();
+                    npc.teleportTo(6000.5, 200, 0.5);
+                    npc.setOnGround(false);
+                }));
+            };
+            // A renderer that failed to start stays registered. This one has the level like the real one
+            case "eclipticseasons_voxycompact" -> () -> {
+                var client = "com.teamtea.eclipticseasons_voxycompact.compat.voxy.client.";
+                var type = Class.forName(client + "IVoxyAsyncNodeManager");
+                var level = Minecraft.getInstance().level;
+                Class.forName(client + "VoxyGeometryRefreshManager").getMethod("register", type).invoke(null,
+                        Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] { type },
+                                (proxy, method, args) -> switch (method.getName()) {
+                                    case "hashCode" -> System.identityHashCode(proxy);
+                                    case "equals" -> proxy == args[0];
+                                    case "toString" -> identity(level);
+                                    case "eclipticseasons$canRefreshGeometry" -> false;
+                                    default -> null;
+                                }));
+            };
+            // The same as when a player joins
+            case "voxyworldgenv2" -> () -> trackedByVoxyWorldGen().addAll(
+                    Minecraft.getInstance().getSingleplayerServer().getPlayerList().getPlayers());
             // Builds the hive of a queen, the ones of the world need luck and have to be far from the spawn
             case "iceandfire" -> () -> {
                 var type = Class.forName("com.github.alexthe666.iceandfire.world.gen.WorldGenMyrmexHive");
@@ -370,6 +422,32 @@ final class ModTriggers {
                     var textures = field(TextureManager.class, "byPath")
                             .get(Minecraft.getInstance().getTextureManager());
                     return ((Map<?, ?>) textures).values().stream().filter(transformed::isInstance).count();
+                });
+                logHeld("presencefootsteps", () -> "cache " + (footstepsOfOtherPort()
+                        ? identities(((Map<?, ?>) field(Class.forName(
+                                "eu.ha3.presencefootsteps.sound.StepSoundSource$Helper"), "cache").get(null)).keySet())
+                        : "none") + ", current " + identity(Minecraft.getInstance().player));
+                logHeld("customnpcs", () -> {
+                    var npc = customNpc(Minecraft.getInstance().getSingleplayerServer());
+                    var region = ObfuscationReflectionHelper.findField(NodeEvaluator.class, "f_77312_")
+                            .get(npc.getNavigation().getNodeEvaluator());
+                    return "region " + (region == null ? "none" : chunksOf(region, (ServerLevel) npc.level())) + ", at "
+                            + npc.position() + ", path done "
+                            + npc.getNavigation().isDone();
+                });
+                logHeld("eclipticseasons_voxycompact", () -> "renderers of " + field(Class.forName(
+                        "com.teamtea.eclipticseasons_voxycompact.compat.voxy.client.VoxyGeometryRefreshManager"),
+                        "INSTANCES").get(null) + ", current " + identity(Minecraft.getInstance().level));
+                logHeld("voxyworldgenv2", () -> "players " + identities(trackedByVoxyWorldGen()) + ", current "
+                        + identities(Minecraft.getInstance().getSingleplayerServer().getPlayerList().getPlayers()));
+                logHeld("apugli", () -> {
+                    var host = Minecraft.getInstance().getSingleplayerServer().getPlayerList().getPlayers().get(0);
+                    var item = host.getInventory().items.stream().filter(stack -> !stack.isEmpty()).findFirst();
+                    return "item of " + (item.isEmpty() ? "none"
+                            : identity(get(item.get(), "apugli$entity")) + " or "
+                                    + identity(getter(item.get(), "apugli$getEntity")) + ", its copy of "
+                                    + identity(getter(item.get().copy(), "apugli$getEntity")))
+                            + ", current " + identity(host);
                 });
                 logHeld("palladium", () -> {
                     var managerClass = Class.forName(
@@ -784,6 +862,7 @@ final class ModTriggers {
     private static void guarded(String modId, Trigger trigger) {
         var required = switch (modId) {
             case "iceandfire_path" -> "iceandfire";
+            case "customnpcs_moved" -> "customnpcs";
             case "palladium_geckolib" -> "palladium";
             default -> modId;
         };
@@ -795,6 +874,52 @@ final class ModTriggers {
         } catch (ReflectiveOperationException | RuntimeException e) {
             LeakTest.logError("FAILED trigger " + modId, e);
         }
+    }
+
+    private static boolean footstepsOfOtherPort() {
+        return ModList.get().getModContainerById("presencefootsteps").orElseThrow().getModInfo().getVersion()
+                .toString().startsWith("1.0.");
+    }
+
+    // How many chunks of the region of a path are not the ones of the level anymore
+    private static String chunksOf(Object region, ServerLevel level) throws IllegalAccessException {
+        var rows = (ChunkAccess[][]) ObfuscationReflectionHelper.findField(PathNavigationRegion.class, "f_47160_")
+                .get(region);
+        var chunks = Arrays.stream(rows).flatMap(Arrays::stream).filter(LevelChunk.class::isInstance).toList();
+        var loaded = ObfuscationReflectionHelper.findField(LevelChunk.class, "f_62775_");
+        int unloaded = 0;
+        for (var chunk : chunks) {
+            if (!loaded.getBoolean(chunk))
+                unloaded++;
+        }
+        return "with " + chunks.size() + " chunks from " + (chunks.isEmpty() ? "nowhere" : chunks.get(0).getPos())
+                + ", " + unloaded + " unloaded, tickets " + ticketsNear(chunks, level);
+    }
+
+    // What keeps these chunks loaded, a ticket also loads the chunks around it
+    private static List<String> ticketsNear(List<ChunkAccess> chunks, ServerLevel level) throws IllegalAccessException {
+        if (chunks.isEmpty())
+            return List.of();
+        var center = chunks.get(chunks.size() / 2).getPos();
+        var tickets = (Map<Long, ?>) ObfuscationReflectionHelper.findField(DistanceManager.class, "f_140761_")
+                .get(level.getChunkSource().chunkMap.getDistanceManager());
+        return level.getServer().submit(() -> tickets.entrySet().stream()
+                .filter(entry -> center.getChessboardDistance(new ChunkPos(entry.getKey())) < 24)
+                .map(entry -> new ChunkPos(entry.getKey()) + " " + entry.getValue()).limit(6).toList()).join();
+    }
+
+    private static Mob customNpc(MinecraftServer server) {
+        for (var entity : server.overworld().getAllEntities()) {
+            if (entity instanceof Mob mob && entity.getClass().getName().equals("noppes.npcs.entity.EntityCustomNpc"))
+                return mob;
+        }
+        throw new IllegalStateException("No NPC");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Collection<Object> trackedByVoxyWorldGen() throws ReflectiveOperationException {
+        return (Collection<Object>) get(field(Class.forName("com.ethan.voxyworldgenv2.core.PlayerTracker"), "INSTANCE")
+                .get(null), "players");
     }
 
     private static Object getter(Object object, String name) throws ReflectiveOperationException {

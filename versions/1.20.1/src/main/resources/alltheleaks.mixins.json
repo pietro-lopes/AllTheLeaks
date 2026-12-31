@@ -149,6 +149,8 @@
     "main.DefaultRecipeWrapperMixin",
     "main.DroneEntityMixin",
     "main.DynamicTreeFeatureMixin",
+    "main.ApugliItemStackMixinSquared",
+    "main.NpcWalkNodeEvaluatorMixin",
     "main.DroppedItemCapabilityMixin",
     "main.ElementalUpgradeRecipeCategoryMixin",
     "main.EnergyStorageCoFHMixin",
