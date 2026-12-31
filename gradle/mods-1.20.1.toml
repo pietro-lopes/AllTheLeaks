@@ -48,6 +48,7 @@ domestication-innovation = { module = "curse.maven:domestication-innovation-5911
 draconic-evolution = { module = "curse.maven:draconic-evolution-223565", version = "6793843" }
 dynamic-lights = { module = "curse.maven:dynamic-lights-227874", version = "9007871" } # dynamiclights-1.20.1.3.jar
 dynamic-trees = { module = "curse.maven:dynamictrees-252818", version = "8227003" } # DynamicTrees-1.20.1-1.4.11.jar
+dynamic-trees-tweaks = { module = "curse.maven:dtt-dynamic-trees-tweaks-1701350", version = "9060656" } # dtt-omni-1.0.1.jar
 easy-piglins = { module = "curse.maven:easy-piglins-419372", version = "6213598" }
 easy-villagers = { module = "curse.maven:easy-villagers-400514", version = "5153629" }
 ecliptic-seasons = { module = "curse.maven:ecliptic-seasons-1118306", version = "10399891" } # Ecliptic-Seasons-1.20.1-forge-0.15.6.2-all.jar
@@ -261,6 +262,7 @@ compile = [
     "fauna-engine",
     "palladium",
     "dynamic-trees",
+    "dynamic-trees-tweaks",
     "ice-and-fire",
     "immersive-screens",
     "presence-footsteps",

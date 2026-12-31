@@ -63,6 +63,9 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Players held by armor that is rendered with GeckoLib, such as TROL Armor with Origins
 - Unloaded chunks held by the paths of Ice and Fire mobs
 - The player who runs `/atl find_leaks` is no longer held until the search ends
+- Unloaded levels and chunks held by the leaves cache of Dynamic Trees: Tweaks in the threads that generate chunks
+- Old entities held by the GeckoLib render layers of Palladium
+- Players that died or left, held by their items in a corpse or a chest when Origins (Apoli) is installed
 
 ## 2.2.0
 

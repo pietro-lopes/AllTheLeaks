@@ -7,7 +7,9 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.ElytraLayer;
@@ -41,6 +43,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.lighting.LayerLightSectionStorage;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.level.LevelEvent;
@@ -54,6 +57,7 @@ import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -83,6 +87,41 @@ final class ModTriggers {
                     getTexture.invoke(texture, context);
                 minecraft.setScreen((Screen) Class.forName("net.threetag.palladium.client.screen.power.PowersScreen")
                         .getConstructor().newInstance());
+            };
+            // Adds a layer that uses GeckoLib, as its addons do, and renders it once. The model is one of TROL Armor
+            case "palladium_geckolib" -> () -> {
+                var minecraft = Minecraft.getInstance();
+                var client = "net.threetag.palladium.client.";
+                var typed = Class.forName("net.threetag.palladium.util.SkinTypedValue");
+                var newTyped = typed.getConstructor(Object.class);
+                var newTexture = Class.forName(client + "dynamictexture.SimpleDynamicTexture").getConstructor(
+                        ResourceLocation.class);
+                var managerClass = Class.forName(client + "renderer.renderlayer.PackRenderLayerManager");
+                var typeClass = Class.forName(client + "renderer.renderlayer.RenderTypeFunction");
+                var layerClass = Class.forName("net.threetag.palladium.compat.geckolib.renderlayer.GeckoRenderLayer");
+                var layer = layerClass.getConstructor(typed, typed, ResourceLocation.class, List.class, typeClass,
+                        Class.forName(client + "renderer.DynamicColor"), boolean.class).newInstance(
+                                newTyped.newInstance(newTexture.newInstance(
+                                        new ResourceLocation("textures/block/stone.png"))),
+                                newTyped.newInstance(newTexture.newInstance(
+                                        new ResourceLocation("trol_armor:geo/light.geo.json"))),
+                                null, List.of(), managerClass.getMethod("getRenderType", ResourceLocation.class).invoke(
+                                        null, new ResourceLocation("solid")),
+                                null, false);
+                var layers = field(managerClass, "renderLayers");
+                var manager = managerClass.getMethod("getInstance").invoke(null);
+                var withLayer = new HashMap<Object, Object>((Map<?, ?>) layers.get(manager));
+                withLayer.put(new ResourceLocation("atlleaktest:layer"), layer);
+                layers.set(manager, withLayer);
+                var context = Class.forName("net.threetag.palladium.util.context.DataContext");
+                var buffers = minecraft.renderBuffers().bufferSource();
+                var playerRenderer = (LivingEntityRenderer<?, ?>) minecraft.getEntityRenderDispatcher().getRenderer(
+                        minecraft.player);
+                layerClass.getMethod("render", context, PoseStack.class, MultiBufferSource.class, EntityModel.class,
+                        int.class, float.class, float.class, float.class, float.class, float.class, float.class).invoke(
+                                layer, context.getMethod("forEntity", Entity.class).invoke(null, minecraft.player),
+                                new PoseStack(), buffers, playerRenderer.getModel(), 0, 0F, 0F, 0F, 0F, 0F, 0F);
+                buffers.endBatch();
             };
             // It only counts packets of real connections. One goes to the last minute, the other to the current one
             case "connectivity" -> () -> {
@@ -331,6 +370,27 @@ final class ModTriggers {
                     var textures = field(TextureManager.class, "byPath")
                             .get(Minecraft.getInstance().getTextureManager());
                     return ((Map<?, ?>) textures).values().stream().filter(transformed::isInstance).count();
+                });
+                logHeld("palladium", () -> {
+                    var managerClass = Class.forName(
+                            "net.threetag.palladium.client.renderer.renderlayer.PackRenderLayerManager");
+                    var layer = ((Map<?, ?>) get(managerClass.getMethod("getInstance").invoke(null), "renderLayers"))
+                            .get(new ResourceLocation("atlleaktest:layer"));
+                    return "layer of " + (layer == null ? "none" : identity(get(get(layer, "model"), "currentEntity")));
+                });
+                logHeld("apoli", () -> {
+                    var host = Minecraft.getInstance().getSingleplayerServer().getPlayerList().getPlayers().get(0);
+                    var capability = (Capability<?>) Class.forName(
+                            "io.github.edwinmindcraft.apoli.common.registry.ApoliCapabilities").getField(
+                                    "ENTITY_LINKED_ITEM_STACK")
+                            .get(null);
+                    var item = host.getInventory().items.stream().filter(stack -> !stack.isEmpty()).findFirst();
+                    return "item of " + (item.isEmpty() ? "none"
+                            : identity(get(item.get().getCapability(capability).resolve()
+                                    .orElseThrow(), "entity")) + " or "
+                                    + identity(getter(item.get().getCapability(capability).resolve()
+                                            .orElseThrow(), "getEntity")))
+                            + ", current " + identity(host);
                 });
                 var screen = Minecraft.getInstance().screen;
                 if (screen != null && screen.getClass().getSimpleName().equals("PowersScreen"))
@@ -722,8 +782,12 @@ final class ModTriggers {
     }
 
     private static void guarded(String modId, Trigger trigger) {
-        if (!modId.equals("held") && !modId.equals("resources")
-                && !ModList.get().isLoaded(modId.equals("iceandfire_path") ? "iceandfire" : modId))
+        var required = switch (modId) {
+            case "iceandfire_path" -> "iceandfire";
+            case "palladium_geckolib" -> "palladium";
+            default -> modId;
+        };
+        if (!modId.equals("held") && !modId.equals("resources") && !ModList.get().isLoaded(required))
             return;
         try {
             trigger.run();
@@ -731,6 +795,10 @@ final class ModTriggers {
         } catch (ReflectiveOperationException | RuntimeException e) {
             LeakTest.logError("FAILED trigger " + modId, e);
         }
+    }
+
+    private static Object getter(Object object, String name) throws ReflectiveOperationException {
+        return object.getClass().getMethod(name).invoke(object);
     }
 
     private static Object get(Object object, String name) throws ReflectiveOperationException {

@@ -24,7 +24,7 @@ the first 300 blocks without those of AE2.
 
 `trigger` with `bandwidthoptimizer`, `citadel`, `connectivity`, `corpse`, `crawlondemand`, `dynamictrees`, `eclipticseasons`,
 `enhancedblockentities`, `hexcasting`, `iceandfire`, `iceandfire_path`, `immersiveparticles`, `irons_spellbooks`,
-`legendarytooltips`, `munch`, `palladium`, `prefab`, `presencefootsteps`, `punchy`, `questlog`,
+`legendarytooltips`, `munch`, `palladium`, `palladium_geckolib`, `prefab`, `presencefootsteps`, `punchy`, `questlog`,
 `smart_particles`, `sounds`, `treeharvester` or `xaeroworldmap` does what needs special input in those mods, and
 `trigger held` logs what the tested mods hold at that moment. `settle` waits until a slow server has caught up.
 

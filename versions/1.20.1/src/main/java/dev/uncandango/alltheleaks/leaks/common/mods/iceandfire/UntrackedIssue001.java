@@ -8,7 +8,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 
-@Issue(modId = "iceandfire", versionRange = "[2.1.13,)", description = "Clears the last generated hive of `WorldGenMyrmexHive#hive` on server stopped")
+@Issue(modId = "iceandfire", versionRange = "[2.1.13,)", description = "Clears the last generated hive of `WorldGenMyrmexHive#hive` on server stopped", suspects = "com.github.alexthe666.iceandfire.entity.util.MyrmexHive#world")
 public class UntrackedIssue001 {
     static {
         // runtime integrity check
