@@ -8,8 +8,13 @@ import dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor;
 import dev.uncandango.alltheleaks.mixin.Trackable;
 import dev.uncandango.alltheleaks.mixin.UpdateableLevel;
 import dev.uncandango.alltheleaks.report.ReportManager;
+import dev.uncandango.alltheleaks.screen.LeakScreen;
+import dev.uncandango.alltheleaks.screen.Toasts;
 import dev.uncandango.alltheleaks.utils.MemoryStats;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.network.chat.Component;
 //? if <=1.21.1 {
@@ -49,12 +54,12 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 //?}
 //? if 1.21.1 {
 /*import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
 *///?}
 
 //? if <=1.20.1 {
@@ -82,6 +87,16 @@ public class ClientEvents {
     public static void onClientTick(ClientTickEvent.Post event) {
     //?}
         ReportManager.tick();
+        Toasts.tick();
+    }
+
+    @SubscribeEvent
+    public static void onTitleScreen(ScreenEvent.Init.Post event) {
+        if (event.getScreen() instanceof TitleScreen screen && ATLProperties.get().mainMenuButton) {
+            event.addListener(Button
+                    .builder(Component.literal("ATL"), button -> Minecraft.getInstance().setScreen(new LeakScreen(screen)))
+                    .bounds(4, 4, 30, 20).tooltip(Tooltip.create(Messages.of("screen.title"))).build());
+        }
     }
 
     @SubscribeEvent
@@ -114,6 +129,11 @@ public class ClientEvents {
     @SubscribeEvent
     public static void onClientPlayerLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         Trackable.startTracking(event.getPlayer());
+        //? if <=1.21.1 {
+        /*// Newer clients do not have all recipes
+        if (event.getPlayer() != null)
+            Trackable.startTracking(event.getPlayer().connection.getRecipeManager());
+        *///?}
         MemoryMonitor.EventStatistics.CLIENT_PLAYER_LOGOUT.increment();
     }
 

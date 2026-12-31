@@ -72,6 +72,13 @@ public interface Trackable {
 		return resultMap;
 	}
 
+	/** Nested classes with the outer one, "Holder" alone says nothing. JEI has a RecipeManager too */
+	static String nameOf(Class<?> type){
+		var name = type.getName();
+		return (name.startsWith("mezz.jei.") && !name.endsWith(".JeiRuntime") ? "JEI " : "")
+			+ name.substring(name.lastIndexOf('.') + 1).replace('$', '.');
+	}
+
 	Class<?> atl$getBaseClass();
 
 	/**

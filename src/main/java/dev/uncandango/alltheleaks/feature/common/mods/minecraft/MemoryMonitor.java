@@ -49,7 +49,9 @@ import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMon
 import static dev.uncandango.alltheleaks.feature.common.mods.minecraft.MemoryMonitor.EventStatistics.SERVER_STOP;
 
 @Issue(modId = "minecraft", issueId = "Memory Monitor", versionRange = "[1.20.1,)", mixins = { "main.PlayerMixin",
-        "main.ChunkAccessMixin", "main.LevelMixin", "main.MinecraftServerMixin", "main.ClientLevelMixin",
+        "main.ChunkAccessMixin", "main.LevelMixin", "main.MinecraftServerMixin", "main.ReloadableResourcesMixin",
+        "main.MinecraftMixin", "main.ReloadableServerResourcesMixin", "main.RecipeManagerMixin", "main.ConnectionMixin",
+        "main.CommandsMixin", "main.LootTablesMixin", "main.MultiPackResourceManagerMixin", "main.ClientLevelMixin",
         "main.ClientChunkCacheMixin" }, description = "Tracks players, chunks, levels and servers to show the memory leaks and the memory usage")
 public class MemoryMonitor {
     private static final boolean EXPLICIT_GC_DISABLED;
@@ -216,14 +218,10 @@ public class MemoryMonitor {
         Trackable.getSummary().forEach((baseClazz, summaryMap) -> {
             if (summaryMap.isEmpty())
                 return;
-            CACHED_SUMMARY.add("| " + baseClazz.getSimpleName() + ":");
+            CACHED_SUMMARY.add("| " + Trackable.nameOf(baseClazz) + ":");
             summaryMap.forEach((innerClazz, count) -> {
                 var module = ATLProperties.get().verbose ? innerClazz.getModule() : null;
-                var clazzName = innerClazz.getSimpleName();
-                if (clazzName.isEmpty()) {
-                    var splitClazz = innerClazz.getName().split("\\.");
-                    clazzName = splitClazz[splitClazz.length - 1];
-                }
+                var clazzName = Trackable.nameOf(innerClazz);
                 if (module != null) {
                     CACHED_SUMMARY.add("|- " + clazzName + " (" + module.getName() + "): " + count);
                 } else {

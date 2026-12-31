@@ -8,7 +8,8 @@ import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.common.MinecraftForge;
 
-@Issue(modId = "jei", versionRange = "[15.59.0.210,)", description = "Clears `AnvilHelper#ANVIL_MENU` and `GrindstoneHelper#GRINDSTONE_MENU` on client player update")
+// JEI 15.75.0.236 clears them itself
+@Issue(modId = "jei", versionRange = "[15.28.1.165,15.75.0.236)", description = "Clears `AnvilHelper#ANVIL_MENU` and `GrindstoneHelper#GRINDSTONE_MENU` on clone and logout")
 public class UntrackedIssue004 {
     private static final VarHandle ANVIL_MENU = ReflectionHelper.getFieldFromClass(
             ReflectionHelper.getClass("mezz.jei.library.plugins.vanilla.anvil.AnvilHelper"), "ANVIL_MENU",
@@ -18,11 +19,20 @@ public class UntrackedIssue004 {
             "GRINDSTONE_MENU", GrindstoneMenu.class, true);
 
     public UntrackedIssue004() {
-        MinecraftForge.EVENT_BUS.addListener(this::clearMenus);
+        MinecraftForge.EVENT_BUS.addListener(this::clearMenusOnClone);
+        MinecraftForge.EVENT_BUS.addListener(this::clearMenusOnLogout);
+    }
+
+    private void clearMenusOnClone(ClientPlayerNetworkEvent.Clone event) {
+        clearMenus();
+    }
+
+    private void clearMenusOnLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        clearMenus();
     }
 
     // JEI creates them again when needed
-    private void clearMenus(ClientPlayerNetworkEvent.Clone event) {
+    private void clearMenus() {
         ANVIL_MENU.set((AnvilMenu) null);
         GRINDSTONE_MENU.set((GrindstoneMenu) null);
     }

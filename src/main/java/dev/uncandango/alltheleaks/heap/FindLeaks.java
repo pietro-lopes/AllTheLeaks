@@ -25,6 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.ModList;
 //?}
 
+import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.ClassReader;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -56,6 +57,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeSet;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
@@ -88,8 +90,19 @@ public final class FindLeaks {
     private final Executor mainThread;
     private final boolean keepDump;
 
+    // Of the last run in this session
+    @Nullable
+    private static volatile Path lastReport;
+    @Nullable
+    private static volatile String lastLink;
+
     private FindLeaks(CommandSourceStack source, Executor mainThread, boolean keepDump) {
-        this.receiver = receiver(source, mainThread);
+        this(receiver(source, mainThread), mainThread, keepDump);
+    }
+
+    /** @param receiver must not hold the player, a level or a screen */
+    private FindLeaks(Consumer<Component> receiver, Executor mainThread, boolean keepDump) {
+        this.receiver = receiver;
         this.mainThread = mainThread;
         this.keepDump = keepDump;
     }
@@ -139,6 +152,65 @@ public final class FindLeaks {
         var search = new FindLeaks(source, mainThread, keepDump);
         start(() -> search.search(force, withDominators));
         return 1;
+    }
+
+    /** The same for the screen of the client, which asks for the confirmation by itself. Also has to be called after a refresh */
+    public static void runOnClient(Consumer<Component> receiver, boolean keepDump, boolean force, boolean withDominators) {
+        if (!force && Trackable.getSummary().values().stream().allMatch(Map::isEmpty)) return;
+        startOnClient(receiver, keepDump, search -> search.search(force, withDominators));
+    }
+
+    public static void pruneOnClient(Consumer<Component> receiver) {
+        startOnClient(receiver, true, FindLeaks::pruneDumps);
+    }
+
+    private static void startOnClient(Consumer<Component> receiver, boolean keepDump, Consumer<FindLeaks> task) {
+        if (!RUNNING.compareAndSet(false, true)) {
+            receiver.accept(Messages.of("already_looking"));
+            return;
+        }
+        var search = new FindLeaks(receiver, Minecraft.getInstance(), keepDump);
+        start(() -> task.accept(search));
+    }
+
+    public static boolean isRunning() {
+        return RUNNING.get();
+    }
+
+    @Nullable
+    public static Path lastReport() {
+        return lastReport;
+    }
+
+    /** Of the last report, null when it was not uploaded */
+    @Nullable
+    public static String lastLink() {
+        return lastLink;
+    }
+
+    /** The folder with the reports */
+    public static Path reportsFolder() {
+        var root = root();
+        try {
+            Files.createDirectories(root);
+        } catch (IOException e) {
+            AllTheLeaks.LOGGER.warn("Failed to create {}", root, e);
+        }
+        return root;
+    }
+
+    /** How much space a heap dump needs now, null when that is unknown */
+    @Nullable
+    public static Component space() {
+        try {
+            var dir = dumpDir(newRun(root())).getParent();
+            while (dir != null && !Files.exists(dir)) dir = dir.getParent();
+            if (dir == null) return null;
+            var used = ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed();
+            return Messages.of("screen.space", gb(neededSpace(used)), gb(Files.getFileStore(dir).getUsableSpace()));
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
     }
 
     private static void askToConfirm(CommandSourceStack source, Component risk, String command) {
@@ -375,7 +447,10 @@ public final class FindLeaks {
                     say(ChatFormatting.YELLOW, Messages.of("stage.leaks"));
                 }
             }
+            lastReport = null;
+            lastLink = null;
             if (!report(dir, dump, index, report, info(LocalDate.now(ZoneOffset.UTC)), true, force)) return;
+            lastReport = report;
             if (keepDump) say(ChatFormatting.GRAY, Messages.of("dump_kept", gb(dumpSize(dir)), shown(dumpDir)));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -725,6 +800,9 @@ public final class FindLeaks {
         info.put("NeoForge", version("neoforge"));
         //?}
         info.put("AllTheLeaks", version(AllTheLeaks.MOD_ID));
+        var config = ATLProperties.get();
+        if (config.disableAllFixes) info.put("Fixes", "all off, disableAllFixes is on in the config");
+        else if (!config.skipMods.isEmpty()) info.put("Fixes", "off for " + String.join(", ", new TreeSet<>(config.skipMods)));
         info.put("Java", String.valueOf(Runtime.version().feature()));
         info.put("Date (UTC)", date.toString());
         return info;
@@ -747,6 +825,7 @@ public final class FindLeaks {
             if (response.statusCode() / 100 != 2 || !key.matches("[A-Za-z0-9]{1,64}"))
                 throw new IOException("HTTP " + response.statusCode() + ", key \"" + key + "\"");
             var link = VIEWER + key;
+            lastLink = link;
             AllTheLeaks.LOGGER.info("Find leaks: uploaded the report to {}", link);
             send(Messages.of("uploaded", webLink(link)).withStyle(ChatFormatting.GREEN));
         } catch (IOException e) {

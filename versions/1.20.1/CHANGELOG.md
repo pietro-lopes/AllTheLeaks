@@ -4,10 +4,20 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 
 ## [Unreleased]
 
+### Added
+- A screen to search for leaks without commands: the Config button of All The Leaks in the mod list opens it, also from the main menu. It checks for leaks, runs `/atl find_leaks` with checkboxes for its options, opens or copies the last report, and changes the settings. Toasts tell when something is done
+- `mainMenuButton` in the config adds a button for that screen to the main menu. It is off by default
+- `disableAllFixes` in the config turns off every leak fix, to compare the game with and without them. The report of `/atl find_leaks` says so
+- `clearJeiPluginFields` in the config clears what the plugins of other mods keep of JEI when it stops, for example after leaving a world, and the recipe categories that JEI keeps itself. It is off by default
+- `/atl force_refresh` and `/atl find_leaks` also find old recipe managers, loot tables, commands and resource managers after `/reload`, closed connections, and what is left of JEI after it has stopped
+- A warning in the log, with the cause, when the resources are loaded again while the game starts. This makes the start slower
+
 ### Changed
 - `/atl force_refresh` and `/atl find_leaks` clear what mods only keep for a while and release by themselves, so that it no longer shows up as a leak. For now these are the packets in the network statistics of Connectivity, its own commands start from zero after it
 - The report of `/atl find_leaks` also shows the mod that declares a field, when a class of another mod inherits it
 - When the report of `/atl find_leaks` can't be uploaded, the message links to the website, where the file can be uploaded by hand
+- The report of `/atl find_leaks` blames the mod that holds a part of JEI, and not JEI itself or its list of plugins
+- The lists of leaks show nested classes with the name of the outer one
 
 ### Fixed
 - Client chunks that are left behind by a teleport or a lower render distance are tracked too, their leaks were never shown
@@ -72,6 +82,7 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Old players held by Voxy World Gen V2 after they respawn
 - Old levels held by Ecliptic Seasons: Voxy Compact when the renderer of Voxy failed to start
 - The report of `/atl find_leaks` showed `PLEASE_CHANGE_ME` as the modpack when the pack did not set its name in Better Compatibility Checker
+- Old players held by the anvil and grindstone recipes of JEI after leaving a world. JEI 15.75.0.236 and newer clear them on their own
 
 ## 2.2.0
 

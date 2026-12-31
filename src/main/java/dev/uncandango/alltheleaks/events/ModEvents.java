@@ -214,9 +214,9 @@ public class ModEvents {
         sb.append("\t\tLeaking objects:\n");
         Trackable.getSummary().forEach((baseClazz, mapCount) -> {
             if (!mapCount.isEmpty())
-                sb.append("\t\t  ").append(baseClazz.getSimpleName()).append(":\n");
+                sb.append("\t\t  ").append(Trackable.nameOf(baseClazz)).append(":\n");
             mapCount.forEach((innerClazz, count) -> {
-                sb.append("\t\t    ").append(innerClazz.getSimpleName()).append(": ").append(count).append("\n");
+                sb.append("\t\t    ").append(Trackable.nameOf(innerClazz)).append(": ").append(count).append("\n");
             });
         });
         return sb.toString();

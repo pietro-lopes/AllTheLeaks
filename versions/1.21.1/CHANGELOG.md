@@ -4,12 +4,8 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 
 ## [Unreleased]
 
-### Changed
-- `/atl force_refresh` and `/atl find_leaks` clear what mods only keep for a while and release by themselves, so that it no longer shows up as a leak. For now these are the packets in the network statistics of Connectivity, its own commands start from zero after it
-- The report of `/atl find_leaks` also shows the mod that declares a field, when a class of another mod inherits it
-- When the report of `/atl find_leaks` can't be uploaded, the message links to the website, where the file can be uploaded by hand
-
 ### Fixed
+- The JEI recipes of MineColonies are no longer missing after leaving a world and joining again. All The Leaks removed the listener that newer versions of MineColonies only add once
 - Client chunks that are left behind by a teleport or a lower render distance are tracked too, their leaks were never shown
 - Client chunks and block entities left behind by a teleport or a lower render distance, held by Minecraft, NeoForge and mods such as Nature's Aura, Ender IO and Immersive Engineering ([NeoForge #3902](https://github.com/neoforged/NeoForge/issues/3902))
 - Memory leaks of Adaptive Nemesis, Applied Construction Sticks ([#4](https://github.com/benbenlaw/Applied-Construction-Sticks/issues/4)), Cold Sweat, Dimension Stacking, Diorama, Fauna Engine (Book of Dragons), Hephaestus Tools ([#35](https://github.com/titammods/hephaestustools/issues/35)), Immersive Vehicles, Iron's Spells 'n Spellbooks, JEI, Loconautics, Naturalist, Pollution of the Realms, Presence Footsteps, Vaskar's Remains, Xaero's Minimap and Xaero's World Map
@@ -34,6 +30,22 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Old players held by Celestisynth, Create: Pocket Sized and Tidy Pockets, and players that left the server held by Celestisynth
 - Old client levels held by Create: Pocket Sized, Juicy Chests, The Awakening and the docking connectors of Simulated
 - Entities that left the level, held by the renderers when Olympus! or The Awakening is installed
+- Old levels held by Pym and Knight Lib, and old client levels held by the JEI recipes of Knight Lib and by the JEI plugin of Reactive
+
+### Added
+- A screen to search for leaks without commands: the Config button of All The Leaks in the mod list opens it, also from the main menu. It checks for leaks, runs `/atl find_leaks` with checkboxes for its options, opens or copies the last report, and changes the settings. Toasts tell when something is done
+- `mainMenuButton` in the config adds a button for that screen to the main menu. It is off by default
+- `disableAllFixes` in the config turns off every leak fix, to compare the game with and without them. The report of `/atl find_leaks` says so
+- `clearJeiPluginFields` in the config clears what the plugins of other mods keep of JEI when it stops, for example after leaving a world, and the recipe categories that JEI keeps itself. It is off by default. It also turns on the fixes for Inventory Tweaks, Loconautics and Zeta (Quark)
+- `/atl force_refresh` and `/atl find_leaks` also find old recipe managers, loot tables, commands and resource managers after `/reload`, closed connections, and what is left of JEI after it has stopped
+- A warning in the log, with the cause, when the resources are loaded again while the game starts. This makes the start slower
+
+### Changed
+- `/atl force_refresh` and `/atl find_leaks` clear what mods only keep for a while and release by themselves, so that it no longer shows up as a leak. For now these are the packets in the network statistics of Connectivity, its own commands start from zero after it
+- The report of `/atl find_leaks` also shows the mod that declares a field, when a class of another mod inherits it
+- When the report of `/atl find_leaks` can't be uploaded, the message links to the website, where the file can be uploaded by hand
+- The report of `/atl find_leaks` blames the mod that holds a part of JEI, and not JEI itself or its list of plugins
+- The lists of leaks show nested classes with the name of the outer one
 
 ## 2.1.0
 

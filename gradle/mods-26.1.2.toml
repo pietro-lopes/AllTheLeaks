@@ -102,6 +102,7 @@ compile = [
     "easy-villagers",
     "fusion",
     "iceandfire-ce",
+    "inventory-tweaks-refoxed",
     "jade",
     "jei",
     "jonns-trophies",

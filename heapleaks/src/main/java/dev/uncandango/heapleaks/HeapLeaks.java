@@ -84,7 +84,10 @@ public class HeapLeaks {
     static final String TRACKER_SET = "dev.uncandango.alltheleaks.mixin.Trackable$2";
     /** The order to look for suspects in, any other class comes last */
     static final List<String> SUSPECT_ORDER = List.of("net.minecraft.server.MinecraftServer", "net.minecraft.world.entity.player.Player",
-            "net.minecraft.world.level.Level", "net.minecraft.world.level.chunk.ChunkAccess");
+            "net.minecraft.world.level.Level", "net.minecraft.world.level.chunk.ChunkAccess",
+            "net.minecraft.network.Connection", "net.minecraft.server.ReloadableServerResources", "net.minecraft.world.item.crafting.RecipeManager", "net.minecraft.world.level.storage.loot.LootDataManager", "net.minecraft.server.ReloadableServerRegistries$Holder",
+            "net.minecraft.commands.Commands", "net.minecraft.server.packs.resources.MultiPackResourceManager",
+            "mezz.jei.library.runtime.JeiRuntime", "mezz.jei.library.recipes.RecipeManager", "mezz.jei.library.ingredients.IngredientManager");
     /** Those that are the running game when they did not leak. A player can be an old one that was never tracked */
     static final Set<Integer> WORLDS = Set.of(0, 2);
     static final int SAMPLE = 6, MAGIC = 0x41544C35;
@@ -1157,6 +1160,41 @@ public class HeapLeaks {
         return false;
     }
 
+    static final int REGISTRY = 8; // so many different services in a list are no coincidence
+    /** if an array is a list of services */
+    final Map<Integer, Boolean> registries = new HashMap<>();
+    /** an object of each class, its only one when there is one instance */
+    int[] someOf;
+    private int[] services;
+
+    /** Without callbacks, which are often the only one of their class too. A list that collects them can be the mistake */
+    int[] services(int[] instances) {
+        if (services == null) services = java.util.stream.IntStream.range(0, instances.length).filter(k -> instances[k] == 1
+                && !className(classList.get(k).id).contains("$$Lambda") && service(someOf[k], instances)).map(k -> someOf[k]).toArray();
+        return services;
+    }
+
+    /**
+     * if the object at this position of a path is a service, or a list or array of services such as the plugins of JEI. The
+     * reference to such a list is not the mistake either, but what one of the services holds
+     */
+    boolean lasting(int at, int[] targets, int[] instances) {
+        if (service(targets[at], instances)) return true;
+        int i = at;
+        while (i < targets.length - 2 && d.u1(offset(targets[i])) != 0x22 && in(name(targets[i]), LIBRARIES)) i++;
+        long o = offset(targets[i]);
+        if (i >= targets.length - 1 || d.u1(o) != 0x22 || !service(targets[i + 1], instances)) return false;
+        int array = targets[i];
+        return registries.computeIfAbsent(array, z -> {
+            int all = 0, services = 0;
+            for (int j = 0, c = d.i4(o + 13); j < c; j++) if (d.i8(o + 25 + 8L * j) != 0) all++;
+            if (all < REGISTRY) return false;
+            // The index only knows what points to an object, so this looks at everything that is the only one of its class
+            for (int s : services(instances)) for (long e = first(s), end = last(s); e < end; e++) if (edges.i4(4 * e) == array) { services++; break; }
+            return services >= REGISTRY && services >= all * 0.9;
+        });
+    }
+
     /** position of the class of an object in SUSPECT_ORDER, subclasses included. Its size for any other class */
     int order(int i) {
         int k = kinds.i4(4L * i);
@@ -1185,6 +1223,22 @@ public class HeapLeaks {
         return -1;
     }
 
+    /**
+     * position of the reference of another mod that leads into JEI, when what leaked is a part of JEI. Or -1. JEI makes all of it
+     * again when it restarts, so its own references between those parts are not the mistake
+     */
+    int intoJei(List<Ref> refs, int[] targets) {
+        if (!name(targets[targets.length - 1]).startsWith(JEI)) return -1;
+        for (int i = refs.size() - 1; i >= 0; i--) {
+            var r = refs.get(i);
+            // The codecs of JEI are made of classes of Mojang
+            if (r != null && owner(r) > 0 && !className(r.declared.id).startsWith(JEI) && !className(r.declared.id).startsWith("com.mojang."))
+                return owner(r) == 2 ? i : -1;
+        }
+        return -1;
+    }
+
+    static final String JEI = "mezz.jei.";
     static final int REPEATS = 3; // paths through the same reference before it is blamed for all of them
 
     /**
@@ -1197,11 +1251,11 @@ public class HeapLeaks {
      */
     Repeat repeated(List<Ref> refs, int[] targets, int blamed, int[] instances, List<Fix> fixes, Set<Integer> leaked) {
         int nearest = nearest(refs), world = lastWorld(targets, leaked), end = targets[targets.length - 1], removed = removed(targets, leaked);
-        boolean in = blamed < nearest && (removed < 0 || nearest <= removed) && refs.get(nearest).holder >= 0 && !WORLDS.contains(order(end))
+        boolean in = blamed < nearest && intoJei(refs, targets) < 0 && (removed < 0 || nearest <= removed) && refs.get(nearest).holder >= 0 && !WORLDS.contains(order(end))
                 && 1 + fixes.stream().filter(f -> f.blamed < f.refs.indexOf(refs.get(nearest))).count() >= REPEATS;
         for (int i = (in ? nearest : blamed) - 1; i >= (world < 0 ? 0 : world + 2); i--) {
             var ref = refs.get(i);
-            if (ref == null || owner(ref) != 2 || inGame(className(ref.declared.id)) || world < 0 && service(targets[i], instances)) continue;
+            if (ref == null || owner(ref) != 2 || inGame(className(ref.declared.id)) || world < 0 && lasting(i, targets, instances)) continue;
             if (1 + fixes.stream().filter(f -> f.leaked == end && f.refs.contains(ref) && f.blamed > f.refs.indexOf(ref)).count() >= REPEATS) return new Repeat(i, 2);
         }
         return in ? new Repeat(nearest, 1) : null;
@@ -1217,19 +1271,20 @@ public class HeapLeaks {
     }
 
     /**
-     * The reference of a path to fix, nearest to the root. Prefers fields of mods that do not point to a service.
+     * The reference of a path to fix, nearest to the root. Prefers fields of mods that do not point to a service or to a list of those.
      * A server or level that did not leak is meant to be in memory, and so is what leads to it. After the last one of those it
      * is the reference nearest to the leaked object, those before it are the inside of the running game
      */
     int guess(List<Ref> refs, int[] targets, int[] instances, Set<Integer> leaked) {
-        int nearest = nearest(refs);
+        int nearest = nearest(refs), jei = intoJei(refs, targets);
+        if (jei >= 0) return jei;
         if (nearest > lastWorld(targets, leaked) && lastWorld(targets, leaked) >= 0) return nearest;
         for (int want = 2; want > 0; want--) {
             int last = -1;
             for (int i = 0; i < refs.size(); i++) {
                 if (refs.get(i) == null || owner(refs.get(i)) != want) continue;
                 last = i;
-                if (i == refs.size() - 1 || !service(targets[i], instances)) return i;
+                if (i == refs.size() - 1 || !lasting(i, targets, instances)) return i;
             }
             if (last >= 0) return last;
         }
@@ -1274,7 +1329,8 @@ public class HeapLeaks {
 
     void fixList(Set<Integer> leaked, int maxNodes) {
         int[] instances = new int[classList.size()];
-        for (int i = 0; i < n; i++) { int k = kinds.i4(4L * i); if (k >= 0) instances[k]++; }
+        someOf = new int[instances.length];
+        for (int i = 0; i < n; i++) { int k = kinds.i4(4L * i); if (k >= 0) { instances[k]++; someOf[k] = i; } }
         phase("count instances");
         var fields = copy(ignoredFields);
         var exact = copy(ignoredExact);

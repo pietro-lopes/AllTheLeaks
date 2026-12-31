@@ -29,6 +29,10 @@ public final class Messages {
         return Component.translatableWithFallback(PREFIX + key, ENGLISH.get(PREFIX + key), sent);
     }
 
+    public static boolean exists(String key) {
+        return ENGLISH.containsKey(PREFIX + key);
+    }
+
     /** For the log, which is in English in every language of the game */
     public static String english(Component message) {
         if (!(message.getContents() instanceof TranslatableContents contents) || contents.getFallback() == null)

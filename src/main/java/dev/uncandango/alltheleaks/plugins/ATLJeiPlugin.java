@@ -1,7 +1,9 @@
 package dev.uncandango.alltheleaks.plugins;
 
+import dev.uncandango.alltheleaks.feature.client.mods.jei.TrackRuntime;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.runtime.IJeiRuntime;
 //? if <=1.21.1 {
 /*import net.minecraft.resources.ResourceLocation;
 *///?} else {
@@ -31,7 +33,13 @@ public class ATLJeiPlugin implements IModPlugin {
     }
 
     @Override
+    public void onRuntimeAvailable(IJeiRuntime runtime) {
+        TrackRuntime.onAvailable(runtime);
+    }
+
+    @Override
     public void onRuntimeUnavailable() {
+        TrackRuntime.onUnavailable();
         //? if forge {
         /*MinecraftForge.EVENT_BUS.post(new RuntimeUnavailableEvent());
         *///?} else {

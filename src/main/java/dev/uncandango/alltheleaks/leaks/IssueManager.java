@@ -73,11 +73,18 @@ public class IssueManager {
             mixinToCancel = Sets.newHashSet();
             var scanData = modList().getModFileById(AllTheLeaks.MOD_ID).getFile().getScanResult();
             var dedicatedServer = isDedicatedServer();
+            var disableAllFixes = ATLProperties.get().disableAllFixes;
+            if (disableAllFixes)
+                AllTheLeaks.LOGGER.warn("All fixes are off because disableAllFixes is on in the config, memory leaks are expected");
             getIssues(scanData).forEach(annotation -> {
                 String issueId = AnnotationHelper.getValue(annotation, "issueId");
                 String modId = AnnotationHelper.getValue(annotation, "modId");
                 String flag = AnnotationHelper.getValue(annotation, "config");
                 String modAbsent = AnnotationHelper.getValue(annotation, "onlyIfModAbsent");
+                if (disableAllFixes && isFix(annotation.memberName(), flag)) {
+                    AllTheLeaks.LOGGER.debug("Skipping issue {} from mod {} as all fixes are off!", issueId, modId);
+                    return;
+                }
                 boolean flagActivated;
                 if (Objects.equals(flag, "")) {
                     flagActivated = true;
@@ -142,6 +149,12 @@ public class IssueManager {
             });
         }
         return mixinAllowed;
+    }
+
+    /** Not the tracking, the debug options and the features that have their own option */
+    private static boolean isFix(String className, String flag) {
+        return className.contains(".alltheleaks.leaks.") || className.contains(".alltheleaks.fix.")
+                || className.endsWith(".PlayerReviveFix") || "clearJeiPluginFields".equals(flag);
     }
 
     public static void initiateIssues() {

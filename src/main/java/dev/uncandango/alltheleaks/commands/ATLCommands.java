@@ -414,6 +414,16 @@ public final class ATLCommands {
     private static int findLeaksOnClient(CommandSourceStack source, boolean keepDump, boolean confirmed, boolean force, boolean dominators) {
         if (checkLeaking(source, true) == 0)
             return 0;
+        return FindLeaks.run(source, Minecraft.getInstance(), 0, keepDump, confirmed ? null : riskOnClient(), force,
+                dominators);
+    }
+
+    /** Who can lose the connection while the game is frozen, null when nobody can */
+    @Nullable
+    public static Component riskOnClient() {
+        // In the main menu
+        if (Minecraft.getInstance().getConnection() == null)
+            return null;
         Component risk = null;
         var server = Minecraft.getInstance().getSingleplayerServer();
         if (server == null) {
@@ -421,7 +431,7 @@ public final class ATLCommands {
         } else if (server.getPlayerCount() > 1) {
             risk = Messages.of("risk.other_players");
         }
-        return FindLeaks.run(source, Minecraft.getInstance(), 0, keepDump, confirmed ? null : risk, force, dominators);
+        return risk;
     }
 
     private static int findLeaksOnServer(CommandSourceStack source, boolean keepDump, boolean confirmed, boolean force, boolean dominators) {
@@ -446,7 +456,19 @@ public final class ATLCommands {
         return checkLeaking(source::sendSystemMessage);
     }
 
+    /** After a refresh, for those that have no command source */
+    public static void refreshAndCheck(Consumer<Component> messageSink) {
+        LeakCheck.clearTemporaryData();
+        if (runGc(message -> messageSink.accept(message.copy().withStyle(ChatFormatting.RED))) != 0)
+            checkLeaking(messageSink, true);
+    }
+
     public static int checkLeaking(Consumer<Component> messageSink) {
+        return checkLeaking(messageSink, false);
+    }
+
+    /** @param compact lists them in one message instead of one for each class */
+    private static int checkLeaking(Consumer<Component> messageSink, boolean compact) {
         Trackable.clearNullReferences();
 
         // Events for logging
@@ -455,18 +477,16 @@ public final class ATLCommands {
         MemoryMonitor.getEventsSummary().forEach(AllTheLeaks.LOGGER::info);
 
         List<Component> lines = new ArrayList<>();
+        List<String> found = new ArrayList<>();
         Trackable.getSummary().forEach((baseClazz, summaryMap) -> {
             if (summaryMap.isEmpty()) {
                 return;
             }
-            lines.add(Component.literal(baseClazz.getSimpleName() + ":"));
+            lines.add(Component.literal(Trackable.nameOf(baseClazz) + ":"));
             summaryMap.forEach((innerClazz, count) -> {
                 var module = ATLProperties.get().verbose ? innerClazz.getModule() : null;
-                var clazzName = innerClazz.getSimpleName();
-                if (clazzName.isEmpty()) {
-                    var splitClazz = innerClazz.getName().split("\\.");
-                    clazzName = splitClazz[splitClazz.length - 1];
-                }
+                var clazzName = Trackable.nameOf(innerClazz);
+                found.add(clazzName + ": " + count);
                 if (module != null) {
                     lines.add(Component.literal("- " + clazzName + " (" + module.getName() + "): " + count));
                 } else {
@@ -478,7 +498,10 @@ public final class ATLCommands {
             messageSink.accept(Messages.of("no_leak").withStyle(ChatFormatting.GREEN));
         } else {
             messageSink.accept(Messages.of("listing_leaks").withStyle(ChatFormatting.YELLOW));
-            lines.forEach(messageSink);
+            if (compact)
+                messageSink.accept(Component.literal(String.join(", ", found)));
+            else
+                lines.forEach(messageSink);
         }
         return Command.SINGLE_SUCCESS;
     }
@@ -528,12 +551,16 @@ public final class ATLCommands {
     }
 
     public static int runGc(CommandSourceStack source) {
+        return runGc(source::sendFailure);
+    }
+
+    private static int runGc(Consumer<Component> failures) {
         var server = ServerLifecycleHooks.getCurrentServer();
         if (server != null) {
             server.executeBlocking(() -> server.saveEverything(true, true, true));
         }
         if (!MemoryMonitor.runExplicitGc()) {
-            source.sendFailure(Messages.of("gc_disabled"));
+            failures.accept(Messages.of("gc_disabled"));
             return 0;
         }
         return Command.SINGLE_SUCCESS;

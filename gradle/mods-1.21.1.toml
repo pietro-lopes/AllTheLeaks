@@ -96,9 +96,10 @@ journeymap = { module = "curse.maven:journeymap-32274", version = "5820528" } # 
 juicy-chests = { module = "curse.maven:juicy-chests-animated-chest-opening-loot-reveal-1812122", version = "9756082" } # juicychests-neoforge-mc1.21.1-0.2.1.jar
 just-dire-things = { module = "curse.maven:just-dire-things-1002348", version = "5615453" } # justdirethings-1.0.0.jar
 just-enough-professions = { module = "curse.maven:just-enough-professions-jep-417645", version = "5805652" } # JustEnoughProfessions-neoforge-1.21.1-4.0.3.jar
+knight-lib = { module = "curse.maven:knight-lib-1105855", version = "10757871" } # knightlib 2.2.0
 lionfish-api = { module = "curse.maven:lionfish-api-1001614", version = "6168249" }
 lithium = { module = "maven.modrinth:lithium", version = "fyVzZaMa" } # lithium-neoforge-0.14.6+mc1.21.1.jar
-loconautics = { module = "curse.maven:createloconautics-1793084", version = "9545733" } # loconautics-0.1.1BETA.jar
+loconautics = { module = "curse.maven:createloconautics-1793084", version = "10582721" } # loconautics-0.1.5BETA.jar
 logistics-network = { module = "curse.maven:logistics-network-1448257", version = "9806879" } # logisticsnetworks-1.21.1-1.18.1.jar
 lootr = { module = "curse.maven:lootr-361276", version = "5709012" } # 10.33.82
 mahou-tsukai = { module = "curse.maven:mahou-tsukai-342543", version = "5754205" } # mahoutsukai-1.21.0-v1.35.18.jar
@@ -126,6 +127,7 @@ pneumaticcraft = { module = "curse.maven:pneumaticcraft-repressurized-281849", v
 presence-footsteps = { module = "curse.maven:presence-footsteps-neoforge-1390302", version = "7252696" } # PresenceFootsteps-1.21.1-1.12.0-beta.1-1.21NeoForge.jar
 primal-magick = { module = "curse.maven:primal-magick-545271", version = "6677090" }
 productivebees = { module = "curse.maven:productivebees-377897", version = "5611632" } # productivebees-1.21.0-13.4.0.jar
+pym = { module = "curse.maven:pym-1716583", version = "10753089" } # 0.8.8-beta.1
 quark = { module = "curse.maven:quark-243121", version = "9804438" } # Quark-4.1-489.jar
 radical-cobblemon-trainers-api = { module = "curse.maven:radical-cobblemon-trainers-api-1152792", version = "7385021" }
 railcraft-reborn = { module = "curse.maven:railcraft-reborn-901491", version = "5650759" } # 1.2.2
@@ -165,6 +167,7 @@ what-are-they-up-to = { module = "curse.maven:what-are-they-up-to-945479", versi
 xaeros-minimap = { module = "curse.maven:xaeros-minimap-263420", version = "6012855" } # Xaeros_Minimap_24.7.1_NeoForge_1.21.jar
 xaeros-world-map = { module = "curse.maven:xaeros-world-map-317780", version = "9067277" } # xaeroworldmap-neoforge-1.21.1-1.47.0.jar
 xycraft = { module = "curse.maven:xycraft-653786", version = "5601037" }
+zeta = { module = "curse.maven:zeta-968868", version = "9804404" } # 1.1-41
 
 [bundles]
 # Everything our mixins and fixes compile against
@@ -306,6 +309,8 @@ compile = [
     "celestisynth",
     "create-pocket-sized",
     "juicy-chests",
+    "knight-lib",
+    "pym",
     "the-awakening",
     "tidy-pockets",
     "aaron",
@@ -329,4 +334,5 @@ compile = [
     "naturalist",
     "vaskars-remains",
     "xaeros-world-map",
+    "zeta",
 ]
