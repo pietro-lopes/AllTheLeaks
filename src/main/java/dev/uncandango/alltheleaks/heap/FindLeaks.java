@@ -10,6 +10,7 @@ import dev.uncandango.alltheleaks.config.ATLProperties;
 import dev.uncandango.alltheleaks.mixin.Trackable;
 import dev.uncandango.heapleaks.HeapLeaks;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -17,6 +18,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 //? if forge {
 /*import net.minecraftforge.fml.ModList;
 *///?} else {
@@ -57,6 +59,7 @@ import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -81,14 +84,33 @@ public final class FindLeaks {
     // Of the last run in this session, the next one compares its own with it
     private static volatile Path lastHistogram;
 
-    private final CommandSourceStack source;
+    private final Consumer<Component> receiver;
     private final Executor mainThread;
     private final boolean keepDump;
 
     private FindLeaks(CommandSourceStack source, Executor mainThread, boolean keepDump) {
-        this.source = source;
+        this.receiver = receiver(source, mainThread);
         this.mainThread = mainThread;
         this.keepDump = keepDump;
+    }
+
+    // The source holds the player, who can die or change the dimension before the search ends. We would be the leak
+    private static Consumer<Component> receiver(CommandSourceStack source, Executor mainThread) {
+        if (!(mainThread instanceof MinecraftServer server)) return OnClient::send;
+        if (!(source.getEntity() instanceof ServerPlayer player)) return source::sendSystemMessage;
+        var id = player.getUUID();
+        return message -> {
+            var current = server.getPlayerList().getPlayer(id);
+            if (current != null) current.sendSystemMessage(message);
+        };
+    }
+
+    // Its own class, a dedicated server does not have the classes that it uses
+    private static class OnClient {
+        private static void send(Component message) {
+            var player = Minecraft.getInstance().player;
+            if (player != null) player.sendSystemMessage(message);
+        }
     }
 
     /**
@@ -764,7 +786,7 @@ public final class FindLeaks {
     }
 
     private void send(Component message) {
-        mainThread.execute(() -> source.sendSystemMessage(message));
+        mainThread.execute(() -> receiver.accept(message));
     }
 
     /** Bytes of memory another process can get now */

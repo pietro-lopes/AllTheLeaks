@@ -697,11 +697,13 @@ public class LeakTest {
                 else
                     ModTriggers.botLeave();
             }
-            case "trigger" -> ModTriggers.trigger(argument);
             // Same as F1
             case "hud" -> minecraft.options.hideGui = argument.equals("off");
             // Shows or hides the debug screen
             case "f3" -> minecraft.getDebugOverlay().toggleOverlay();
+            *///?}
+            //? if <=1.21.1 {
+            /*case "trigger" -> ModTriggers.trigger(argument);
             *///?}
             case "distance" -> minecraft.options.renderDistance().set(Integer.parseInt(argument));
             case "hold" -> held = minecraft.level;

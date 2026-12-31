@@ -21,6 +21,7 @@ blockui = { module = "curse.maven:blockui-522992", version = "5658253" } # block
 blood-magic = { module = "curse.maven:blood-magic-224791", version = "5290993" }
 blue-skies = { module = "curse.maven:blue-skies-312918", version = "5010316" }
 botania = { module = "curse.maven:botania-225643", version = "6870713" } # Botania-1.20.1-450-FORGE.jar
+cardinal-lib = { module = "curse.maven:cardinal-lib-1657010", version = "8987185" } # Cardinal-Lib- 1.0.1.jar
 citadel = { module = "curse.maven:citadel-331936", version = "4613231" } # citadel-2.4.2-1.20.1.jar
 clientsort = { module = "curse.maven:clientsort-1049891", version = "7120739" }
 codechicken-lib = { module = "curse.maven:codechicken-lib-1-8-242818", version = "10539911" } # CodeChickenLib-1.20.1-4.4.0.538-universal.jar
@@ -53,6 +54,7 @@ fire-spread-tweaks = { module = "curse.maven:fire-spread-tweaks-446366", version
 forbidden-arcanus = { module = "curse.maven:forbidden-arcanus-309858", version = "4692792" } # forbidden_arcanus-1.20.1-2.2.0-beta1.jar
 forgified-fabric-api = { module = "curse.maven:forgified-fabric-api-889079", version = "6289136" }
 ftb-library = { module = "curse.maven:ftb-library-forge-404465", version = "5364190" } # ftb-library-forge-2001.2.2.jar
+fauna-engine = { module = "curse.maven:fauna-engine-1766276", version = "10638684" } # faunaengine-1.4-1.20.1-forge.jar
 geckolib = { module = "software.bernie.geckolib:geckolib-forge-1.20.1", version = "4.4.8" }
 gtceu = { module = "curse.maven:gregtechceu-modern-890405", version = "5253480" }
 i-wanna-skate = { module = "curse.maven:i-wanna-skate-695018", version = "4576733" }
@@ -82,6 +84,7 @@ nei-features-for-jei = { module = "curse.maven:nei-features-for-jei-1759425", ve
 nuclearcraft = { module = "curse.maven:nuclearcraft-neoteric-840010", version = "4947601" } # NuclearCraft-1.20.1-1.0.0-beta.1.jar
 occultism = { module = "curse.maven:occultism-361026", version = "4586250" } # occultism-1.20.1-1.80.7.jar
 octolib = { module = "curse.maven:octo-lib-916747", version = "6274623" }
+palladium = { module = "curse.maven:threetag-palladium-963363", version = "10527321" } # palladium-4.5.11-1.20.1-forge.jar
 patchouli = { module = "curse.maven:patchouli-306770", version = "7731017" } # Patchouli-1.20.1-85-FORGE.jar
 phosphophyllite = { module = "curse.maven:phosphophyllite-412551", version = "4633720" } # phosphophyllite-1.20.1-0.7.0-alpha.jar
 pneumaticcraft = { module = "curse.maven:pneumaticcraft-repressurized-281849", version = "5279325" } # pneumaticcraft-repressurized-6.0.15+mc1.20.1.jar
@@ -216,4 +219,7 @@ compile = [
     "utilitix",
     "blockui",
     "codechicken-lib",
+    "cardinal-lib",
+    "fauna-engine",
+    "palladium",
 ]

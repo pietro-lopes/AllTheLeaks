@@ -9,6 +9,10 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Client chunks and block entities left behind by a teleport or a lower render distance, held by Minecraft, Forge and mods that wait for the chunk unload event ([NeoForge #3902](https://github.com/neoforged/NeoForge/issues/3902))
 - Unloaded chunks held by the removed block entity tickers of dimensions that stopped ticking. Before, they were only released when checking for leaks
 - Old client levels and entities held by the animation variables of GeckoLib, also when another mod sets them. Only their numbers are kept after each frame
+- Old client levels and entities held by Fauna Engine, which Book of Dragons uses: the last rendered entity, the arrow shown in dragons and the particle batches
+- Old players held by the generated textures of Palladium, and by its power screen, which scripts of addons such as Alien Evolution keep after it is closed
+- Entities and levels held by the entity maps of Cardinal-Lib
+- The player who runs `/atl find_leaks` is no longer held until the search ends
 
 ## 2.2.0
 

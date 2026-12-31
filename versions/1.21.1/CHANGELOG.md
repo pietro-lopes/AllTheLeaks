@@ -24,6 +24,7 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Old client levels and players held by Create: Aeronautics, Simulated and Sable, and by their addons Deep Seas and Gadgets & Gizmos
 - Old client levels of Ponder scenes held by Create, Create: Connected and Dashpanels
 - Players that left the level, held by Jade Addons after looking at a contraption of Create
+- The player who runs `/atl find_leaks` is no longer held until the search ends
 
 ## 2.1.0
 
