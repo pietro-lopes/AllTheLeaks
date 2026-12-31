@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = ItemStackBlockEntityRendererBase.class, remap = false)
-public abstract class ItemStackBlockEntityRendererBaseMixin implements UpdateableLevel<ItemStackBlockEntityRendererBase> {
+public abstract class ItemStackBlockEntityRendererBaseMixin
+        implements UpdateableLevel<ItemStackBlockEntityRendererBase> {
     @Shadow
     private BlockEntity blockEntity;
 
