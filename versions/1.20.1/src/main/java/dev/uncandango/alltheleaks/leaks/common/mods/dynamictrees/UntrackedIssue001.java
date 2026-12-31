@@ -15,9 +15,11 @@ public class UntrackedIssue001 {
     public static final VarHandle PROVIDER_MAP;
 
     static {
-        PROVIDER_MAP = ReflectionHelper.getFieldFromClass(UniversalPoissonDiscProvider.class, "providerMap", Map.class, false);
+        PROVIDER_MAP = ReflectionHelper.getFieldFromClass(UniversalPoissonDiscProvider.class, "providerMap", Map.class,
+                false);
         // runtime integrity check
-        ReflectionHelper.getFieldFromClass(DynamicTreeFeature.class, "DISC_PROVIDER", UniversalPoissonDiscProvider.class, true);
+        ReflectionHelper.getFieldFromClass(DynamicTreeFeature.class, "DISC_PROVIDER",
+                UniversalPoissonDiscProvider.class, true);
     }
 
     public UntrackedIssue001() {
@@ -25,7 +27,8 @@ public class UntrackedIssue001 {
         gameBus.addListener(this::clearProviders);
     }
 
-    // The mod removes them when a level unloads. Chunks that changed until then are saved after that, which adds them again
+    // The mod removes them when a level unloads. Chunks that changed until then are saved after that, which adds them
+    // again
     private void clearProviders(ServerStoppedEvent event) {
         ((Map<?, ?>) PROVIDER_MAP.get(DynamicTreeFeature.DISC_PROVIDER)).clear();
     }

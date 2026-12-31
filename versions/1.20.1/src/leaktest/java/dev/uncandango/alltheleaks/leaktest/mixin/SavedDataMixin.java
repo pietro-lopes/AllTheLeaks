@@ -10,7 +10,8 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(SavedData.class)
 public class SavedDataMixin {
-    // Domestication Innovation can't save a pet without an owner. The server would not finish stopping, and its world stays locked
+    // Domestication Innovation can't save a pet without an owner. The server would not finish stopping, and its world
+    // stays locked
     @WrapOperation(method = "save(Ljava/io/File;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/saveddata/SavedData;save(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;"))
     private CompoundTag atlleaktest$keepSaving(SavedData data, CompoundTag tag, Operation<CompoundTag> original) {
         try {

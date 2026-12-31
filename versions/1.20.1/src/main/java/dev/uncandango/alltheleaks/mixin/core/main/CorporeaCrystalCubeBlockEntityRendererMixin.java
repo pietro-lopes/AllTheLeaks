@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import vazkii.botania.client.render.block_entity.CorporeaCrystalCubeBlockEntityRenderer;
 
 @Mixin(value = CorporeaCrystalCubeBlockEntityRenderer.class, remap = false)
-public abstract class CorporeaCrystalCubeBlockEntityRendererMixin implements UpdateableLevel<CorporeaCrystalCubeBlockEntityRenderer> {
+public abstract class CorporeaCrystalCubeBlockEntityRendererMixin
+        implements UpdateableLevel<CorporeaCrystalCubeBlockEntityRenderer> {
     @Shadow
     private ItemEntity entity;
 

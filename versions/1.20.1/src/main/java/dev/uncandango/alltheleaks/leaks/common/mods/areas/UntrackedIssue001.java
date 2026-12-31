@@ -30,8 +30,10 @@ public class UntrackedIssue001 {
     }
 
     private void removeUnloadedLevel(LevelEvent.Unload event) {
-        if (!(event.getLevel() instanceof Level level)) return;
-        // Areas of another level are forgotten by its next client tick anyway, but that looks for their signs in the old
+        if (!(event.getLevel() instanceof Level level))
+            return;
+        // Areas of another level are forgotten by its next client tick anyway, but that looks for their signs in the
+        // old
         // level when it is still the current one, and there is no tick without a player
         AreaVariables.enteredAreas.removeIf(area -> area.level == level);
         AreaVariables.areaObjects.remove(level);

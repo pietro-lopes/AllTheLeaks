@@ -23,7 +23,8 @@ public class UntrackedIssue002 {
         }
     }
 
-    // UntrackedIssue001 only knows the fake players that go through PlayerList#getPlayerAdvancements, other mods can replace it
+    // UntrackedIssue001 only knows the fake players that go through PlayerList#getPlayerAdvancements, other mods can
+    // replace it
     private void clearOnLevelUnload(LevelEvent.Unload event) {
         var connection = FakePlayerNetHandlerAccessor.getDUMMY_CONNECTION();
         if (connection.getPacketListener() instanceof ServerGamePacketListenerImpl listener && listener.player != null

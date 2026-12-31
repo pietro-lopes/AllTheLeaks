@@ -13,9 +13,9 @@ import java.util.IdentityHashMap;
 import java.util.Set;
 
 @Issue(modId = "geckolib", versionRange = "[4.4.8,)", mixins = { "main.GeoModelMixin", "main.LazyVariableMixin",
-        "main.GeoArmorRendererMixin" }, description = "Keeps only the numbers of the variables in `MolangParser#VARIABLES` after each frame. The lambdas that mods and GeckoLib set there held the last animated entity, and clears `GeoArmorRenderer#currentEntity` on client level update",
-        suspects = { "software.bernie.geckolib.core.molang.MolangParser#VARIABLES",
-        "software.bernie.geckolib.core.molang.LazyVariable#valueSupplier" })
+        "main.GeoArmorRendererMixin" }, description = "Keeps only the numbers of the variables in `MolangParser#VARIABLES` after each frame. The lambdas that mods and GeckoLib set there held the last animated entity, and clears `GeoArmorRenderer#currentEntity` on client level update", suspects = {
+                "software.bernie.geckolib.core.molang.MolangParser#VARIABLES",
+                "software.bernie.geckolib.core.molang.LazyVariable#valueSupplier" })
 public class UntrackedIssue001 {
     private static final Set<LazyVariable> CHANGED = Collections.newSetFromMap(new IdentityHashMap<>());
     private static int animating;

@@ -14,8 +14,7 @@ import net.threetag.palladium.client.screen.power.PowersScreen;
 import java.lang.invoke.VarHandle;
 import java.util.List;
 
-@Issue(modId = "palladium", versionRange = "[4.5.11,)", mixins = "main.accessor.ButtonAccessor",
-        description = "Clears `PowersScreen#tabs`, `PowersScreen#selectedTab`, `PowersScreen#overlayScreen` and what the buttons do after the screen is closed. KubeJS scripts of its addons keep the last screen and their buttons")
+@Issue(modId = "palladium", versionRange = "[4.5.11,)", mixins = "main.accessor.ButtonAccessor", description = "Clears `PowersScreen#tabs`, `PowersScreen#selectedTab`, `PowersScreen#overlayScreen` and what the buttons do after the screen is closed. KubeJS scripts of its addons keep the last screen and their buttons")
 public class UntrackedIssue002 {
     public static final VarHandle TABS;
 
@@ -36,7 +35,8 @@ public class UntrackedIssue002 {
             var minecraft = Minecraft.getInstance();
             // Later, a click that closes the screen still uses the tab. When it is opened again, it makes new tabs
             minecraft.tell(() -> {
-                if (minecraft.screen == screen) return;
+                if (minecraft.screen == screen)
+                    return;
                 ((List<?>) TABS.get(screen)).clear();
                 screen.selectedTab = null;
                 screen.overlayScreen = null;

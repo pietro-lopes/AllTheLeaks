@@ -15,7 +15,8 @@ public class UntrackedIssue001 {
     public static final VarHandle PLAYERS_TO_RESPAWN;
 
     static {
-        PLAYERS_TO_RESPAWN = ReflectionHelper.getFieldFromClass(ModifyPlayerSpawnPower.class, "PLAYERS_TO_RESPAWN", Set.class, true);
+        PLAYERS_TO_RESPAWN = ReflectionHelper.getFieldFromClass(ModifyPlayerSpawnPower.class, "PLAYERS_TO_RESPAWN",
+                Set.class, true);
     }
 
     public UntrackedIssue001() {

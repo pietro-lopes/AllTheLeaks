@@ -30,7 +30,8 @@ public class TransformedTextureMixin {
     // Loaded again by a resource reload. Without its context it is released instead, and made again when it is needed
     @Inject(method = "load", at = @At("HEAD"), cancellable = true, remap = true)
     private void atl$releaseLoaded(ResourceManager resourceManager, CallbackInfo ci) {
-        if (this.context != null) return;
+        if (this.context != null)
+            return;
         ci.cancel();
         // Later, the reload goes through the textures now
         Minecraft.getInstance().tell(() -> {

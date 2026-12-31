@@ -23,23 +23,23 @@ import java.lang.invoke.VarHandle;
 import java.util.List;
 import java.util.Map;
 
-@Issue(modId = "simplybows", versionRange = "[0.1.4,)", description = "Removes unloaded levels from the maps of the bow effects, such as `EarthChaosSunderManager#NEXT_ORPHAN_VISUAL_CLEANUP_TICK`",
-        suspects = {"net.sweenus.simplybows.world.BeeChaosHoneyStormManager#ACTIVE_STORMS",
-                "net.sweenus.simplybows.world.BeeGraceShieldManager#ACTIVE_SHIELDS",
-                "net.sweenus.simplybows.world.BeeHiveSwarmManager#ACTIVE_HIVES",
-                "net.sweenus.simplybows.world.BlossomChaosKoiManager#ACTIVE_EFFECTS",
-                "net.sweenus.simplybows.world.BlossomStormManager#ACTIVE_STORMS",
-                "net.sweenus.simplybows.world.BubbleChaosWaveManager#ACTIVE_WAVES",
-                "net.sweenus.simplybows.world.BubbleColumnFieldManager#ACTIVE_COLUMNS",
-                "net.sweenus.simplybows.world.CosmicGraceTrailManager#ACTIVE_FIELDS",
-                "net.sweenus.simplybows.world.CosmicGraceTrailManager#ACTIVE_COCOONS",
-                "net.sweenus.simplybows.world.CosmicOrbitManager#ACTIVE_ORBITS",
-                "net.sweenus.simplybows.world.EarthChaosSunderManager#ACTIVE_FIELDS",
-                "net.sweenus.simplybows.world.EarthChaosSunderManager#NEXT_ORPHAN_VISUAL_CLEANUP_TICK",
-                "net.sweenus.simplybows.world.EarthSpikeFieldManager#ACTIVE_FIELDS",
-                "net.sweenus.simplybows.world.EchoChaosBlackHoleManager#ACTIVE_BLACK_HOLES",
-                "net.sweenus.simplybows.world.IceChaosWallManager#ACTIVE_WALLS",
-                "net.sweenus.simplybows.world.VineFlowerFieldManager#ACTIVE_FIELDS"})
+@Issue(modId = "simplybows", versionRange = "[0.1.4,)", description = "Removes unloaded levels from the maps of the bow effects, such as `EarthChaosSunderManager#NEXT_ORPHAN_VISUAL_CLEANUP_TICK`", suspects = {
+        "net.sweenus.simplybows.world.BeeChaosHoneyStormManager#ACTIVE_STORMS",
+        "net.sweenus.simplybows.world.BeeGraceShieldManager#ACTIVE_SHIELDS",
+        "net.sweenus.simplybows.world.BeeHiveSwarmManager#ACTIVE_HIVES",
+        "net.sweenus.simplybows.world.BlossomChaosKoiManager#ACTIVE_EFFECTS",
+        "net.sweenus.simplybows.world.BlossomStormManager#ACTIVE_STORMS",
+        "net.sweenus.simplybows.world.BubbleChaosWaveManager#ACTIVE_WAVES",
+        "net.sweenus.simplybows.world.BubbleColumnFieldManager#ACTIVE_COLUMNS",
+        "net.sweenus.simplybows.world.CosmicGraceTrailManager#ACTIVE_FIELDS",
+        "net.sweenus.simplybows.world.CosmicGraceTrailManager#ACTIVE_COCOONS",
+        "net.sweenus.simplybows.world.CosmicOrbitManager#ACTIVE_ORBITS",
+        "net.sweenus.simplybows.world.EarthChaosSunderManager#ACTIVE_FIELDS",
+        "net.sweenus.simplybows.world.EarthChaosSunderManager#NEXT_ORPHAN_VISUAL_CLEANUP_TICK",
+        "net.sweenus.simplybows.world.EarthSpikeFieldManager#ACTIVE_FIELDS",
+        "net.sweenus.simplybows.world.EchoChaosBlackHoleManager#ACTIVE_BLACK_HOLES",
+        "net.sweenus.simplybows.world.IceChaosWallManager#ACTIVE_WALLS",
+        "net.sweenus.simplybows.world.VineFlowerFieldManager#ACTIVE_FIELDS" })
 public class UntrackedIssue001 {
     private static final List<VarHandle> OF_LEVELS;
 
@@ -56,9 +56,11 @@ public class UntrackedIssue001 {
                 ReflectionHelper.getFieldFromClass(CosmicGraceTrailManager.class, "ACTIVE_COCOONS", Map.class, true),
                 ReflectionHelper.getFieldFromClass(CosmicOrbitManager.class, "ACTIVE_ORBITS", Map.class, true),
                 ReflectionHelper.getFieldFromClass(EarthChaosSunderManager.class, "ACTIVE_FIELDS", Map.class, true),
-                ReflectionHelper.getFieldFromClass(EarthChaosSunderManager.class, "NEXT_ORPHAN_VISUAL_CLEANUP_TICK", Map.class, true),
+                ReflectionHelper.getFieldFromClass(EarthChaosSunderManager.class, "NEXT_ORPHAN_VISUAL_CLEANUP_TICK",
+                        Map.class, true),
                 ReflectionHelper.getFieldFromClass(EarthSpikeFieldManager.class, "ACTIVE_FIELDS", Map.class, true),
-                ReflectionHelper.getFieldFromClass(EchoChaosBlackHoleManager.class, "ACTIVE_BLACK_HOLES", Map.class, true),
+                ReflectionHelper.getFieldFromClass(EchoChaosBlackHoleManager.class, "ACTIVE_BLACK_HOLES", Map.class,
+                        true),
                 ReflectionHelper.getFieldFromClass(IceChaosWallManager.class, "ACTIVE_WALLS", Map.class, true),
                 ReflectionHelper.getFieldFromClass(VineFlowerFieldManager.class, "ACTIVE_FIELDS", Map.class, true));
     }

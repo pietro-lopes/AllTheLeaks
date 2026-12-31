@@ -16,9 +16,11 @@ public class CommandEntryMixin {
     @Final
     private ParseResults<CommandSourceStack> parse;
 
-    // Commands.mapSource sets the source on the parsed command itself, because CommandContextBuilder.withSource makes no copy
+    // Commands.mapSource sets the source on the parsed command itself, because CommandContextBuilder.withSource makes
+    // no copy
     @WrapMethod(method = "execute(Lnet/minecraft/server/ServerFunctionManager;Lnet/minecraft/commands/CommandSourceStack;)I")
-    private int atl$restoreSource(ServerFunctionManager functionManager, CommandSourceStack source, Operation<Integer> original) {
+    private int atl$restoreSource(ServerFunctionManager functionManager, CommandSourceStack source,
+            Operation<Integer> original) {
         var context = this.parse.getContext();
         var compiledWith = context.getSource();
         try {

@@ -14,7 +14,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Forge has the same gap as <a href="https://github.com/neoforged/NeoForge/issues/3902">NeoForge #3902</a>, the event is at the same places as in Fabric API */
+/**
+ * Forge has the same gap as <a href="https://github.com/neoforged/NeoForge/issues/3902">NeoForge #3902</a>, the event
+ * is at the same places as in Fabric API
+ */
 @Mixin(ClientChunkCache.class)
 public class ClientChunkCacheUnloadMixin {
     @Shadow
@@ -28,7 +31,8 @@ public class ClientChunkCacheUnloadMixin {
             MinecraftForge.EVENT_BUS.post(new ChunkEvent.Unload(oldChunk));
     }
 
-    // The new storage leaves out the chunks out of range, but Minecraft doesn't unload them. The tickers of their block entities held them
+    // The new storage leaves out the chunks out of range, but Minecraft doesn't unload them. The tickers of their block
+    // entities held them
     @ModifyExpressionValue(method = "updateViewRadius", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientChunkCache$Storage;inRange(II)Z"))
     private boolean atl$unloadLeftOut(boolean inRange, @Local LevelChunk chunk) {
         if (!inRange) {

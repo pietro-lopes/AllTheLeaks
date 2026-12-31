@@ -18,10 +18,9 @@ import java.lang.invoke.VarHandle;
 import java.util.List;
 import java.util.Map;
 
-@Issue(modId = "faunaengine", versionRange = "[1.4,)", mixins = {"main.SkeletonRendererMixin",
-        "main.accessor.FaunaRenderContextAccessor"}, description = "Clears the last rendered entity of `SkeletonRenderer` and `FaunaRenderer#memoEntity` on client level update, and when an entity leaves the level. "
-        + "Clears `StuckArrowLayer#shown` and the level and particles of `GpuParticles#BATCHES` on client level update",
-        suspects = "net.magister.liberanimalium.render.SkeletonRenderer#context")
+@Issue(modId = "faunaengine", versionRange = "[1.4,)", mixins = { "main.SkeletonRendererMixin",
+        "main.accessor.FaunaRenderContextAccessor" }, description = "Clears the last rendered entity of `SkeletonRenderer` and `FaunaRenderer#memoEntity` on client level update, and when an entity leaves the level. "
+                + "Clears `StuckArrowLayer#shown` and the level and particles of `GpuParticles#BATCHES` on client level update", suspects = "net.magister.liberanimalium.render.SkeletonRenderer#context")
 public class UntrackedIssue001 {
     public static final VarHandle MEMO_ENTITY;
     public static final VarHandle SHOWN;
@@ -54,7 +53,8 @@ public class UntrackedIssue001 {
         SHOWN.set((Arrow) null);
         // The same as what a batch does when the first particle of another level is added
         for (var batch : ((Map<?, ?>) BATCHES.get()).values()) {
-            if (BATCH_LEVEL.get(batch) == event.getLevel()) continue;
+            if (BATCH_LEVEL.get(batch) == event.getLevel())
+                continue;
             ((List<?>) BATCH_PARTICLES.get(batch)).clear();
             BATCH_ANCHOR.set(batch, null);
             BATCH_LEVEL.set(batch, null);
@@ -64,7 +64,8 @@ public class UntrackedIssue001 {
     // An entity also holds the last chunk that its body touched, which can be unloaded while the level stays
     private void clearRenderer(EntityLeaveLevelEvent event) {
         if (event.getLevel().isClientSide()
-                && Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(event.getEntity()) instanceof SkeletonRenderer<?> renderer) {
+                && Minecraft.getInstance().getEntityRenderDispatcher()
+                        .getRenderer(event.getEntity()) instanceof SkeletonRenderer<?> renderer) {
             ((UpdateableLevel<?>) renderer).atl$onClientLevelUpdated(null);
         }
     }

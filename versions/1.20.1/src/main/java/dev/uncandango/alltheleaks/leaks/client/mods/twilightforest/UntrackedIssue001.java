@@ -45,7 +45,9 @@ public class UntrackedIssue001 {
         ReflectionHelper.getMethodFromClass(IRecipeManager.class, "getRecipeCategory",
                 MethodType.methodType(IRecipeCategory.class, RecipeType.class), false);
         ReflectionHelper.getMethodFromClass(HydraModel.class, "setupAnim",
-                MethodType.methodType(void.class, Hydra.class, float.class, float.class, float.class, float.class, float.class), false);
+                MethodType.methodType(void.class, Hydra.class, float.class, float.class, float.class, float.class,
+                        float.class),
+                false);
     }
 
     public UntrackedIssue001() {

@@ -8,8 +8,7 @@ import net.minecraftforge.common.MinecraftForge;
 
 import java.lang.invoke.MethodType;
 
-@Issue(modId = "emi", versionRange = "[1.0.21,)", description = "Clears `EmiHistory` when client player cloned or logout",
-        suspects = "dev.emi.emi.runtime.EmiHistory#HISTORIES")
+@Issue(modId = "emi", versionRange = "[1.0.21,)", description = "Clears `EmiHistory` when client player cloned or logout", suspects = "dev.emi.emi.runtime.EmiHistory#HISTORIES")
 public class UntrackedIssue001 {
     public UntrackedIssue001() {
         var gameBus = MinecraftForge.EVENT_BUS;
