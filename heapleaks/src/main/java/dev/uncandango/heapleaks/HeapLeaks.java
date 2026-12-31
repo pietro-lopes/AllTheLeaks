@@ -864,8 +864,8 @@ public class HeapLeaks {
         for (var field : List.of("name", "version")) {
             int text = ix(value(status, field));
             var s = text < 0 ? "" : javaString(text).strip();
-            // The default, the modpack did not set it
-            values.add(s.equals("CHANGE_ME") ? "" : s);
+            // The defaults, the modpack did not set it. The name has the longer one on 1.20.1
+            values.add(s.equals("CHANGE_ME") || s.equals("PLEASE_CHANGE_ME") ? "" : s);
         }
         return values.get(0).isEmpty() ? List.of() : values;
     }

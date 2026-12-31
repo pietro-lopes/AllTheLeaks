@@ -7,6 +7,7 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 ### Changed
 - `/atl force_refresh` and `/atl find_leaks` clear what mods only keep for a while and release by themselves, so that it no longer shows up as a leak. For now these are the packets in the network statistics of Connectivity, its own commands start from zero after it
 - The report of `/atl find_leaks` also shows the mod that declares a field, when a class of another mod inherits it
+- When the report of `/atl find_leaks` can't be uploaded, the message links to the website, where the file can be uploaded by hand
 
 ### Fixed
 - Client chunks that are left behind by a teleport or a lower render distance are tracked too, their leaks were never shown
@@ -66,6 +67,7 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Unloaded levels and chunks held by the leaves cache of Dynamic Trees: Tweaks in the threads that generate chunks
 - Old entities held by the GeckoLib render layers of Palladium
 - Players that died or left, held by their items in a corpse or a chest when Origins (Apoli) is installed
+- The report of `/atl find_leaks` showed `PLEASE_CHANGE_ME` as the modpack when the pack did not set its name in Better Compatibility Checker
 
 ## 2.2.0
 

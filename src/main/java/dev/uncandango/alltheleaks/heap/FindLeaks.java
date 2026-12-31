@@ -746,18 +746,13 @@ public final class FindLeaks {
             var key = response.headers().firstValue("Location").orElse("");
             if (response.statusCode() / 100 != 2 || !key.matches("[A-Za-z0-9]{1,64}"))
                 throw new IOException("HTTP " + response.statusCode() + ", key \"" + key + "\"");
-            var link = URI.create(VIEWER + key);
+            var link = VIEWER + key;
             AllTheLeaks.LOGGER.info("Find leaks: uploaded the report to {}", link);
-            //? if <=1.21.1 {
-            /*var click = new ClickEvent(ClickEvent.Action.OPEN_URL, link.toString());
-            *///?} else {
-            var click = new ClickEvent.OpenUrl(link);
-            //?}
-            send(Messages.of("uploaded", Component.literal(link.toString())
-                    .withStyle(style -> style.withClickEvent(click).withColor(ChatFormatting.AQUA).withUnderlined(true))).withStyle(ChatFormatting.GREEN));
+            send(Messages.of("uploaded", webLink(link)).withStyle(ChatFormatting.GREEN));
         } catch (IOException e) {
-            AllTheLeaks.LOGGER.warn("Failed to upload the report", e);
-            send(Messages.of("upload_failed", reportName(report.getParent()), fileLink(report)).withStyle(ChatFormatting.GOLD));
+            AllTheLeaks.LOGGER.warn("Failed to upload the report, it can be uploaded by hand at {}", VIEWER, e);
+            // The website also takes the file, a browser can work where the game can't connect
+            send(Messages.of("upload_failed", reportName(report.getParent()), webLink(VIEWER), fileLink(report)).withStyle(ChatFormatting.GOLD));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -766,6 +761,15 @@ public final class FindLeaks {
     /** Shorter when it is in the folder of the game. The commands also take it like this */
     private static String shown(Path path) {
         return path.startsWith(AllTheLeaks.getGameDir()) ? AllTheLeaks.getGameDir().relativize(path).toString().replace('\\', '/') : path.toString();
+    }
+
+    private static Component webLink(String url) {
+        //? if <=1.21.1 {
+        /*var click = new ClickEvent(ClickEvent.Action.OPEN_URL, url);
+        *///?} else {
+        var click = new ClickEvent.OpenUrl(URI.create(url));
+        //?}
+        return Component.literal(url).withStyle(style -> style.withClickEvent(click).withColor(ChatFormatting.AQUA).withUnderlined(true));
     }
 
     private Component fileLink(Path file) {

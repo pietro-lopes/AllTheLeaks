@@ -7,6 +7,7 @@ Write changes under `[Unreleased]`. The publish workflow raises `mod_version` an
 ### Changed
 - `/atl force_refresh` and `/atl find_leaks` clear what mods only keep for a while and release by themselves, so that it no longer shows up as a leak. For now these are the packets in the network statistics of Connectivity, its own commands start from zero after it
 - The report of `/atl find_leaks` also shows the mod that declares a field, when a class of another mod inherits it
+- When the report of `/atl find_leaks` can't be uploaded, the message links to the website, where the file can be uploaded by hand
 
 ### Fixed
 - Client chunks that are left behind by a teleport or a lower render distance are tracked too, their leaks were never shown

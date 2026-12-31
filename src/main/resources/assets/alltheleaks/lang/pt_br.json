@@ -39,7 +39,7 @@
   "alltheleaks.message.names.start": "Baixando os nomes dos campos do Minecraft, só é necessário uma vez.",
   "alltheleaks.message.names.failed": "Falha ao baixá-los, os campos do Minecraft vão aparecer como f_12345_. Veja o log.",
   "alltheleaks.message.uploaded": "Relatório para compartilhar: %s",
-  "alltheleaks.message.upload_failed": "Não foi possível enviar o relatório, veja o log. Tente de novo com /atl upload_report %s ou compartilhe o arquivo: %s",
+  "alltheleaks.message.upload_failed": "Não foi possível enviar o relatório, veja o log. Tente de novo com /atl upload_report %s, ou envie o arquivo você mesmo em %s: %s",
   "alltheleaks.message.old_dumps": "%s heap dump(s) de execuções anteriores usam %s. Apague-os com /atl prune_dumps",
   "alltheleaks.message.thread_dump": "Thread dump concluído, veja o latest.log",
   "alltheleaks.message.blocks.start": "Colocando %s blocos com block entity...",

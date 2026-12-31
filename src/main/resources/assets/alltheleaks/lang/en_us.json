@@ -39,7 +39,7 @@
   "alltheleaks.message.names.start": "Downloading the names of Minecraft's fields, only needed once.",
   "alltheleaks.message.names.failed": "Failed to download them, fields of Minecraft show up as f_12345_. See the log.",
   "alltheleaks.message.uploaded": "Report to share: %s",
-  "alltheleaks.message.upload_failed": "The report could not be uploaded, see the log. Try again with /atl upload_report %s or share the file: %s",
+  "alltheleaks.message.upload_failed": "The report could not be uploaded, see the log. Try again with /atl upload_report %s, or upload the file yourself at %s: %s",
   "alltheleaks.message.old_dumps": "%s heap dump(s) of earlier runs use %s. Delete them with /atl prune_dumps",
   "alltheleaks.message.thread_dump": "Thread dump done, check latest.log",
   "alltheleaks.message.blocks.start": "Placing %s block entities...",
