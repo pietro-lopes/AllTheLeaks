@@ -54,15 +54,27 @@ repositories {
         }
     }
 
-    maven("https://maven.bawnorton.com/releases")
+    maven("https://maven.bawnorton.com/releases") {
+        content {
+            includeGroup("com.github.bawnorton.mixinsquared")
+        }
+    }
 
     maven("https://maven.blamejared.com/") {
         // location of the maven that hosts JEI files since January 2023
         name = "Jared's maven"
     }
 
-    flatDir {
-        dir("libs")
+    // Only from the folder, or a server that is down fails the build
+    exclusiveContent {
+        forRepository {
+            flatDir {
+                dir("libs")
+            }
+        }
+        filter {
+            includeGroup("blank")
+        }
     }
 }
 

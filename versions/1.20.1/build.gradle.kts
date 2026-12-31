@@ -90,7 +90,11 @@ repositories {
         url = uri("https://maven.blamejared.com/")
     }
 
-    maven { url = uri("https://maven.bawnorton.com/releases") }
+    maven("https://maven.bawnorton.com/releases") {
+        content {
+            includeGroup("com.github.bawnorton.mixinsquared")
+        }
+    }
 
     maven {
         url = uri("https://maven.shedaniel.me/")
@@ -105,8 +109,17 @@ repositories {
         url = uri("https://packages.jetbrains.team/maven/p/ij/intellij-dependencies")
     }
 
-    flatDir {
-        dir("libs")
+    // Only from the folder, or a server that is down fails the build
+    exclusiveContent {
+        forRepository {
+            flatDir {
+                dir("libs")
+            }
+        }
+        filter {
+            includeGroup("blank")
+            includeModule("com.eliotlash.mclib", "mclib")
+        }
     }
 }
 

@@ -77,7 +77,11 @@ repositories {
         url = uri("https://code.redspace.io/releases")
     }
 
-    maven { url = uri("https://maven.bawnorton.com/releases") }
+    maven("https://maven.bawnorton.com/releases") {
+        content {
+            includeGroup("com.github.bawnorton.mixinsquared")
+        }
+    }
 
     maven {
         // location of the maven that hosts JEI files since January 2023
@@ -90,8 +94,16 @@ repositories {
         url = uri("https://modmaven.dev")
     }
 
-    flatDir {
-        dir("libs")
+    // Only from the folder, or a server that is down fails the build
+    exclusiveContent {
+        forRepository {
+            flatDir {
+                dir("libs")
+            }
+        }
+        filter {
+            includeGroup("blank")
+        }
     }
 }
 // credits to https://github.com/AppliedEnergistics/Applied-Energistics-2/blob/240d08f81c4ffd49a46ba9c0b505fbd22c1bed42/build.gradle#L305
