@@ -154,6 +154,7 @@
     "main.ForgeEventHandlerMixin",
     "main.ForgeServerSparkPluginMixin",
     "main.GeckoLibNetworkMixin",
+    "main.IdleGateServerStateMixin",
     "main.IngredientItemValueMixin",
     "main.IngredientKJSMixin",
     "main.IngredientLockMixin",

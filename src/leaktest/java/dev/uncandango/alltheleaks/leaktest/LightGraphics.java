@@ -47,6 +47,10 @@ final class LightGraphics {
 
     /** OptionInstance#set tells the renderer, which does not exist yet when the mods are loaded */
     private static <T> void set(OptionInstance<T> option, T value) {
+        //? if forge {
+        /*net.minecraftforge.fml.util.ObfuscationReflectionHelper.setPrivateValue(OptionInstance.class, option, value,
+                "f_231481_"); // value
+        *///?} else {
         try {
             var field = OptionInstance.class.getDeclaredField("value");
             field.setAccessible(true);
@@ -54,6 +58,7 @@ final class LightGraphics {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
+        //?}
     }
 
     private static void restore() {

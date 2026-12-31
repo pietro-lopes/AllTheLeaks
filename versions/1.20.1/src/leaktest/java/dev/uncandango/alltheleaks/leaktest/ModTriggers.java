@@ -1,5 +1,6 @@
 package dev.uncandango.alltheleaks.leaktest;
 
+import com.google.gson.JsonObject;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -10,11 +11,13 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.PacketListener;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -39,6 +42,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -157,6 +161,53 @@ final class ModTriggers {
                     }
                 };
                 MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LevelEvent.Unload.class, listener);
+            };
+            // A notification of a quest
+            case "questlog" -> () -> {
+                var json = new JsonObject();
+                json.addProperty("title", "Test");
+                json.addProperty("description", "Test");
+                var manager = Class.forName("org.infernalstudios.questlog.QuestlogClient").getMethod("getLocal")
+                        .invoke(null);
+                var quest = Class.forName("org.infernalstudios.questlog.core.quests.Quest")
+                        .getMethod("create", JsonObject.class, ResourceLocation.class, manager.getClass())
+                        .invoke(null, json, new ResourceLocation("atltest", "quest"), manager);
+                Class.forName("org.infernalstudios.questlog.QuestlogClientEvents")
+                        .getField("mostRecentNotificationQuest").set(null, quest);
+            };
+            // The same call as when a recipe with a mob is shown
+            case "hexcasting" -> () -> {
+                var getEntity = Class.forName(
+                        "at.petrak.hexcasting.common.recipe.ingredient.brainsweep.BrainsweepeeIngredient")
+                        .getDeclaredMethod("getCachedExampleEntity", EntityType.class, Level.class);
+                getEntity.setAccessible(true);
+                getEntity.invoke(null, EntityType.ALLAY, Minecraft.getInstance().level);
+            };
+            // More particles than the limit, which is lowered for it
+            case "smart_particles" -> () -> {
+                var config = Class.forName("sp.SPConfig");
+                config.getField("particleLimit").setInt(config.getField("instance").get(null), 50);
+                var minecraft = Minecraft.getInstance();
+                for (var i = 0; i < 200; i++)
+                    minecraft.particleEngine.createParticle(ParticleTypes.FLAME, minecraft.player.getX() + i % 10,
+                            minecraft.player.getEyeY(), minecraft.player.getZ() + 5, 0, 0, 0);
+            };
+            // The same call as when the client sends its state with the statistics of WATUT
+            case "bandwidthoptimizer" -> () -> {
+                var type = Class.forName("com.PinkCats.bandwidthoptimizer.gate.IdleGateStatePayload");
+                var state = type.getMethod("active").invoke(null);
+                var accept = Class.forName("com.PinkCats.bandwidthoptimizer.gate.IdleGateServerState")
+                        .getMethod("accept", ServerPlayer.class, type);
+                var acceptStats = Class
+                        .forName("com.PinkCats.bandwidthoptimizer.integration.watut.ServerWatutClientStats")
+                        .getMethod("accept", Object.class, int.class, long.class, long.class, long.class);
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                server.execute(() -> guarded(modId, () -> {
+                    for (var player : server.getPlayerList().getPlayers()) {
+                        accept.invoke(null, player, state);
+                        acceptStats.invoke(null, player, 1, 1L, 1L, 1L);
+                    }
+                }));
             };
             // The next player that dies has no drops, as with some grave mods
             case "corpse" -> () -> {
@@ -338,6 +389,48 @@ final class ModTriggers {
                 logHeld("eclipticseasons", () -> "levels " + identities(((Map<?, ?>) Class.forName(
                         "com.teamtea.eclipticseasons.common.core.map.MapChecker").getField("REGION_LIST_COLLECTOR")
                         .get(null)).keySet()));
+                logHeld("questlog", () -> {
+                    var manager = field(Class.forName("org.infernalstudios.questlog.QuestlogClient"),
+                            "QUEST_MANAGER_INSTANCE").get(null);
+                    return "player " + identity(manager == null ? null : get(manager, "player")) + ", current "
+                            + identity(Minecraft.getInstance().player);
+                });
+                logHeld("hexcasting", () -> {
+                    var entities = (Map<?, ?>) field(Class.forName(
+                            "at.petrak.hexcasting.common.recipe.ingredient.brainsweep.BrainsweepeeIngredient"),
+                            "cachedExampleEntity").get(null);
+                    return "levels " + identities(
+                            entities.values().stream().map(entity -> ((Entity) entity).level()).distinct().toList())
+                            + ", current " + identity(Minecraft.getInstance().level);
+                });
+                logHeld("smart_particles", () -> {
+                    var particles = (Object[]) get(Minecraft.getInstance().particleEngine, "spHeapParticles");
+                    var levels = new HashSet<String>();
+                    if (particles != null) {
+                        for (var particle : particles) {
+                            if (particle != null)
+                                levels.add(identity(get(particle, "level")));
+                        }
+                    }
+                    return "levels " + levels + ", current " + identity(Minecraft.getInstance().level);
+                });
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                if (server != null) {
+                    var players = server.getPlayerList().getPlayers();
+                    logHeld("irons_restrictions", () -> {
+                        var getData = Class.forName("com.relimer.ironsrestrictions.network.RarityData")
+                                .getMethod("getPlayerRarityData", LivingEntity.class);
+                        var held = new StringBuilder("players");
+                        for (var player : players) {
+                            var data = get(getData.invoke(null, player), "syncedRarityData");
+                            held.append(' ').append(identity(data == null ? null : get(data, "livingEntity")));
+                        }
+                        return held + ", current " + identities(players);
+                    });
+                    logHeld("bandwidthoptimizer", () -> "players " + identities(((Map<?, ?>) field(
+                            Class.forName("com.PinkCats.bandwidthoptimizer.integration.watut.ServerWatutClientStats"),
+                            "CLIENTS").get(null)).keySet()) + ", current " + identities(players));
+                }
                 logHeld("sanitydim", () -> "players " + identities(((Map<?, ?>) Class.forName(
                         "croissantnova.sanitydim.entity.InnerEntitySpawner").getField("PLAYER_TO_SPAWN_TIMEOUT")
                         .get(null)).keySet()));

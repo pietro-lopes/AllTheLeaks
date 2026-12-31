@@ -43,6 +43,11 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Old client levels and block entities held by the chunk update tasks of Enhanced Block Entities
 - Item stacks held by the tooltip cache of Legendary Tooltips, and through Apoli the old players with them
 - Old levels held by Ecliptic Seasons when something asks for the season while the world closes
+- Old client players held by the quests of Questlog after a respawn or a change of dimension
+- Old client levels held by the example entities of Hex Casting recipes
+- Old client levels held by the particle list of Smart Particles
+- Players that died, held by the rarity data of Iron's Restrictions
+- Players that died, held by Bandwidth Optimizer
 - The player who runs `/atl find_leaks` is no longer held until the search ends
 
 ## 2.2.0

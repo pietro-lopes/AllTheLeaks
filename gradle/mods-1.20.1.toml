@@ -18,6 +18,7 @@ ars-elemental = { module = "curse.maven:ars-elemental-561470", version = "639088
 ars-nouveau = { module = "curse.maven:ars-nouveau-401955", version = "4631012" } # ars_nouveau-1.20.1-4.0.0.jar
 athena = { module = "curse.maven:athena-841890", version = "4621937" } # athena-forge-1.20.1-3.0.0.jar
 badpackets = { module = "curse.maven:badpackets-615134", version = "4438956" } # badpackets-forge-0.4.1.jar
+bandwidth-optimizer = { module = "curse.maven:bandwidthoptimizer-1507336", version = "10707488" } # BandwidthOptimizer-5.11.37.190-forge-1.20.1.jar
 beans-backpacks = { module = "curse.maven:beans-backpacks-946775", version = "5368249" } # BeansBackpacks-forge-1.20.1-2.0.jar
 betterf3 = { module = "curse.maven:betterf3-401648", version = "4641169" } # BetterF3-7.0.1-Forge-1.20.1.jar
 blockui = { module = "curse.maven:blockui-522992", version = "5658253" } # blockui-1.20.1-1.0.186-beta.jar
@@ -67,6 +68,7 @@ ftb-library = { module = "curse.maven:ftb-library-forge-404465", version = "5364
 fauna-engine = { module = "curse.maven:fauna-engine-1766276", version = "10638684" } # faunaengine-1.4-1.20.1-forge.jar
 geckolib = { module = "software.bernie.geckolib:geckolib-forge-1.20.1", version = "4.4.8" }
 gtceu = { module = "curse.maven:gregtechceu-modern-890405", version = "5253480" }
+hex-casting = { module = "curse.maven:hexcasting-569849", version = "8744394" } # hexcasting-forge-1.20.1-0.11.4.jar
 i-wanna-skate = { module = "curse.maven:i-wanna-skate-695018", version = "4576733" }
 ice-and-fire = { module = "curse.maven:ice-and-fire-dragons-264231", version = "5633453" } # iceandfire-2.1.13-1.20.1-beta-5.jar
 iceberg = { module = "curse.maven:iceberg-520110", version = "4627133" } # Iceberg-1.20.1-forge-1.1.25.jar
@@ -74,6 +76,7 @@ immersive-engineering = { module = "curse.maven:immersive-engineering-231951", v
 immersive-screens = { module = "curse.maven:immersive-screens-animated-halloween-hologram-gui-1724311", version = "9968099" } # immersivescreens-forge-mc1.20.1-0.5.4.jar
 immersive-vehicles = { module = "curse.maven:minecraft-transport-simulator-286703", version = "7926604" }
 integrated-tunnels = { module = "curse.maven:integrated-tunnels-251389", version = "6829060" }
+irons-restrictions = { module = "curse.maven:irons-spells-n-spellbooks-restrictions-1330168", version = "8448227" } # irons_restrictions-1.20.1-1.4.0.jar
 irons-spellbooks = { module = "curse.maven:irons-spells-n-spellbooks-855414", version = "5616394" } # irons_spellbooks-1.20.1-3.4.0.jar
 jade = { module = "curse.maven:jade-324717", version = "10373603" } # Jade-1.20.1-Forge-11.13.4.jar
 jei = { module = "mezz.jei:jei-1.20.1-forge", version = "15.8.2.24" } # jei-1.20.1-forge-15.8.2.24.jar
@@ -110,6 +113,7 @@ prefab = { module = "curse.maven:prefab-246550", version = "9512023" } # prefab-
 presence-footsteps = { module = "curse.maven:presence-footsteps-forge-433068", version = "10713633" } # PresenceFootstepsForge-1.20.1-1.10.1.jar
 productivebees = { module = "curse.maven:productivebees-377897", version = "5566102" }
 project-red-expansion = { module = "curse.maven:project-red-expansion-229048", version = "6868144" } # ProjectRed-1.20.1-4.21.0-expansion.jar
+questlog = { module = "curse.maven:questlog-1202066", version = "10182173" } # questlog-forge-1.20.1-3.6.0.jar
 radiant-gear = { module = "curse.maven:radiant-gear-602199", version = "6029352" } # radiantgear-forge-2.2.0+1.20.1.jar
 railcraft-reborn = { module = "curse.maven:railcraft-reborn-901491", version = "5491848" } # railcraft-reborn-1.20.1-1.1.2.jar
 sanity = { module = "curse.maven:sanity-descent-into-madness-876448", version = "4625236" } # sanitydim-mc1.20-1.1.0.jar
@@ -258,6 +262,10 @@ compile = [
     "xaeros-world-map",
     "accessories",
     "accessories-cc-layer",
+    "bandwidth-optimizer",
+    "hex-casting",
+    "irons-restrictions",
+    "questlog",
     "crawl-on-demand",
     "ecliptic-seasons",
     "enhanced-block-entities",
