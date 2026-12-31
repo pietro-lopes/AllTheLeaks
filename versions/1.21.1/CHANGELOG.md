@@ -17,7 +17,9 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Old servers held by the chunk that BetterF3 shows
 - Old client levels held by the contraptions of Create 6.0.10, before only the versions up to 6.0.9 were fixed ([Create #9858](https://github.com/Creators-of-Create/Create/issues/9858))
 - Old client levels held by Waves 1.6, before only 1.6.1 was fixed
-- The fixes of Iron's Spells 'n Spellbooks are not used with 4.0.0 and newer, which changed the code that they are for
+- Players that died or left the server, held by the augmenter of Oritech ([Oritech #895](https://github.com/Rearth/Oritech/issues/895))
+- Players that left the world, held by the immolate effect of Iron's Spells 'n Spellbooks ([#1325](https://github.com/iron431/irons-spells-n-spellbooks/issues/1325))
+- The other fixes of Iron's Spells 'n Spellbooks are not used with 4.0.0 and newer, which changed the code that they are for
 
 ## 2.1.0
 

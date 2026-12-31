@@ -7,6 +7,9 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -19,14 +22,17 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -42,6 +48,8 @@ final class ModTriggers {
             new GameProfile(UUIDUtil.createOfflinePlayerUUID(BOT), BOT), false);
 
     private static final Consumer<RenderPlayerEvent.Post> RENDER_LISTENER = ModTriggers::onRenderPlayer;
+    private static final Consumer<ClientTickEvent.Post> OVERLAY_LISTENER = ModTriggers::logOverlayMessage;
+    private static Component overlayMessage;
     private static boolean botRendered;
 
     private ModTriggers() {
@@ -54,11 +62,25 @@ final class ModTriggers {
         }
     }
 
+    /** What is shown above the hotbar, such as why something can't be used. It is not in the log of the game */
+    private static void logOverlayMessage(ClientTickEvent.Post event) {
+        try {
+            var message = (Component) get(Minecraft.getInstance().gui, "overlayMessageString");
+            if (message != null && message != overlayMessage)
+                LeakTest.log("OVERLAY " + message.getString());
+            overlayMessage = message;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** A player without a client, the same as in game tests. The client sees it as any other remote player */
     static void botJoin() {
         botRendered = false;
         NeoForge.EVENT_BUS.unregister(RENDER_LISTENER);
         NeoForge.EVENT_BUS.addListener(RENDER_LISTENER);
+        NeoForge.EVENT_BUS.unregister(OVERLAY_LISTENER);
+        NeoForge.EVENT_BUS.addListener(OVERLAY_LISTENER);
         var server = Minecraft.getInstance().getSingleplayerServer();
         server.execute(() -> {
             var host = server.getPlayerList().getPlayers().getFirst();
@@ -186,6 +208,29 @@ final class ModTriggers {
                     if (mapping.getName().equals("gui.xaero_open_map"))
                         KeyMapping.click(mapping.getKey());
                 }
+            };
+            // Assembles the augmenter close to the player with a click. Without one, the portal of its augment, which the
+            // player walks into
+            case "oritech" -> () -> {
+                var minecraft = Minecraft.getInstance();
+                var augmenter = BuiltInRegistries.BLOCK.get(ResourceLocation.parse("oritech:augment_application_block"));
+                for (var pos : BlockPos.withinManhattan(minecraft.player.blockPosition(), 4, 1, 4)) {
+                    if (minecraft.level.getBlockState(pos).is(augmenter)) {
+                        minecraft.gameMode.useItemOn(minecraft.player, InteractionHand.MAIN_HAND,
+                                new BlockHitResult(pos.getCenter(), Direction.SOUTH, pos.immutable(), false));
+                        return;
+                    }
+                }
+                var type = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse("oritech:portal_entity"));
+                var target = Class.forName("rearth.oritech.util.PortalEntity").getField("target");
+                var server = minecraft.getSingleplayerServer();
+                server.execute(() -> guarded(modId, () -> {
+                    var host = server.getPlayerList().getPlayers().getFirst();
+                    var portal = type.create(host.serverLevel());
+                    target.set(portal, GlobalPos.of(host.serverLevel().dimension(), host.blockPosition()));
+                    portal.setPos(host.position());
+                    host.serverLevel().addFreshEntity(portal);
+                }));
             };
             default -> throw new IllegalArgumentException("no trigger for " + modId);
         });
