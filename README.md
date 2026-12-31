@@ -44,6 +44,8 @@ To find out what is still leaking, use these commands in game:
   Yes. There are some fixes that are common for server and clients.<br>
 - *I am using this mod, but I am still having instability over time!*<br>
   Use `/atl find_leaks` after playing for a while, and [open an issue](https://github.com/pietro-lopes/AllTheLeaks/issues) with the link of the report.
+- *Will you fix every mod?*<br>
+  No, a few are left to their own developers. See [Mods that won't get a fix](WONT_FIX.md).
 
 ## 🤝 Contributing
 
