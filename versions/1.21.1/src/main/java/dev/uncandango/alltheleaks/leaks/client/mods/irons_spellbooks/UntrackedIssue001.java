@@ -20,7 +20,7 @@ import java.lang.invoke.VarHandle;
 import java.util.Optional;
 import java.util.function.BiFunction;
 
-@Issue(modId = "irons_spellbooks", versionRange = "[1.21.1-3.15.4,1.21.1-4.0.0)", description = "Replaces `IronsAdjustmentModifier#INSTANCE` with an empty one when its player leaves and when the client level changes")
+@Issue(modId = "irons_spellbooks", versionRange = "[1.21.1-3.15.4,1.21.1-4.0.0)", description = "Replaces `IronsAdjustmentModifier#INSTANCE` with an empty one when its player leaves and when the client level changes. It holds them with `IronsAdjustmentModifier#transformFunction`, `AbstractModifier#anim` and `AbstractModifier#host`")
 public class UntrackedIssue001 {
     public static final VarHandle INSTANCE;
     public static final VarHandle HOST;
