@@ -22,8 +22,11 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Discord Chat Mod
 - EMF Compat Core
 - Fairy Lights
+- Gadgets & Gizmos
 - Item Interactions
+- Knight Lib
 - Neruina
+- Olympus!
 - Radical Cobblemon Trainers
 - Reliable EMI
 - Simple Voice Chat
