@@ -114,8 +114,10 @@ moonlight = { module = "curse.maven:selene-499980", version = "5938277" } # moon
 mouse-tweaks = { module = "curse.maven:mouse-tweaks-60089", version = "5338457" } # MouseTweaks-forge-mc1.20.1-2.25.1.jar
 mowzies-mobs = { module = "curse.maven:mowzies-mobs-250498", version = "5399941" }
 munch = { module = "curse.maven:munch-1729883", version = "10299084" } # munch-forge-1.0.6-mc1.20.1.jar
+mystical-agriculture = { module = "curse.maven:mystical-agriculture-246640", version = "8034376" } # MysticalAgriculture-1.20.1-7.0.24.jar
 mythicbotany = { module = "curse.maven:mythicbotany-400058", version = "5101899" } # MythicBotany-1.20.1-4.0.3.jar
 nei-features-for-jei = { module = "curse.maven:nei-features-for-jei-1759425", version = "10162112" } # neiaddon-forge-1.20.1-1.4.1.jar
+neo-eco-ae-extension = { module = "curse.maven:neo-eco-ae-extension-1460639", version = "10617545" } # neoecoae-20.5.13.jar
 neruina = { module = "curse.maven:neruina-851046", version = "7596359" } # neruina-3.2.0+1.20.1-forge.jar
 nuclearcraft = { module = "curse.maven:nuclearcraft-neoteric-840010", version = "4947601" } # NuclearCraft-1.20.1-1.0.0-beta.1.jar
 nukateams-gun-lib = { module = "curse.maven:nukateams-gun-lib-998474", version = "8371299" } # ntgl-1.20.1-3.1.2.jar
@@ -153,6 +155,7 @@ sophisticated-storage-in-motion = { module = "curse.maven:sophisticated-storage-
 sounds = { module = "curse.maven:sound-925889", version = "5940443" } # Sounds-2.2.1+1.20.1+forge.jar
 spark = { module = "curse.maven:spark-361579", version = "4738952" }
 spice-of-life-berry-edition = { module = "curse.maven:spice-of-life-berry-edition-1591480", version = "8543659" } # SOLberry-Forge-1.20.1-0.3.jar
+star-worm-economy = { module = "curse.maven:star-worm-economy-839742", version = "7431532" } # sweconm-1.20.1-1.2.0.jar
 stargate-journey = { module = "curse.maven:sgjourney-689083", version = "6390662" }
 structure-gel-api = { module = "curse.maven:structure-gel-api-378802", version = "5278429" } # structure_gel-1.20.1-2.16.2.jar
 structurify = { module = "curse.maven:structurify-1087551", version = "8547261" } # structurify-forge-2.0.30+mc1.20.1.jar
@@ -169,6 +172,7 @@ unlit-campfire = { module = "curse.maven:unlit-campfire-417553", version = "6632
 utilitix = { module = "curse.maven:utilitix-463703", version = "9750698" } # UtilitiX-1.20.1-0.8.29.jar
 voxy-server-side = { module = "curse.maven:voxy-server-side-forge-neoforge-1591852", version = "10302998" } # vss-0.3.8-forge-1.20.1.jar
 what-are-they-up-to = { module = "curse.maven:what-are-they-up-to-945479", version = "6315241" }
+woot-revived = { module = "curse.maven:woot-revived-1337238", version = "9059590" } # woot-revived-20.1.1.11.jar
 xaeros-minimap = { module = "curse.maven:xaeros-minimap-263420", version = "7412178" } # xaerominimap-forge-1.20.1-25.3.5.jar
 xaeros-world-map = { module = "curse.maven:xaeros-world-map-317780", version = "9067273" } # xaeroworldmap-forge-1.20.1-1.47.0.jar
 zeta = { module = "curse.maven:zeta-968868", version = "5418213" } # Zeta-1.0-19.jar
@@ -344,4 +348,8 @@ compile = [
     "structurify",
     "unlit-campfire",
     "zombie-horse-spawn",
+    "mystical-agriculture",
+    "neo-eco-ae-extension",
+    "star-worm-economy",
+    "woot-revived",
 ]

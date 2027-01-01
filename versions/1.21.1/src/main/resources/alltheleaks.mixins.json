@@ -5,6 +5,8 @@
 	"compatibilityLevel": "JAVA_21",
 	"minVersion": "0.8",
 	"client": [
+    "accessor.BankAccessor",
+    "main.GuideCacheLivingEntitiesMixin",
 		"main.AerialInterfaceBlockEntityMixin",
 		"main.AmethystGolemRendererMixin",
 		"main.AmountIngredientMixin",

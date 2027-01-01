@@ -2,6 +2,7 @@ package dev.uncandango.alltheleaks.leaktest;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.client.KeyMapping;
@@ -10,6 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -30,6 +32,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -341,6 +344,64 @@ final class ModTriggers {
                             Minecraft.getInstance());
                 }
             };
+            // A chestplate with an augment, and how many players of the client have one in the cache
+            case "mysticalagriculture" -> () -> {
+                var registry = Class.forName("com.blakebr0.mysticalagriculture.registry.AugmentRegistry");
+                var augment = registry.getMethod("getAugmentById", ResourceLocation.class).invoke(
+                        registry.getMethod("getInstance").invoke(null),
+                        new ResourceLocation("mysticalagriculture:health_boost_i"));
+                var chestplate = new ItemStack(ForgeRegistries.ITEMS
+                        .getValue(new ResourceLocation("mysticalagriculture:inferium_chestplate")));
+                Class.forName("com.blakebr0.mysticalagriculture.api.util.AugmentUtils").getMethod("addAugment",
+                        ItemStack.class, Class.forName("com.blakebr0.mysticalagriculture.api.tinkering.Augment"),
+                        int.class).invoke(null, chestplate, augment, 0);
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                server.execute(() -> server.getPlayerList().getPlayers().forEach(player -> player.setItemSlot(
+                        EquipmentSlot.CHEST, chestplate.copy())));
+                var cache = (Map<?, ?>) get(field(Class.forName(
+                        "com.blakebr0.mysticalagriculture.handler.AugmentHandler"), "ABILITY_CACHE").get(null),
+                        "cache");
+                LeakTest.log("augments " + cache.values().stream().map(players -> ((Map<?, ?>) players).keySet())
+                        .toList());
+            };
+            // What the guide reads
+            case "woot_revived" -> () -> {
+                var entities = (Map<?, ?>) Class.forName("wootrevived.woot.events.client.GuideCacheLivingEntities")
+                        .getMethod("getLivingEntities").invoke(null);
+                LeakTest.log(
+                        "guide has " + entities.size() + " mobs, of this level " + entities.values().stream().filter(
+                                entity -> ((Entity) entity).level() == Minecraft.getInstance().level).count());
+            };
+            // The bank of the client, which has to keep its accounts
+            case "sweconm" -> () -> {
+                var economy = Class.forName("com.alaharranhonor.sweconm.client.economy.ClientEconomy").getMethod("get")
+                        .invoke(null);
+                var bank = getter(economy, "getBank");
+                LeakTest.log("bank " + System.identityHashCode(bank) + " of this level: " + (get(bank,
+                        "level") == Minecraft.getInstance().level) + ", account " + System.identityHashCode(
+                                getter(economy, "getAccount")));
+            };
+            // Another player next to ours, or removes it again. Only on the client, where the mods see it like any
+            // other
+            case "remote_player" -> () -> {
+                var minecraft = Minecraft.getInstance();
+                var others = minecraft.level.players().stream().filter(RemotePlayer.class::isInstance).toList();
+                if (others.isEmpty()) {
+                    var other = new RemotePlayer(minecraft.level, new GameProfile(new UUID(0, 7), "AtlOther"));
+                    other.setPos(minecraft.player.getX(), minecraft.player.getY(), minecraft.player.getZ() + 3);
+                    other.setItemSlot(EquipmentSlot.CHEST, minecraft.player.getItemBySlot(EquipmentSlot.CHEST).copy());
+                    other.setId(-7000);
+                    minecraft.level.addPlayer(other.getId(), other);
+                } else {
+                    others.forEach(other -> minecraft.level.removeEntity(other.getId(),
+                            Entity.RemovalReason.DISCARDED));
+                }
+                LeakTest.log("other players were " + others.size());
+            };
+            // The armor of every player that the client has seen
+            case "pneumaticcraft" -> () -> LeakTest.log("armor of " + ((Map<?, ?>) get(field(Class.forName(
+                    "me.desht.pneumaticcraft.common.pneumatic_armor.CommonArmorHandler"), "clientHandler").get(null),
+                    "playerHandlers")).keySet());
             // Shows or hides the minimap like its key, it keeps the level of the last time that it was drawn
             case "xaerominimap" -> () -> {
                 var toggle = Class.forName("xaero.hud.minimap.controls.key.function.ToggleMapFunction");
@@ -1031,7 +1092,8 @@ final class ModTriggers {
             case "palladium_geckolib" -> "palladium";
             default -> modId;
         };
-        if (!modId.equals("held") && !modId.equals("resources") && !ModList.get().isLoaded(required))
+        if (!modId.equals("held") && !modId.equals("resources") && !modId.equals("remote_player")
+                && !ModList.get().isLoaded(required))
             return;
         try {
             trigger.run();

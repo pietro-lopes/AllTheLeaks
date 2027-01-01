@@ -32,6 +32,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Knight Lib
 - Konfig, after dying
 - MineColonies, when its citizens looked for a path
+- Mystical Agriculture, when wearing armor with augments
 - Neruina
 - NukaTeam's Gun Lib
 - Olympus!
@@ -44,10 +45,12 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Skeleton Horse Spawn
 - Sophisticated Storage in Motion
 - Spice of Life: Berry Edition
+- Star Worm Economy
 - Structurify
 - Synaxis, together with Supplementaries
 - TaCZ Mechanics, which kept every sound that was played
 - Unlit Campfire
+- Woot Revived
 - Xaero's Minimap
 - Xaero's World Map
 - Zombie Horse Spawn

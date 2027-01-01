@@ -6,6 +6,9 @@
   "plugin": "dev.uncandango.alltheleaks.mixin.core.plugin.ATLMixinPlugin",
   "refmap": "alltheleaks.refmap.json",
   "client": [
+    "accessor.BankAccessor",
+    "main.GuideCacheLivingEntitiesMixin",
+    "main.NeoEcoAEModularUIMixin",
     "accessor.AreaRenderManagerAccessor",
     "accessor.ArmorMainScreenAccessor",
     "accessor.BaseScreenAccessor",

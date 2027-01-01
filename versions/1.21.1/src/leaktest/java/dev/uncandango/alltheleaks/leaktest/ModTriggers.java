@@ -374,6 +374,45 @@ final class ModTriggers {
                             Minecraft.getInstance());
                 }
             };
+            // A chestplate with an augment, and how many players of the client have one in the cache
+            case "mysticalagriculture" -> () -> {
+                var registry = Class.forName("com.blakebr0.mysticalagriculture.registry.AugmentRegistry");
+                var augment = registry.getMethod("getAugmentById", ResourceLocation.class).invoke(
+                        registry.getMethod("getInstance").invoke(null),
+                        ResourceLocation.parse("mysticalagriculture:health_boost_i"));
+                var chestplate = new ItemStack(
+                        BuiltInRegistries.ITEM.get(ResourceLocation.parse("mysticalagriculture:inferium_chestplate")));
+                Class.forName("com.blakebr0.mysticalagriculture.api.util.AugmentUtils").getMethod("addAugment",
+                        ItemStack.class, Class.forName("com.blakebr0.mysticalagriculture.api.tinkering.Augment"),
+                        int.class).invoke(null, chestplate, augment, 0);
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                server.execute(() -> server.getPlayerList().getPlayers().forEach(player -> player.setItemSlot(
+                        EquipmentSlot.CHEST, chestplate.copy())));
+                var abilities = Class.forName("com.blakebr0.mysticalagriculture.handler.AugmentHandler")
+                        .getDeclaredField(
+                                "ABILITY_CACHE");
+                abilities.setAccessible(true);
+                var cache = (Map<?, ?>) get(abilities.get(null), "cache");
+                LeakTest.log("augments " + cache.values().stream().map(players -> ((Map<?, ?>) players).keySet())
+                        .toList());
+            };
+            // What the guide reads
+            case "woot_revived" -> () -> {
+                var entities = (Map<?, ?>) Class.forName("wootrevived.woot.events.client.GuideCacheLivingEntities")
+                        .getMethod("getLivingEntities").invoke(null);
+                LeakTest.log(
+                        "guide has " + entities.size() + " mobs, of this level " + entities.values().stream().filter(
+                                entity -> ((Entity) entity).level() == Minecraft.getInstance().level).count());
+            };
+            // The bank of the client, which has to keep its accounts
+            case "sweconm" -> () -> {
+                var economy = Class.forName("com.alaharranhonor.sweconm.client.economy.ClientEconomy").getMethod("get")
+                        .invoke(null);
+                var bank = getter(economy, "getBank");
+                LeakTest.log("bank " + System.identityHashCode(bank) + " of this level: " + (get(bank,
+                        "level") == Minecraft.getInstance().level) + ", account " + System.identityHashCode(
+                                getter(economy, "getAccount")));
+            };
             // Shows or hides the minimap like its key, it keeps the level of the last time that it was drawn
             case "xaerominimap" -> () -> {
                 var toggle = Class.forName("xaero.hud.minimap.controls.key.function.ToggleMapFunction");
@@ -593,6 +632,10 @@ final class ModTriggers {
         var field = Class.forName(className).getDeclaredField(name);
         field.setAccessible(true);
         return field;
+    }
+
+    private static Object getter(Object object, String name) throws ReflectiveOperationException {
+        return object.getClass().getMethod(name).invoke(object);
     }
 
     private static Object get(Object object, String name) throws ReflectiveOperationException {

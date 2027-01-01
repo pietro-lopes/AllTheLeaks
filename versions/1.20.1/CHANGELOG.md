@@ -30,8 +30,11 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - MineColonies, when its citizens looked for a path
 - Minecraft Comes Alive Reborn
 - Mutant Monsters
+- Mystical Agriculture, when wearing armor with augments
+- Neo ECO AE Extension, after looking at its multiblocks in JEI
 - Neruina
 - NukaTeam's Gun Lib
+- PneumaticCraft: Repressurized, after other players were near you
 - Puzzles Lib
 - Questlog
 - Reliable EMI
@@ -40,8 +43,10 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Skeleton Horse Spawn
 - Sophisticated Storage in Motion
 - Spice of Life: Berry Edition
+- Star Worm Economy
 - Structurify
 - Unlit Campfire
+- Woot Revived
 - Xaero's Minimap
 - Zombie Horse Spawn
 
