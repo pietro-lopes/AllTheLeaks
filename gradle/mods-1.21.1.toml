@@ -159,6 +159,7 @@ spectrum = { module = "curse.maven:spectrum-556967", version = "10079079" } # sp
 spice-of-life-berry-edition = { module = "curse.maven:spice-of-life-berry-edition-1591480", version = "8555994" } # SpiceOfLifeBerry-NeoForge-1.21.1-0.31.jar
 super-factory-manager = { module = "curse.maven:super-factory-manager-306935", version = "6361523" }
 supplementaries = { module = "curse.maven:supplementaries-412082", version = "6462647" }
+synaxis = { module = "curse.maven:synaxis-1526348", version = "10755364" } # synaxis-1.9.0.jar
 tfmg-community-edition = { module = "curse.maven:tfmg-community-edition-1653026", version = "9482161" } # tfmg-1.21.1-1.3.3a-community.jar
 the-awakening = { module = "curse.maven:the-awakening-1565092", version = "10537162" } # awakened-1.26.3-1.21.1.jar
 the-bumblezone = { module = "curse.maven:the-bumblezone-forge-362479", version = "9947061" } # the_bumblezone-7.20.2-1.21.1-neoforge.jar
@@ -359,4 +360,5 @@ compile = [
     "reliable-emi",
     "item-interactions-mod",
     "replicate-fantasy",
+    "synaxis",
 ]

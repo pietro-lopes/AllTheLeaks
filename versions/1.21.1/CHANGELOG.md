@@ -32,6 +32,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - ReplicateFantasy
 - Simple Voice Chat
 - Spice of Life: Berry Edition
+- Synaxis, together with Supplementaries
 - Xaero's Minimap
 - Xaero's World Map
 
