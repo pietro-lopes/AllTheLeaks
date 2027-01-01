@@ -10,6 +10,7 @@ accessories = { module = "curse.maven:accessories-938917", version = "5848473" }
 accessories-cc-layer = { module = "curse.maven:accessories-cc-layer-1005683", version = "5610040" } # accessories_cclayer-9.0.5-beta.6+1.21.jar
 accessories-compat-layer = { module = "maven.modrinth:accessories-compat-layer", version = "6ocwvkgG" } # accessories_compat_layer-neoforge-0.1.10+1.21.1.jar
 actually-additions = { module = "curse.maven:actually-additions-228404", version = "8281896" } # actuallyadditions-1.3.26+mc1.21.1.jar
+adaptive-performance-tweaks = { module = "curse.maven:adaptive-performance-tweaks-450269", version = "8149208" } # adaptive_performance_tweaks-neoforge-1.21.1-12.2.0.jar
 adaptive-nemesis = { module = "curse.maven:an-adaptive-nemesis-1530829", version = "10639923" } # adaptive_nemesis-1.1.1.jar
 alexs-mobs = { module = "curse.maven:alexs-mobs-1-21-1-port-1415721", version = "7528193" }
 all-the-tweaks = { module = "curse.maven:all-the-tweaks-364120", version = "8100595" }
@@ -331,6 +332,7 @@ compile = [
     "hephaestus-tools",
     "xaeros-minimap",
     "adaptive-nemesis",
+    "adaptive-performance-tweaks",
     "cold-sweat",
     "dimension-stacking",
     "forge-endertech",

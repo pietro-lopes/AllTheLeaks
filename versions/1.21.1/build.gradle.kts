@@ -263,6 +263,7 @@ val instanceMods = listOf(
     // "accessories-cc-layer-1005683", // has its own Curios
     // "accessories-compat-layer-1315611",
     "actually-additions-228404",
+    "adaptive-performance-tweaks-450269",
     "adorned-1036809",
     "advancedae-1084104",
     "alexs-mobs-1-21-1-port-1415721",
