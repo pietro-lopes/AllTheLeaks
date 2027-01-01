@@ -27,11 +27,13 @@ blue-skies = { module = "curse.maven:blue-skies-312918", version = "5010316" }
 blueprint = { module = "curse.maven:blueprint-382216", version = "8827009" } # blueprint-1.20.1-7.1.5.jar
 botania = { module = "curse.maven:botania-225643", version = "6870713" } # Botania-1.20.1-450-FORGE.jar
 cardinal-lib = { module = "curse.maven:cardinal-lib-1657010", version = "8987185" } # Cardinal-Lib- 1.0.1.jar
+chunky = { module = "curse.maven:chunky-pregenerator-forge-485681", version = "4591975" } # Chunky-1.3.92.jar
 citadel = { module = "curse.maven:citadel-331936", version = "6702068" } # citadel-2.6.2-1.20.1.jar
 clientsort = { module = "curse.maven:clientsort-1049891", version = "7120739" }
 codechicken-lib = { module = "curse.maven:codechicken-lib-1-8-242818", version = "10539911" } # CodeChickenLib-1.20.1-4.4.0.538-universal.jar
 cofh-core = { module = "curse.maven:cofh-core-69162", version = "5374122" }
 connectivity = { module = "curse.maven:connectivity-470193", version = "8957366" } # connectivity-1.20.1-7.7.jar
+copycats = { module = "curse.maven:copycats-968398", version = "6605156" } # copycats-3.0.1+mc.1.20.1-forge.jar
 corail-tombstone = { module = "curse.maven:corail-tombstone-243707", version = "4575470" } # tombstone-8.5.0-1.20.jar
 corpse = { module = "curse.maven:corpse-316582", version = "4584202" } # corpse-1.20.1-1.0.3.jar
 crafting-tweaks = { module = "curse.maven:crafting-tweaks-233071", version = "8019501" } # craftingtweaks-forge-1.20.1-18.2.9.jar
@@ -45,6 +47,7 @@ cyclops-core = { module = "curse.maven:cyclops-core-232758", version = "5262063"
 custom-npcs = { module = "curse.maven:customnpcs-unofficial-1052708", version = "8414335" } # CustomNPCs-1.20.1-GBPort-Unofficial-1.20.1.20260711.jar
 dawn-of-the-flood = { module = "curse.maven:dawn-of-the-flood-965825", version = "8963735" } # dotf-0.6.3-R-1.20.1.jar
 difficulty-lock = { module = "curse.maven:difficulty-lock-390886", version = "5146560" } # difficultylock-1.20.1-4.1.jar
+discord-chat-connect = { module = "curse.maven:discord-chat-connect-1198238", version = "6752501" } # discord_chat_mod-forge-1.20.1-2.5.4.jar
 domestication-innovation = { module = "curse.maven:domestication-innovation-591149", version = "4578807" } # domesticationinnovation-1.7.0-1.20.jar
 draconic-evolution = { module = "curse.maven:draconic-evolution-223565", version = "6793843" }
 dynamic-lights = { module = "curse.maven:dynamic-lights-227874", version = "9007871" } # dynamiclights-1.20.1.3.jar
@@ -108,6 +111,7 @@ mowzies-mobs = { module = "curse.maven:mowzies-mobs-250498", version = "5399941"
 munch = { module = "curse.maven:munch-1729883", version = "10299084" } # munch-forge-1.0.6-mc1.20.1.jar
 mythicbotany = { module = "curse.maven:mythicbotany-400058", version = "5101899" } # MythicBotany-1.20.1-4.0.3.jar
 nei-features-for-jei = { module = "curse.maven:nei-features-for-jei-1759425", version = "10162112" } # neiaddon-forge-1.20.1-1.4.1.jar
+neruina = { module = "curse.maven:neruina-851046", version = "7596359" } # neruina-3.2.0+1.20.1-forge.jar
 nuclearcraft = { module = "curse.maven:nuclearcraft-neoteric-840010", version = "4947601" } # NuclearCraft-1.20.1-1.0.0-beta.1.jar
 occultism = { module = "curse.maven:occultism-361026", version = "4586250" } # occultism-1.20.1-1.80.7.jar
 octolib = { module = "curse.maven:octo-lib-916747", version = "6274623" }
@@ -130,13 +134,16 @@ punchy = { module = "curse.maven:punchy-1374153", version = "10142458" } # punch
 questlog = { module = "curse.maven:questlog-1202066", version = "10182173" } # questlog-forge-1.20.1-3.6.0.jar
 radiant-gear = { module = "curse.maven:radiant-gear-602199", version = "6029352" } # radiantgear-forge-2.2.0+1.20.1.jar
 railcraft-reborn = { module = "curse.maven:railcraft-reborn-901491", version = "5491848" } # railcraft-reborn-1.20.1-1.1.2.jar
+reliable-emi = { module = "curse.maven:reliable-emi-1411826", version = "8811686" } # remi-forge-1.20.1-4.6.7.jar
 sanity = { module = "curse.maven:sanity-descent-into-madness-876448", version = "4625236" } # sanitydim-mc1.20-1.1.0.jar
 serene-seasons = { module = "curse.maven:serene-seasons-291874", version = "5790653" } # SereneSeasons-forge-1.20.1-9.1.0.0.jar
 shulkerboxtooltip = { module = "curse.maven:shulkerboxtooltip-315811", version = "4611155" }
+simple-voice-chat = { module = "curse.maven:simple-voice-chat-416089", version = "4584266" } # voicechat-forge-1.20.1-2.4.9.jar
 simply-bows = { module = "curse.maven:simply-bows-1475770", version = "8715251" } # simplybows-forge-neoforge-0.1.4.jar
 sophisticated-core = { module = "curse.maven:sophisticated-core-618298", version = "10109429" } # sophisticatedcore-1.20.1-1.5.44.2519.jar
 sounds = { module = "curse.maven:sound-925889", version = "5940443" } # Sounds-2.2.1+1.20.1+forge.jar
 spark = { module = "curse.maven:spark-361579", version = "4738952" }
+spice-of-life-berry-edition = { module = "curse.maven:spice-of-life-berry-edition-1591480", version = "8543659" } # SOLberry-Forge-1.20.1-0.3.jar
 stargate-journey = { module = "curse.maven:sgjourney-689083", version = "6390662" }
 structure-gel-api = { module = "curse.maven:structure-gel-api-378802", version = "5278429" } # structure_gel-1.20.1-2.16.2.jar
 super-factory-manager = { module = "curse.maven:super-factory-manager-306935", version = "6849465" }
@@ -151,7 +158,7 @@ twilight-forest = { module = "curse.maven:the-twilight-forest-227639", version =
 utilitix = { module = "curse.maven:utilitix-463703", version = "9750698" } # UtilitiX-1.20.1-0.8.29.jar
 voxy-server-side = { module = "curse.maven:voxy-server-side-forge-neoforge-1591852", version = "10302998" } # vss-0.3.8-forge-1.20.1.jar
 what-are-they-up-to = { module = "curse.maven:what-are-they-up-to-945479", version = "6315241" }
-xaeros-minimap = { module = "curse.maven:xaeros-minimap-263420", version = "6778028" }
+xaeros-minimap = { module = "curse.maven:xaeros-minimap-263420", version = "7412178" } # xaerominimap-forge-1.20.1-25.3.5.jar
 xaeros-world-map = { module = "curse.maven:xaeros-world-map-317780", version = "9067273" } # xaeroworldmap-forge-1.20.1-1.47.0.jar
 zeta = { module = "curse.maven:zeta-968868", version = "5418213" } # Zeta-1.0-19.jar
 
@@ -306,4 +313,11 @@ compile = [
     "radiant-gear",
     "lost-cities",
     "tree-harvester",
+    "chunky",
+    "copycats",
+    "discord-chat-connect",
+    "neruina",
+    "reliable-emi",
+    "simple-voice-chat",
+    "spice-of-life-berry-edition",
 ]

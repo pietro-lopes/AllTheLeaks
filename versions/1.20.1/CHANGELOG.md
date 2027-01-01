@@ -8,13 +8,23 @@ publish workflow raises `modVersion` and renames that section to the new version
 ### Changed
 - Leak reports give mod authors more details about some leaks that were hard to trace before
 
+### Fixed
+- After playing singleplayer and then joining a multiplayer server, the whole singleplayer world could stay in memory
+
 ### Memory leaks fixed
 Old worlds, chunks, players or mobs could stay in memory because of these mods, so the game used more of it than it needs:
 
+- Chunky
+- Copycats+
 - Create, when using the Extendo Grip ([Create #10070](https://github.com/Creators-of-Create/Create/issues/10070))
+- Discord Chat Mod
 - Elytra Trims
 - Mutant Monsters
+- Neruina
 - Puzzles Lib
+- Reliable EMI
+- Simple Voice Chat
+- Spice of Life: Berry Edition
 
 ## 2.3.0
 

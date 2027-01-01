@@ -149,6 +149,7 @@
     "main.ChunkDriverMixin",
     "main.ChunkGeneratorHeightCacheMixin",
     "main.ChunkMapMixin",
+    "main.ChunkyForgeMixin",
     "main.CompoundLockMixin",
     "main.CountedIngredientMixin",
     "main.CrashUtilsMixin",

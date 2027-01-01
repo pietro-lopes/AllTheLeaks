@@ -12,7 +12,24 @@ import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 
 // Bundled in the Xaero mods
-@Issue(modId = "xaerolib", versionRange = "*", description = "Clears `ServerConfigManager#server` of every config channel on server stopped")
+@Issue(modId = "xaerolib", versionRange = "*", description = "Clears `ServerConfigManager#server` of every config channel on server stopped", suspects = {
+        "xaero.lib.common.config.server.ServerConfigManager#server", "xaero.common.HudMod#hudConfigs",
+        "xaero.lib.XaeroLib#libConfigChannel", "xaero.map.WorldMap#configChannel",
+        "xaero.lib.client.config.sync.ClientConfigSynchronizer#currentInputChannel",
+        "xaero.lib.common.config.channel.register.ConfigChannelRegistry#channels",
+        "xaero.lib.common.permission.system.ForgePermissionSystem#NODE_MAP",
+        "xaero.hud.minimap.info.InfoDisplays$$Lambda#arg$1", "xaero.hud.minimap.info.BuiltInInfoDisplays#COORDINATES",
+        "xaero.hud.minimap.info.BuiltInInfoDisplays#OVERWORLD_COORDINATES",
+        "xaero.hud.minimap.info.BuiltInInfoDisplays#CHUNK_COORDINATES",
+        "xaero.hud.minimap.info.BuiltInInfoDisplays#ANGLES", "xaero.hud.minimap.info.BuiltInInfoDisplays#DIMENSION",
+        "xaero.hud.minimap.info.BuiltInInfoDisplays#BIOME", "xaero.hud.minimap.info.BuiltInInfoDisplays#WEATHER",
+        "xaero.hud.minimap.info.BuiltInInfoDisplays#LIGHT_LEVEL", "xaero.hud.minimap.info.BuiltInInfoDisplays#TIME",
+        "xaero.hud.minimap.info.BuiltInInfoDisplays#REAL_TIME", "xaero.hud.minimap.info.BuiltInInfoDisplays#HIGHLIGHTS",
+        "xaero.hud.minimap.info.BuiltInInfoDisplays#LIGHT_OVERLAY_INDICATOR",
+        "xaero.hud.minimap.info.BuiltInInfoDisplays#MANUAL_CAVE_MODE_INDICATOR",
+        "xaero.hud.minimap.info.BuiltInInfoDisplays#CUSTOM_SUB_WORLD",
+        "xaero.hud.minimap.radar.category.EntityRadarCategoryManager#rootCategoryConfig",
+        "xaero.lib.common.permission.PermissionRegistry#mods" }, through = "xaero.lib.common.config.server.ServerConfigManager")
 public class UntrackedIssue001 {
     public static final VarHandle REGISTRY;
     public static final MethodHandle GET_CONFIG_MANAGER;

@@ -12,6 +12,7 @@ badpackets = { module = "curse.maven:badpackets-615134", version = "7878544" } #
 better-compatibility-checker = { module = "curse.maven:better-compatibility-checker-551894", version = "7905240" } # better-compatability-checker-neoforge-26.1.2.1.jar
 building-gadgets = { module = "curse.maven:building-gadgets-298187", version = "9964568" } # buildinggadgets2-26.1.2.4.jar
 cb-multipart = { module = "curse.maven:cb-multipart-258426", version = "10542234" } # CBMultipart-26.1.2-3.7.0.174.jar
+chunky = { module = "curse.maven:chunky-pregenerator-forge-485681", version = "7854663" } # Chunky-NeoForge-1.4.58.jar
 codechicken-lib = { module = "curse.maven:codechicken-lib-1-8-242818", version = "10542224" } # CodeChickenLib-26.1.2-4.8.0.541.jar
 collective = { module = "curse.maven:collective-342584", version = "10507208" } # collective-26.1.2-9.7.jar
 connectivity = { module = "curse.maven:connectivity-470193", version = "9008905" } # connectivity-26.1-7.7.jar
@@ -43,6 +44,7 @@ iceandfire-ce = { module = "curse.maven:iceandfire-ce-1040076", version = "10405
 iceberg = { module = "curse.maven:iceberg-520110", version = "8954869" } # Iceberg-26.1.2-neoforge-1.4.1.2.jar
 industrial-foregoing = { module = "curse.maven:industrial-foregoing-266515", version = "10412926" } # industrialforegoing-26.1.2-3.7.5.jar
 inventory-tweaks-refoxed = { module = "curse.maven:inventory-tweaks-refoxed-976858", version = "9833230" } # invtweaks-26.1.2-1.4.0.jar
+item-interactions-mod = { module = "maven.modrinth:item-interactions-mod", version = "Bqfo5woO" } # item_interactions_mod-neoforge-2.2.7+mc26.1.2.jar
 jade = { module = "curse.maven:jade-324717", version = "9156414" } # Jade-mc26.1-NeoForge-26.1.12.jar
 jei = { module = "curse.maven:jei-238222", version = "9751901" } # jei-26.1.2-neoforge-29.54.0.123.jar
 jonns-trophies = { module = "curse.maven:jonns-trophies-510170", version = "9734886" } # trophymanager-26.1.2-3.1.0.jar
@@ -58,6 +60,7 @@ mffs = { module = "curse.maven:mffs-238546", version = "8886302" } # mffs-5.8.39
 modernfix = { module = "curse.maven:modernfix-790626", version = "9467433" } # modernfix-neoforge-5.27.27-mc26.1.2.jar
 moonlight = { module = "curse.maven:selene-499980", version = "10258815" } # moonlight-26.1.2-4.4.5-neoforge.jar
 mouse-tweaks = { module = "curse.maven:mouse-tweaks-60089", version = "7840778" } # MouseTweaks-neoforge-mc26.1-2.31.jar
+neruina = { module = "curse.maven:neruina-851046", version = "8011791" } # neruina-3.3.0+26.1.2-neoforge.jar
 occultism = { module = "curse.maven:occultism-361026", version = "10302953" } # occultism-26.1.2-neoforge-1.268.1.jar
 mutant-monsters = { module = "curse.maven:mutant-monsters-852665", version = "10498282" } # mutantmonsters-v26.1.5-mc26.1.x-neoforge.jar
 neosync = { module = "curse.maven:neosync-1521718", version = "10292419" } # NeoSync-26.1.2-1.7.9.jar
@@ -75,6 +78,7 @@ rhino = { module = "curse.maven:rhino-416294", version = "8463898" } # rhino-210
 security-craft = { module = "curse.maven:security-craft-64760", version = "8336505" } # [26.1.2] SecurityCraft v1.10.2.1.jar
 serene-seasons = { module = "curse.maven:serene-seasons-291874", version = "8351061" } # SereneSeasons-neoforge-26.1.2-26.1.2.0.4.jar
 sg-economy = { module = "curse.maven:sg-economy-api-1446971", version = "8573142" } # sg_economy-26.1.0.jar
+simple-voice-chat = { module = "curse.maven:simple-voice-chat-416089", version = "7872587" } # voicechat-neoforge-2.6.15+26.1.1.jar
 smithing-template-viewer = { module = "curse.maven:smithing-template-viewer-1133580", version = "8405334" } # smithingtemplateviewer-1.1.0.jar
 sophisticated-core = { module = "curse.maven:sophisticated-core-618298", version = "10466899" } # sophisticatedcore-26.1.2-1.5.53.2545.jar
 sophisticated-inventory-interactions = { module = "curse.maven:sophisticated-inventory-interactions-1491239", version = "10093723" } # sophisticatedinventoryinteractions-26.1.2-0.1.21.242.jar
@@ -89,6 +93,8 @@ transfer-labels = { module = "curse.maven:transfer-labels-1184406", version = "9
 travelers-backpack = { module = "curse.maven:travelers-backpack-321117", version = "10344755" } # travelersbackpack-neoforge-26.1.2-11.2.14.jar
 twilight-forest = { module = "curse.maven:the-twilight-forest-227639", version = "10174958" } # twilightforest-26.1.2-4.9.4068-universal.jar
 witchery = { module = "curse.maven:just-another-witchery-remake-1125946", version = "10392152" } # witchery-0.6.5-mc26.1.2.jar
+xaeros-minimap = { module = "curse.maven:xaeros-minimap-263420", version = "7959871" } # xaerominimap-neoforge-26.1.2-25.3.10.jar
+xaeros-world-map = { module = "curse.maven:xaeros-world-map-317780", version = "7959866" } # xaeroworldmap-neoforge-26.1.2-1.40.14.jar
 xycraft = { module = "curse.maven:xycraft-653786", version = "8201469" } # xycraft-core-0.9.2.jar
 
 [bundles]
@@ -121,4 +127,10 @@ compile = [
     "the-bumblezone",
     "witchery",
     "cyclops-core",
+    "chunky",
+    "neruina",
+    "simple-voice-chat",
+    "xaeros-minimap",
+    "xaeros-world-map",
+    "item-interactions-mod",
 ]

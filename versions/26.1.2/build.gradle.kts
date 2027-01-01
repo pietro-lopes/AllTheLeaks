@@ -43,6 +43,10 @@ val leaktestSourceSet = sourceSets.create("leaktest") {
 }
 val leakTest = hasProperty("leakTest")
 
+// Loads only these mods in the client and server runs, for a quick test of a few: -PonlyMods=<slug>,<slug>. They come
+// from instanceMods, lockedMods and modrinthMods, and the mods they need have to be named too
+val onlyMods = (findProperty("onlyMods") as String?)?.split(",")?.map { it.trim() }
+
 repositories {
     mavenLocal()
     exclusiveContent {
@@ -51,6 +55,15 @@ repositories {
         }
         filter {
             includeGroup("curse.maven")
+        }
+    }
+
+    exclusiveContent {
+        forRepository {
+            maven("https://api.modrinth.com/maven")
+        }
+        filter {
+            includeGroup("maven.modrinth")
         }
     }
 
@@ -117,7 +130,7 @@ neoForge {
         register("server") {
             server()
             sourceSet = instanceSourceSet
-            gameDirectory = file("runs/server")
+            gameDirectory = file(if (onlyMods == null) "runs/server" else "runs/server-few")
             programArgument("--nogui")
             systemProperty("neoforge.enabledGameTestNamespaces", modId)
         }
@@ -140,13 +153,14 @@ neoForge {
 
         configureEach {
             logLevel = org.slf4j.event.Level.DEBUG
-            jvmArgument("-Xmx5000m")
+            // Set another limit with -PmaxMemory=<MB>, to run a server and a client at the same time
+            jvmArgument("-Xmx${findProperty("maxMemory") ?: 5000}m")
             jvmArgument("-XX:+IgnoreUnrecognizedVMOptions")
             jvmArgument("-XX:+AllowEnhancedClassRedefinition")
             jvmArgument("-XX:+DisableExplicitGC")
             if (type.get().startsWith("client")) {
                 programArguments.addAll("--width", "1920", "--height", "1080")
-                gameDirectory = file("runs/client")
+                gameDirectory = file(if (onlyMods == null) "runs/client" else "runs/client-few")
                 systemProperty("alltheleaks.indev", "true")
                 systemProperty("mixin.debug.export", "true")
                 jvmArguments.addAll(
@@ -187,6 +201,7 @@ require(devMods in listOf("minimal", "instance")) { "Unknown devMods \"$devMods\
 // Mods loaded in their newest file, alphas included, for this version of Minecraft, as "<slug>-<project id>".
 // The ones that are commented out can't be loaded
 val instanceMods = listOf(
+    "adaptive-performance-tweaks-450269",
     "all-the-tweaks-364120",
     "ambientsounds-254284",
     "another-config-manager-1719301",
@@ -201,8 +216,10 @@ val instanceMods = listOf(
     "better-compatibility-checker-551894",
     "building-gadgets-298187",
     "cb-multipart-258426",
+    "chunky-pregenerator-forge-485681",
     "codechicken-lib-1-8-242818",
     "collective-342584",
+    "configurable-1092048",
     "connectivity-470193",
     "context-matters-1265417",
     "cooking-for-blockheads-231484",
@@ -259,6 +276,7 @@ val instanceMods = listOf(
     "mouse-tweaks-60089",
     "mutant-monsters-852665",
     "neosync-1521718",
+    "neruina-851046",
     "nodeworks-1528079",
     "occultism-361026",
     "oritech-1030830",
@@ -279,6 +297,7 @@ val instanceMods = listOf(
     "serene-seasons-291874",
     "sg-economy-api-1446971",
     "shatterbyte-lib-916747",
+    "simple-voice-chat-416089",
     "smithing-template-viewer-1133580",
     "sophisticated-core-618298",
     "sophisticated-inventory-interactions-1491239",
@@ -295,6 +314,8 @@ val instanceMods = listOf(
     "travelers-backpack-321117",
     "uranus-1010827",
     "volumetrics-1240222",
+    "xaeros-minimap-263420",
+    "xaeros-world-map-317780",
     "xycraft-653786",
     "yacl-667299",
 )
@@ -304,6 +325,12 @@ val lockedMods = mapOf(
     "aaron-1384284" to "8899472", // aaron-26.1-1.20.0-build.26.jar, it has no file marked for 26.1.2
 )
 require(instanceMods.none { it in lockedMods }) { "In both instanceMods and lockedMods: ${instanceMods.filter { it in lockedMods }}" }
+
+// Mods that are not on CurseForge, "<slug>" to the version id of Modrinth. Only loaded when they are in onlyMods
+val modrinthMods = mapOf(
+    // 2.2.7, only for the client
+    "item-interactions-mod" to "Bqfo5woO",
+)
 
 apply(from = rootProject.file("gradle/newest-mods.gradle.kts"))
 @Suppress("UNCHECKED_CAST")
@@ -315,10 +342,24 @@ val instanceRuntimeOnly: Configuration = configurations.getByName("instanceRunti
     if (devMods == "minimal") extendsFrom(localRuntime)
     // Only runs when the mods are needed, so a plain build does not ask CurseForge
     else withDependencies {
-        (newestMods(instanceMods, minecraftVersion, 6) + lockedMods).forEach { (mod, fileId) ->
+        val all = newestMods(instanceMods, minecraftVersion, 6) + lockedMods
+        val unknown = onlyMods.orEmpty() - all.keys.map { it.substringBeforeLast("-") }.toSet() - modrinthMods.keys
+        require(unknown.isEmpty()) { "Unknown onlyMods: $unknown" }
+        all.filterKeys { onlyMods == null || it.substringBeforeLast("-") in onlyMods }.forEach { (mod, fileId) ->
             add(project.dependencies.create("curse.maven:$mod:$fileId"))
         }
+        modrinthMods.filterKeys { onlyMods != null && it in onlyMods }.forEach { (mod, versionId) ->
+            add(project.dependencies.create("maven.modrinth:$mod:$versionId"))
+        }
     }
+}
+
+// Only published inside other mods. Copied to the "libs" folder when Gradle syncs and it is missing
+val xaeroLib = "xaerolib-neoforge-26.1.2-1.1.11.jar"
+if (!file("libs/$xaeroLib").isFile) {
+    val outerJar = configurations.detachedConfiguration(dependencies.create("${mods2612.xaeros.minimap.get()}@jar")).singleFile
+    zipTree(outerJar).matching { include("META-INF/jarjar/$xaeroLib") }.singleFile.copyTo(file("libs/$xaeroLib"))
+    logger.lifecycle("Copied $xaeroLib from ${outerJar.name} to libs")
 }
 
 dependencies {
@@ -335,6 +376,7 @@ dependencies {
 
     // Mod versions are in gradle/mods-26.1.2.toml
     compileOnly(mods2612.bundles.compile)
+    compileOnly("blank:xaerolib-neoforge:26.1.2-1.1.11") // from the "libs" folder, copied there above
     implementation(mods2612.ferritecore)
     implementation(mods2612.modernfix)
     implementation(mods2612.spark)

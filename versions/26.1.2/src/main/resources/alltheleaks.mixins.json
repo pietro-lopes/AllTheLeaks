@@ -18,6 +18,7 @@
     "main.AbstractMultiblockMixin",
     "main.ChunkAccessMixin",
     "main.ChunkGeneratorHeightCacheMixin",
+    "main.ChunkyNeoForgeMixin",
     "main.CommandsMixin",
     "main.ConnectionMixin",
     "main.EntityTickListMixin",

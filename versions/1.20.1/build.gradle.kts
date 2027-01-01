@@ -200,7 +200,7 @@ legacyForge {
         }
         register("server") {
             server()
-            gameDirectory = file("runs/server")
+            gameDirectory = file(if (onlyMods == null) "runs/server" else "runs/server-few")
             jvmArgument("-Dproduction")
         }
 
@@ -210,7 +210,8 @@ legacyForge {
             systemProperty("forge.logging.markers", "LOADING")
             //loggingConfigFile
             jvmArgument("-XX:+DisableExplicitGC") // Test gc command
-            jvmArgument("-Xmx5000m")
+            // Set another limit with -PmaxMemory=<MB>, to run a server and a client at the same time
+            jvmArgument("-Xmx${findProperty("maxMemory") ?: 5000}m")
             // AllowEnhancedClassRedefinition only exists on the JetBrains Runtime
             jvmArgument("-XX:+IgnoreUnrecognizedVMOptions")
             jvmArgument("-XX:+AllowEnhancedClassRedefinition")
@@ -283,6 +284,7 @@ val instanceMods = listOf(
     // "accessories-938917",
     // "accessories-cc-layer-1005683", // has its own Curios
     "aaa-particles-979809",
+    "adaptive-performance-tweaks-450269",
     "aether-255308",
     "alchemylib-293426",
     "alexs-mobs-426558",
@@ -311,6 +313,7 @@ val instanceMods = listOf(
     "cardinal-lib-1657010",
     "cb-multipart-258426",
     "chemlib-340666",
+    "chunky-pregenerator-forge-485681",
     "citadel-331936",
     "clientsort-1049891",
     "clockworklib-1009328",
@@ -320,6 +323,7 @@ val instanceMods = listOf(
     "collective-342584",
     "common-capabilities-247007",
     "connectivity-470193",
+    "copycats-968398",
     "corail-tombstone-243707",
     "coroutil-237749",
     "corpse-316582",
@@ -335,6 +339,7 @@ val instanceMods = listOf(
     "datapack-anvil-432817",
     "dawn-of-the-flood-965825",
     "difficulty-lock-390886",
+    "discord-chat-connect-1198238",
     "domestication-innovation-591149",
     "domum-ornamentum-527361",
     "draconic-evolution-223565",
@@ -408,6 +413,7 @@ val instanceMods = listOf(
     "mutant-monsters-852665",
     "mythicbotany-400058",
     "nei-features-for-jei-1759425",
+    "neruina-851046",
     "nuclearcraft-neoteric-840010",
     "occultism-361026",
     "oculus-581495", // Dawn of the Flood does not start without it
@@ -435,6 +441,7 @@ val instanceMods = listOf(
     "radiant-gear-602199",
     "railcraft-reborn-901491",
     "refined-storage-243076",
+    "reliable-emi-1411826",
     "relics-mod-445274",
     "rhino-416294",
     "roundabout-the-jojo-mod-1115305",
@@ -446,6 +453,7 @@ val instanceMods = listOf(
     "shulkerboxtooltip-315811",
     // "simply-bows-1475770", // needs simply-tooltips
     // "simply-tooltips-1475755", // its mixins only have the names of the released game
+    "simple-voice-chat-416089",
     "small-ships-450659",
     "smart-particles-1420751",
     "smartbrainlib-661293",
@@ -475,6 +483,7 @@ val instanceMods = listOf(
     "what-are-they-up-to-945479",
     "xaeros-minimap-263420",
     "xaeros-world-map-317780",
+    "yacl-667299",
     "zeta-968868",
 )
 
@@ -485,6 +494,7 @@ val lockedMods = mapOf(
     "jei-238222" to "8576313", // jei-1.20.1-forge-15.35.0.175.jar
     "journeymap-32274" to "5789363", // journeymap-1.20.1-5.10.3-forge.jar
     "multi-piston-303278" to "5204918", // multipiston-1.20-1.2.43-RELEASE.jar, the newest file is 0.0.47-snapshot
+    "spice-of-life-berry-edition-1591480" to "10519736", // SpiceOfLifeBerry-Forge-1.20.1-1.3.jar, the zip of 1.3.1 can't be remapped
 )
 require(instanceMods.none { it in lockedMods }) { "In both instanceMods and lockedMods: ${instanceMods.filter { it in lockedMods }}" }
 
@@ -528,6 +538,7 @@ mapOf(
     "fabric-networking-api-v1-1.3.11+503a202477.jar" to mods1201.forgified.fabric.api,
     "apoli-forge-1.20.1-2.9.0.8.jar" to mods1201.origins,
     "profet_blocklook-1.20.1-forge-0.1.36.jar" to mods1201.profets.veinminer,
+    "xaerolib-forge-1.20.1-1.0.45.jar" to mods1201.xaeros.minimap,
 ).filterKeys { !file("libs/$it").isFile }.forEach { (jar, mod) ->
     val outerJar = configurations.detachedConfiguration(dependencies.create("${mod.get()}@jar")).singleFile
     zipTree(outerJar).matching { include("META-INF/jarjar/$jar") }.singleFile.copyTo(file("libs/$jar"))
@@ -599,6 +610,7 @@ dependencies {
     modCompileOnly("blank:fabric-networking-api-v1:1.3.11+503a202477")
     modCompileOnly("blank:apoli-forge-1.20.1:2.9.0.8")
     modCompileOnly("blank:profet_blocklook-1.20.1-forge:0.1.36")
+    modCompileOnly("blank:xaerolib-forge-1.20.1:1.0.45")
 }
 
 // Mods loaded by the dev runs, see devMods above

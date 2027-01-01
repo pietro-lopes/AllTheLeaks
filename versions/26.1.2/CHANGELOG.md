@@ -8,6 +8,19 @@ publish workflow raises `mod_version` and renames that section to the new versio
 ### Changed
 - Leak reports give mod authors more details about some leaks that were hard to trace before
 
+### Fixed
+- After playing singleplayer and then joining a multiplayer server, the whole singleplayer world could stay in memory
+
+### Memory leaks fixed
+Old worlds, chunks, players or mobs could stay in memory because of these mods, so the game used more of it than it needs:
+
+- Chunky
+- Item Interactions
+- Neruina
+- Simple Voice Chat
+- Xaero's Minimap
+- Xaero's World Map
+
 ## 1.2.0
 
 ### Added
