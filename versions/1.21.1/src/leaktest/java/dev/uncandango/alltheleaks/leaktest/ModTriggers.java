@@ -5,6 +5,8 @@ import com.mojang.authlib.GameProfile;
 import dev.uncandango.alltheleaks.leaktest.mixin.EntityRenderDispatcherAccessor;
 import io.netty.channel.embedded.EmbeddedChannel;
 import io.wispforest.accessories.api.AccessoriesCapability;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -404,6 +406,30 @@ final class ModTriggers {
                         "guide has " + entities.size() + " mobs, of this level " + entities.values().stream().filter(
                                 entity -> ((Entity) entity).level() == Minecraft.getInstance().level).count());
             };
+            // Opens a chest, only on the client
+            case "lightmanscurrency_chest" -> () -> {
+                var inventory = Minecraft.getInstance().player.getInventory();
+                Minecraft.getInstance().setScreen(new ContainerScreen(ChestMenu.threeRows(0, inventory), inventory,
+                        Component.literal("Chest")));
+            };
+            // The buttons that the inventory and a chest have made last, null after a respawn until they are opened
+            // again
+            case "lightmanscurrency" -> () -> {
+                var buttons = "io.github.lightman314.lightmanscurrency.client.gui.widget.button.";
+                for (var name : List.of("ChestCoinCollectButton", "inventory.EjectionMenuButton",
+                        "inventory.NotificationButton", "inventory.TeamManagerButton")) {
+                    var field = Class.forName(buttons + name).getDeclaredField("lastButton");
+                    field.setAccessible(true);
+                    LeakTest.log("last button " + field.get(null));
+                }
+            };
+            // It is set again with every frame
+            case "connectiblechains" -> () -> {
+                var field = Class.forName("com.evandev.connectiblechains.client.ChainWobble")
+                        .getDeclaredField("trackedPlayer");
+                field.setAccessible(true);
+                LeakTest.log("chain player " + field.get(null));
+            };
             // The bank of the client, which has to keep its accounts
             case "sweconm" -> () -> {
                 var economy = Class.forName("com.alaharranhonor.sweconm.client.economy.ClientEconomy").getMethod("get")
@@ -616,6 +642,7 @@ final class ModTriggers {
         var required = switch (modId) {
             case "create_schematic" -> "create";
             case "customnpcs_level" -> "customnpcs";
+            case "lightmanscurrency_chest" -> "lightmanscurrency";
             default -> modId;
         };
         if (!ModList.get().isLoaded(required))

@@ -5,6 +5,9 @@ import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.network.chat.Component;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -371,6 +374,23 @@ final class ModTriggers {
                 LeakTest.log(
                         "guide has " + entities.size() + " mobs, of this level " + entities.values().stream().filter(
                                 entity -> ((Entity) entity).level() == Minecraft.getInstance().level).count());
+            };
+            // Opens a chest, only on the client
+            case "lightmanscurrency_chest" -> () -> {
+                var inventory = Minecraft.getInstance().player.getInventory();
+                Minecraft.getInstance().setScreen(new ContainerScreen(ChestMenu.threeRows(0, inventory), inventory,
+                        Component.literal("Chest")));
+            };
+            // The buttons that the inventory and a chest have made last, null after a respawn until they are opened
+            // again
+            case "lightmanscurrency" -> () -> {
+                var buttons = "io.github.lightman314.lightmanscurrency.client.gui.widget.button.";
+                for (var name : List.of("ChestCoinCollectButton", "inventory.EjectionMenuButton",
+                        "inventory.NotificationButton", "inventory.TeamManagerButton")) {
+                    var field = Class.forName(buttons + name).getDeclaredField("lastButton");
+                    field.setAccessible(true);
+                    LeakTest.log("last button " + field.get(null));
+                }
             };
             // The bank of the client, which has to keep its accounts
             case "sweconm" -> () -> {
@@ -1090,6 +1110,7 @@ final class ModTriggers {
             case "create_schematic" -> "create";
             case "questlog_server" -> "questlog";
             case "palladium_geckolib" -> "palladium";
+            case "lightmanscurrency_chest" -> "lightmanscurrency";
             default -> modId;
         };
         if (!modId.equals("held") && !modId.equals("resources") && !modId.equals("remote_player")

@@ -26,6 +26,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Immersive Melodies
 - JEI 15.35 to 15.58, after changing dimension or respawning
 - KubeJS
+- Lightman's Currency
 - Lithostitched
 - MineColonies, when its citizens looked for a path
 - Minecraft Comes Alive Reborn

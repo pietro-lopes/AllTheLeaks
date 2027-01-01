@@ -19,6 +19,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Amber, after dying
 - Chunky
 - Cold Sweat, after dying
+- Connectible Chains 2.5 and 2.6
 - Copycats+
 - Create, when using a schematic
 - Create, when using the Extendo Grip ([Create #10070](https://github.com/Creators-of-Create/Create/issues/10070))
@@ -31,6 +32,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Item Interactions
 - Knight Lib
 - Konfig, after dying
+- Lightman's Currency
 - MineColonies, when its citizens looked for a path
 - Mystical Agriculture, when wearing armor with augments
 - Neruina

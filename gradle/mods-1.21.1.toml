@@ -40,6 +40,7 @@ coastal-waves = { module = "curse.maven:coastal-waves-1155936", version = "72086
 cobblemon = { module = "curse.maven:cobblemon-687131", version = "9341850" } # Cobblemon-neoforge-1.8.4+1.21.1.jar
 codechicken-lib = { module = "curse.maven:codechicken-lib-1-8-242818", version = "7281427" }
 cold-sweat = { module = "curse.maven:cold-sweat-506194", version = "9391557" } # ColdSweat-2.4.5.jar
+connectible-chains = { module = "curse.maven:reconnectible-chains-1451848", version = "9820289" } # connectiblechains-2.6.1-1.21.1-neoforge.jar, the last version that leaks
 connectivity = { module = "curse.maven:connectivity-470193", version = "5728632" } # connectivity-1.21-5.8.jar
 construction-sticks = { module = "curse.maven:construction-sticks-1156098", version = "10062952" } # ConstructionSticks-1.21.1-1.5.1.jar
 cooking-for-blockheads = { module = "curse.maven:cooking-for-blockheads-231484", version = "8404453" }
@@ -108,6 +109,7 @@ just-dire-things = { module = "curse.maven:just-dire-things-1002348", version = 
 just-enough-professions = { module = "curse.maven:just-enough-professions-jep-417645", version = "5805652" } # JustEnoughProfessions-neoforge-1.21.1-4.0.3.jar
 knight-lib = { module = "curse.maven:knight-lib-1105855", version = "10757871" } # knightlib 2.2.0
 konfig = { module = "curse.maven:konfig-1479633", version = "9515412" } # konfig-neoforge-0.10.3-1.21.1.jar
+lightmans-currency = { module = "curse.maven:lightmans-currency-472521", version = "9048585" } # lightmanscurrency-1.21-2.3.0.6.jar
 lionfish-api = { module = "curse.maven:lionfish-api-1001614", version = "6168249" }
 lithium = { module = "maven.modrinth:lithium", version = "fyVzZaMa" } # lithium-neoforge-0.14.6+mc1.21.1.jar
 loconautics = { module = "curse.maven:createloconautics-1793084", version = "10582721" } # loconautics-0.1.5BETA.jar
@@ -393,4 +395,6 @@ compile = [
     "mystical-agriculture",
     "star-worm-economy",
     "woot-revived",
+    "connectible-chains",
+    "lightmans-currency",
 ]

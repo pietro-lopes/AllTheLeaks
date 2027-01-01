@@ -405,6 +405,7 @@ val instanceMods = listOf(
     "kubejs-238086",
     "ldlib-626676",
     "lendercataclysm-551586",
+    "lightmans-currency-472521",
     "lionfish-api-1001614",
     "lodestone-616457",
     "logistics-network-1448257",
@@ -547,6 +548,7 @@ val lockedMods = mapOf<String, String>(
     // "<slug>-<project id>" to "<file id>",
     // 3.16.5, Malum does not load with 4.0.0
     "irons-spells-n-spellbooks-855414" to "10427295",
+    "reconnectible-chains-1451848" to "9820289", // 2.6.1, the last version that leaks
 )
 require(instanceMods.none { it in lockedMods }) { "In both instanceMods and lockedMods: ${instanceMods.filter { it in lockedMods }}" }
 

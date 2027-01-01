@@ -403,6 +403,7 @@ val instanceMods = listOf(
     "ldlib-626676",
     "legendary-tooltips-532127",
     "libx-412525",
+    "lightmans-currency-472521",
     // "mana-and-artifice-406360", // makes the logs WARN only
     "lithostitched-936015",
     "matlib-1681583",
