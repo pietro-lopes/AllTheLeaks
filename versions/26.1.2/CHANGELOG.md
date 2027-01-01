@@ -1,66 +1,99 @@
 # Changelog of 26.1.2
 
-Write changes under `[Unreleased]`. The publish workflow raises `mod_version` and renames that section to the new version.
+Write changes under `[Unreleased]`, in words that players understand. List the mods of leak fixes as bullet points. The
+publish workflow raises `mod_version` and renames that section to the new version.
 
 ## [Unreleased]
 
 ### Changed
-- The report of `/atl find_leaks` tells more about what a `ThreadLocal` holds: the thread, the field that keeps the `ThreadLocal`, and the mod that makes its values
+- Leak reports give mod authors more details about some leaks that were hard to trace before
 
 ## 1.2.0
 
 ### Added
-- A screen to search for leaks without commands: the Config button of All The Leaks in the mod list opens it, also from the main menu. It checks for leaks, runs `/atl find_leaks` with checkboxes for its options, opens or copies the last report, and changes the settings. Toasts tell when something is done
-- `mainMenuButton` in the config adds a button for that screen to the main menu. It is off by default
-- `disableAllFixes` in the config turns off every leak fix, to compare the game with and without them. The report of `/atl find_leaks` says so
-- `clearJeiPluginFields` in the config clears what the plugins of other mods keep of JEI when it stops, for example after leaving a world, and the recipe categories that JEI keeps itself. It is off by default. It also turns on the fix for Inventory Tweaks
-- `/atl force_refresh` and `/atl find_leaks` also find old recipe managers, loot tables, commands and resource managers after `/reload`, closed connections, and what is left of JEI after it has stopped
-- A warning in the log, with the cause, when the resources are loaded again while the game starts. This makes the start slower
+- A screen to search for leaks without typing commands. Open it with the Config button of All The Leaks in the mod list, also from the main menu. There you can check for leaks, make a report, open or copy the last one and change the settings
+- A button for that screen in the main menu, if you turn on `mainMenuButton` in the config
+- `disableAllFixes` in the config turns off every leak fix, so you can compare the game with and without them
+- `clearJeiPluginFields` in the config frees more of the memory that JEI and its addons keep after you leave a world. It is off by default. It also turns on the fix for Inventory Tweaks
+- `/atl force_refresh` and `/atl find_leaks` find more kinds of leaks: what is left after `/reload`, old connections, and what is left of JEI
+- A warning in the log when a mod makes the game load its resources twice while it starts, which makes the start slower
 
 ### Changed
-- `/atl force_refresh` and `/atl find_leaks` clear what mods only keep for a while and release by themselves, so that it no longer shows up as a leak. For now these are the packets in the network statistics of Connectivity, its own commands start from zero after it
-- The report of `/atl find_leaks` also shows the mod that declares a field, when a class of another mod inherits it
-- When the report of `/atl find_leaks` can't be uploaded, the message links to the website, where the file can be uploaded by hand
-- The report of `/atl find_leaks` blames the mod that holds a part of JEI, and not JEI itself or its list of plugins
-- The lists of leaks show nested classes with the name of the outer one
+- Reports blame the right mod more often, also for leaks that have to do with JEI
+- Memory that a mod frees by itself after a while is no longer shown as a leak. This clears the network statistics of Connectivity each time you check for leaks
+- When a report can't be uploaded, the message links to the website, where you can upload the file by hand
+- The names in the list of leaks are easier to understand
 
 ### Fixed
-- Client chunks that are left behind by a teleport or a lower render distance are tracked too, their leaks were never shown
-- Client chunks and block entities left behind by a teleport or a lower render distance, held by Minecraft, NeoForge and mods such as Nature's Aura, Ender IO and Immersive Engineering ([NeoForge #3902](https://github.com/neoforged/NeoForge/issues/3902))
-- The player who runs `/atl find_leaks` is no longer held until the search ends
+- Leaks of chunks that stay behind after a teleport or a lower render distance are found now, they were never shown before
+- Running `/atl find_leaks` no longer keeps the player in memory until the search ends
+
+### Memory leaks fixed
+Old worlds, chunks, players or mobs could stay in memory because of these mods, so the game used more of it than it needs:
+
+- Ender IO
+- Immersive Engineering
+- Minecraft and NeoForge ([NeoForge #3902](https://github.com/neoforged/NeoForge/issues/3902))
+- Nature's Aura
 
 ## 1.1.0
 
 ### Added
 - The mod has an icon in the mod list
-- `/atl process_dump` makes the report of a heap dump that has none, for example when the game was closed before `/atl find_leaks` was done. It takes the path of any `.hprof` file. After `/atl dominators` it makes a report that has both the leaks and the dominators of the same heap dump
-- `/atl dominators` shows what uses the memory of a heap dump, leaked or not: the biggest objects, and how much each mod and class keeps in memory. The next one in the same session compares with it, and `/atl find_leaks` adds the last one to its report. It also shows how much the leaked objects in that heap dump keep. It also works without the game: `java -Xmx6g -jar heapleaks-<version>.jar dominators <dump>`, with the jar from `META-INF/jarjar`
-- `/atl find_leaks dominators` finds the leaks and what uses the memory with one heap dump, and puts both into one report. It works with `force` and `delete_dump` too
-- `/atl find_leaks force` takes the heap dump and makes the report also when nothing leaked
+- `/atl dominators` shows what uses your memory, leaked or not: the biggest things in it, and how much each mod uses. Run it again to compare
+- `/atl find_leaks dominators` searches for leaks and shows what uses your memory, in one report
+- `/atl find_leaks force` makes a report even when nothing leaked
+- `/atl process_dump` makes the report later, for example when you closed the game before `/atl find_leaks` was done
+- For mod authors: memory can also be analysed without the game, with `java -Xmx6g -jar heapleaks-<version>.jar dominators <dump>`. The jar is in `META-INF/jarjar`
 
 ### Changed
-- The messages in chat can be translated, and there is a Brazilian Portuguese translation. Files are shown relative to the game folder
-- `/atl find_leaks` blames fewer and more exact references, looks for what holds servers first, then players, levels and chunks. It shows why an entity was removed, and blames what still holds it instead of the entity
-- `/atl find_leaks` shows how much memory the leaked objects keep, in total and for each leaked class. Nothing is counted twice
-- The report of `/atl find_leaks` lists the events that happened before the heap dump, such as world joins, player clones and server stops
-- The report of `/atl find_leaks` has its class histogram in a group of its own, at the end
-- The report of `/atl find_leaks` shows the name and version of the modpack, when it has Better Compatibility Checker
+- Reports are shorter and blame the right mod more often
+- Reports show how much memory the leaks use
+- Reports show what happened before, such as joining a world or respawning
+- Reports show the name and version of the modpack, if it has Better Compatibility Checker
+- The chat messages can be translated, and there is a Brazilian Portuguese translation
 
-### Fixed
-- Memory leaks of Easy Villagers with Entity Texture Features, and EvilCraft (Cyclops Core)
+### Memory leaks fixed
+Old worlds, chunks, players or mobs could stay in memory because of these mods, so the game used more of it than it needs:
+
+- Easy Villagers, together with Entity Texture Features
+- EvilCraft (Cyclops Core)
 
 ## 1.0.0
 
 First release for 26.1.2.
 
-### Fixed
-- Memory leaks of Minecraft and NeoForge
-- Memory leaks found in FTB Evolution 2: Collective, DimStorage, Easy NPC, Fusion, Jade, KubeJS, Logistics Networks, Mutant Monsters, NeoSync, Nodeworks, Patchouli, SG Economy API, Sophisticated Inventory Interactions, Structurify, Witchery and JAWR: Forbidden Magic
-- Memory leaks found in All the Mods 11: Easy Villagers, Ice and Fire Community Edition, Jonn's Trophies and Witchery
-- Memory leaks of other mods: Bad Packets, The Bumblezone, Oritech, Reliquary Reincarnations and Serene Seasons
-
 ### Added
-- `/atl find_leaks` takes a heap dump and reports what is holding the leaked objects, with a link to share the report. It asks to confirm when the freeze could disconnect players
+- `/atl find_leaks` searches for what causes the leaks and makes a report with a link to share. It asks first when the freeze could disconnect players
 - `/atl upload_report` uploads an earlier report again
-- `/atl prune_dumps` deletes the heap dumps that `/atl find_leaks` kept
-- `skipMods` in the config skips the fixes of the listed mods, for example `"skipMods": ["jade"]`
+- `/atl prune_dumps` deletes the big memory files that `/atl find_leaks` kept
+- `skipMods` in the config skips the fixes for the mods you list, for example `"skipMods": ["jade"]`
+
+### Memory leaks fixed
+Old worlds, chunks, players or mobs could stay in memory because of these mods. Most were found in the modpacks FTB Evolution 2 and All the Mods 11:
+
+- Bad Packets
+- Collective
+- DimStorage
+- Easy NPC
+- Easy Villagers
+- Fusion
+- Ice and Fire Community Edition
+- Jade
+- JAWR: Forbidden Magic
+- Jonn's Trophies
+- KubeJS
+- Logistics Networks
+- Minecraft and NeoForge
+- Mutant Monsters
+- NeoSync
+- Nodeworks
+- Oritech
+- Patchouli
+- Reliquary Reincarnations
+- Serene Seasons
+- SG Economy API
+- Sophisticated Inventory Interactions
+- Structurify
+- The Bumblezone
+- Witchery
