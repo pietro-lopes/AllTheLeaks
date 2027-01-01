@@ -131,6 +131,17 @@ public class ReflectionHelper {
 		return handle.get();
 	}
 
+	/** For classes that a mod moved to another package, the first name that exists */
+	public static Class<?> getFirstClass(String... classNames) {
+		for (var className : classNames) {
+			try {
+				return Class.forName(className);
+			} catch (ClassNotFoundException ignored) {
+			}
+		}
+		throw new RuntimeException("None of these classes exist: " + Arrays.toString(classNames));
+	}
+
 	public static Class<?> getClass(String className) {
 		try {
 			return Class.forName(className);

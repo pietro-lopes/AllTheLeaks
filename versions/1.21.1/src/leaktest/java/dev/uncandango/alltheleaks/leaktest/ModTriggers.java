@@ -44,6 +44,7 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
@@ -334,6 +335,57 @@ final class ModTriggers {
                     LeakTest.log("crawlers: " + crawlers.size());
                 }));
             };
+            // The level in the cache of the scripts, and an NPC that says something
+            case "customnpcs_level" -> () -> {
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                server.execute(() -> guarded("customnpcs_level", () -> {
+                    var api = Class.forName("noppes.npcs.api.NpcAPI");
+                    api.getMethod("getIWorld", ServerLevel.class).invoke(api.getMethod("Instance").invoke(null),
+                            server.overworld());
+                    for (var entity : server.overworld().getAllEntities()) {
+                        if (entity.getClass().getName().equals("noppes.npcs.entity.EntityCustomNpc"))
+                            LeakTest.log(
+                                    "NPC speaks as " + entity.getClass().getMethod("getFakeChatPlayer").invoke(entity));
+                    }
+                }));
+            };
+            // Like when a schematic is in the hand that was already placed
+            case "create_schematic" -> () -> {
+                var level = Minecraft.getInstance().level;
+                var schematics = "com.simibubi.create.content.schematics.";
+                var schematic = Class.forName("net.createmod.catnip.levelWrappers.SchematicLevel");
+                var handler = Class.forName("com.simibubi.create.CreateClient").getField("SCHEMATIC_HANDLER").get(null);
+                var renderers = handler.getClass().getDeclaredField("renderers");
+                renderers.setAccessible(true);
+                ((Object[]) renderers.get(handler))[0] = Class.forName(schematics + "client.SchematicRenderer")
+                        .getConstructor(schematic)
+                        .newInstance(schematic.getConstructor(Level.class).newInstance(level));
+            };
+            // The same call as when a storage boat or minecart is drawn in a slot
+            case "sophisticatedstorageinmotion" -> () -> {
+                var client = "net.p3pp3rf1y.sophisticatedstorageinmotion.client.";
+                var getMovingStorage = Class.forName(client + "MovingStorageItemRenderer").getDeclaredMethod(
+                        "getMovingStorage", Minecraft.class);
+                getMovingStorage.setAccessible(true);
+                for (var name : List.of("storage_boat", "storage_minecart")) {
+                    var item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(
+                            "sophisticatedstorageinmotion", name));
+                    getMovingStorage.invoke(IClientItemExtensions.of(item).getCustomRenderer(),
+                            Minecraft.getInstance());
+                }
+            };
+            // Shows or hides the minimap like its key, it keeps the level of the last time that it was drawn
+            case "xaerominimap" -> () -> {
+                var toggle = Class.forName("xaero.hud.minimap.controls.key.function.ToggleMapFunction");
+                var constructor = toggle.getDeclaredConstructor();
+                constructor.setAccessible(true);
+                toggle.getMethod("onPress").invoke(constructor.newInstance());
+            };
+            // It remembers the player when another slot is selected
+            case "ntgl" -> () -> {
+                var inventory = Minecraft.getInstance().player.getInventory();
+                inventory.selected = (inventory.selected + 1) % 9;
+            };
             // A child that visits a hut keeps its last path. Without a colony it would be removed, so it is not in the
             // level
             case "minecolonies" -> () -> {
@@ -522,7 +574,12 @@ final class ModTriggers {
     }
 
     private static void guarded(String modId, Trigger trigger) {
-        if (!ModList.get().isLoaded(modId))
+        var required = switch (modId) {
+            case "create_schematic" -> "create";
+            case "customnpcs_level" -> "customnpcs";
+            default -> modId;
+        };
+        if (!ModList.get().isLoaded(required))
             return;
         try {
             trigger.run();

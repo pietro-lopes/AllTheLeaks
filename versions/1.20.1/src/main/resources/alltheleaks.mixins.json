@@ -25,6 +25,7 @@
     "main.JeiRuntimeMixin",
     "main.JeiStarterMixin",
     "main.LootTablesMixin",
+    "main.MovingStorageItemRendererMixin",
     "main.MultiPackResourceManagerMixin",
     "main.PathResultMixin",
     "main.FloodEntityRegistryMixin",

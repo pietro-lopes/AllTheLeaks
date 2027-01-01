@@ -20,7 +20,9 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Chunky
 - Cold Sweat, after dying
 - Copycats+
+- Create, when using a schematic
 - Create, when using the Extendo Grip ([Create #10070](https://github.com/Creators-of-Create/Create/issues/10070))
+- CustomNPCs
 - Discord Chat Mod
 - EMF Compat Core
 - Evil Crawling Thing, after dying
@@ -31,6 +33,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Konfig, after dying
 - MineColonies, when its citizens looked for a path
 - Neruina
+- NukaTeam's Gun Lib
 - Olympus!
 - ParCool X Sable, after dying
 - Power Grid, after dying
@@ -38,11 +41,16 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Reliable EMI
 - ReplicateFantasy
 - Simple Voice Chat
+- Skeleton Horse Spawn
+- Sophisticated Storage in Motion
 - Spice of Life: Berry Edition
+- Structurify
 - Synaxis, together with Supplementaries
 - TaCZ Mechanics, which kept every sound that was played
+- Unlit Campfire
 - Xaero's Minimap
 - Xaero's World Map
+- Zombie Horse Spawn
 
 ## 2.2.0
 

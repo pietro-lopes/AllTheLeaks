@@ -12,7 +12,9 @@ import net.minecraftforge.common.MinecraftForge;
 
 @Issue(modId = "customnpcs", versionRange = "[1.20.1.20260711,)", mixins = { "main.RenderCustomNpcMixin",
         "main.ModelNpcDragonMixin",
-        "main.LayerInterfaceMixin" }, description = "Clears the last rendered NPC of `RenderCustomNpc`, `LayerInterface`, `ModelNpcDragon` and `ClientProxy#data`, and updates `OverlayController#player`, on level update")
+        "main.LayerInterfaceMixin" }, suspects = { "noppes.npcs.client.renderer.RenderCustomNpc#npc",
+                "noppes.npcs.client.layer.LayerInterface#npc", "noppes.npcs.client.layer.LayerInterface#playerdata",
+                "noppes.npcs.client.model.ModelNpcDragon#entitydragon" }, description = "Clears the last rendered NPC of `RenderCustomNpc`, `LayerInterface`, `ModelNpcDragon` and `ClientProxy#data`, and updates `OverlayController#player`, on level update")
 public class UntrackedIssue001 {
     private static final VarHandle RENDERER_NPC = ReflectionHelper.getFieldFromClass(
             ReflectionHelper.getClass("noppes.npcs.client.renderer.RenderCustomNpc"), "npc",

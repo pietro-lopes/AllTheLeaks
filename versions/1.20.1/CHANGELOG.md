@@ -14,20 +14,36 @@ publish workflow raises `modVersion` and renames that section to the new version
 ### Memory leaks fixed
 Old worlds, chunks, players or mobs could stay in memory because of these mods, so the game used more of it than it needs:
 
+- Archery Expansion
 - Chunky
 - Copycats+
+- Create, when using a schematic
 - Create, when using the Extendo Grip ([Create #10070](https://github.com/Creators-of-Create/Create/issues/10070))
+- CustomNPCs
 - Discord Chat Mod
 - Elytra Trims
+- Fluffy Fur
+- Immersive Melodies
 - JEI 15.35 to 15.58, after changing dimension or respawning
+- KubeJS
+- Lithostitched
 - MineColonies, when its citizens looked for a path
+- Minecraft Comes Alive Reborn
 - Mutant Monsters
 - Neruina
+- NukaTeam's Gun Lib
 - Puzzles Lib
+- Questlog
 - Reliable EMI
 - ReplicateFantasy
 - Simple Voice Chat
+- Skeleton Horse Spawn
+- Sophisticated Storage in Motion
 - Spice of Life: Berry Edition
+- Structurify
+- Unlit Campfire
+- Xaero's Minimap
+- Zombie Horse Spawn
 
 ## 2.3.0
 

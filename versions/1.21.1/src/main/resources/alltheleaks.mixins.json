@@ -72,6 +72,10 @@
 		"main.MinecraftReloadMixin",
 		"main.MobIconCacheMixin",
 		"main.ModelAnimatorMixin",
+		"main.LayerInterfaceMixin",
+		"main.ModelNpcDragonMixin",
+		"main.MovingStorageItemRendererMixin",
+		"main.RenderCustomNpcMixin",
 		"main.MowzieEntityModelMixin",
 		"main.MultiPackResourceManagerMixin",
 		"main.NativeImageMixin",
@@ -117,6 +121,7 @@
 	],
 	"mixins": [
 		"main.AbsurdGuardMixin",
+		"main.ChunkGeneratorHeightCacheMixin",
 		"main.ChunkyNeoForgeMixin",
 		"debug.ChunkMapMixin",
 		"debug.ChunkStatusTasksMixin",

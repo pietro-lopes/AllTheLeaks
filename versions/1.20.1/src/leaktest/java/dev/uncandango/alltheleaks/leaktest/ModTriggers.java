@@ -1,5 +1,6 @@
 package dev.uncandango.alltheleaks.leaktest;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
@@ -26,13 +27,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.DistanceManager;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
@@ -57,9 +58,12 @@ import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.UUID;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
@@ -298,6 +302,101 @@ final class ModTriggers {
             case "munch" -> () -> Class.forName("dev.munch.client.Hook")
                     .getMethod("enter", LivingEntity.class, ItemStack.class)
                     .invoke(null, Minecraft.getInstance().player, new ItemStack(Items.APPLE));
+            // The level in the cache of the scripts, and an NPC that says something
+            case "customnpcs_level" -> () -> {
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                server.execute(() -> guarded("customnpcs_level", () -> {
+                    var api = Class.forName("noppes.npcs.api.NpcAPI");
+                    api.getMethod("getIWorld", ServerLevel.class).invoke(api.getMethod("Instance").invoke(null),
+                            server.overworld());
+                    for (var entity : server.overworld().getAllEntities()) {
+                        if (entity.getClass().getName().equals("noppes.npcs.entity.EntityCustomNpc"))
+                            LeakTest.log(
+                                    "NPC speaks as " + entity.getClass().getMethod("getFakeChatPlayer").invoke(entity));
+                    }
+                }));
+            };
+            // Like when a schematic is in the hand that was already placed
+            case "create_schematic" -> () -> {
+                var level = Minecraft.getInstance().level;
+                var schematics = "com.simibubi.create.content.schematics.";
+                var schematic = Class.forName("net.createmod.catnip.levelWrappers.SchematicLevel");
+                var handler = Class.forName("com.simibubi.create.CreateClient").getField("SCHEMATIC_HANDLER").get(null);
+                var renderers = handler.getClass().getDeclaredField("renderers");
+                renderers.setAccessible(true);
+                ((Object[]) renderers.get(handler))[0] = Class.forName(schematics + "client.SchematicRenderer")
+                        .getConstructor(schematic)
+                        .newInstance(schematic.getConstructor(Level.class).newInstance(level));
+            };
+            // The same call as when a storage boat or minecart is drawn in a slot
+            case "sophisticatedstorageinmotion" -> () -> {
+                var client = "net.p3pp3rf1y.sophisticatedstorageinmotion.client.";
+                var getMovingStorage = Class.forName(client + "MovingStorageItemRenderer").getDeclaredMethod(
+                        "getMovingStorage", Minecraft.class);
+                getMovingStorage.setAccessible(true);
+                for (var name : List.of("storage_boat", "storage_minecart")) {
+                    var item = ForgeRegistries.ITEMS
+                            .getValue(new ResourceLocation("sophisticatedstorageinmotion", name));
+                    getMovingStorage.invoke(IClientItemExtensions.of(item).getCustomRenderer(),
+                            Minecraft.getInstance());
+                }
+            };
+            // Shows or hides the minimap like its key, it keeps the level of the last time that it was drawn
+            case "xaerominimap" -> () -> {
+                var toggle = Class.forName("xaero.hud.minimap.controls.key.function.ToggleMapFunction");
+                var constructor = toggle.getDeclaredConstructor();
+                constructor.setAccessible(true);
+                toggle.getMethod("onPress").invoke(constructor.newInstance());
+            };
+            // It remembers the player when another slot is selected
+            case "ntgl" -> () -> {
+                var inventory = Minecraft.getInstance().player.getInventory();
+                inventory.selected = (inventory.selected + 1) % 9;
+            };
+            // The same call as when a player is drawn
+            case "mca" -> () -> {
+                var player = Minecraft.getInstance().player;
+                Class.forName("forge.net.conczin.mca.client.model.CommonVillagerModel").getMethod("getVillager",
+                        Level.class, UUID.class).invoke(null, player.level(), player.getUUID());
+            };
+            // The library itself has no tabs with buttons, so this adds one while the creative inventory is open
+            case "fluffy_fur" -> () -> {
+                var buttons = (Collection<Object>) Class.forName(
+                        "mod.maxbogomol.fluffy_fur.client.event.FluffyFurClientEvents").getField(
+                                "subCreativeTabButtons")
+                        .get(null);
+                // Without the constructor, which needs a tab
+                var type = Class.forName("mod.maxbogomol.fluffy_fur.client.gui.components.SubCreativeTabButton");
+                var unsafe = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+                unsafe.setAccessible(true);
+                var button = ((sun.misc.Unsafe) unsafe.get(null)).allocateInstance(type);
+                type.getField("screen").set(button, Minecraft.getInstance().screen);
+                buttons.add(button);
+                // It can't be drawn without a tab
+                Minecraft.getInstance().setScreen(null);
+            };
+            // A quest of the player on the server that waits for a biome
+            case "questlog_server" -> () -> {
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                server.execute(() -> guarded("questlog_server", () -> {
+                    var objective = new JsonObject();
+                    objective.addProperty("type", "questlog:visit_biome");
+                    objective.addProperty("biome", "minecraft:the_void");
+                    var objectives = new JsonArray();
+                    objectives.add(objective);
+                    var json = new JsonObject();
+                    json.addProperty("title", "Test");
+                    json.addProperty("description", "Test");
+                    json.add("objectives", objectives);
+                    var players = Class.forName("org.infernalstudios.questlog.core.ServerPlayerManager");
+                    var manager = players.getMethod("getManagerByPlayer", Player.class).invoke(
+                            players.getField("INSTANCE").get(null), server.getPlayerList().getPlayers().get(0));
+                    var quest = Class.forName("org.infernalstudios.questlog.core.quests.Quest");
+                    manager.getClass().getMethod("addQuest", quest).invoke(manager, quest.getMethod("create",
+                            JsonObject.class, ResourceLocation.class, manager.getClass()).invoke(null, json,
+                                    new ResourceLocation("atltest", "biome"), manager));
+                }));
+            };
             // A child that visits a hut keeps its last path. Without a colony it would be removed, so it is not in the
             // level
             case "minecolonies" -> () -> {
@@ -926,7 +1025,9 @@ final class ModTriggers {
     private static void guarded(String modId, Trigger trigger) {
         var required = switch (modId) {
             case "iceandfire_path" -> "iceandfire";
-            case "customnpcs_moved" -> "customnpcs";
+            case "customnpcs_level", "customnpcs_moved" -> "customnpcs";
+            case "create_schematic" -> "create";
+            case "questlog_server" -> "questlog";
             case "palladium_geckolib" -> "palladium";
             default -> modId;
         };

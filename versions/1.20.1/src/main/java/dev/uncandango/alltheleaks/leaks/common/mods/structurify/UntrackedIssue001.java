@@ -8,7 +8,7 @@ import java.util.Map;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 
-@Issue(modId = "structurify", versionRange = "[2.0.43,)", mixins = "main.ChunkGeneratorHeightCacheMixin", description = "Clears the height caches of the worker threads when the server stops")
+@Issue(modId = "structurify", versionRange = "[2.0.29,)", mixins = "main.ChunkGeneratorHeightCacheMixin", suspects = "com.faboslav.structurify.common.world.level.chunk.ChunkGeneratorHeightCacheKey#heightAccessor", description = "Clears the height caches of the worker threads when the server stops")
 public class UntrackedIssue001 {
     private static final List<WeakReference<Map<?, ?>>> CACHES = new ArrayList<>();
 
