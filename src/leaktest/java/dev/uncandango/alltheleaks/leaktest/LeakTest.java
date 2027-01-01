@@ -4,10 +4,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -17,9 +21,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelResource;
-//? if <=1.21.1 {
-/*import net.minecraft.client.gui.screens.TitleScreen;
-*///?}
 //? if forge {
 /*import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
 import net.minecraftforge.api.distmarker.Dist;
@@ -96,7 +97,10 @@ public class LeakTest {
     //?}
     // These work outside of the test world
     private static final Set<String> ANYWHERE = Set.of("run", "wait", "world", "create", "joined", "leave", "release",
-            "stop", "screen", "press", "shot", "searched");
+            "stop", "screen", "press", "shot", "searched", "connect");
+    // What also works on the server of the "connect" step
+    private static final Set<String> ON_LOCAL_SERVER = Set.of("c", "inventory", "close");
+    private static final String LOCAL_SERVER = "127.0.0.1";
 
     private static final String REJOIN = """
             wait 200
@@ -255,6 +259,11 @@ public class LeakTest {
     public static boolean inTestWorld() {
         var server = Minecraft.getInstance().getSingleplayerServer();
         return server != null && Files.exists(server.getWorldPath(LevelResource.ROOT).resolve(MARKER));
+    }
+
+    private static boolean onLocalServer() {
+        var server = Minecraft.getInstance().getCurrentServer();
+        return server != null && server.ip.equals(LOCAL_SERVER);
     }
 
     static void serverCommand(String command) {
@@ -472,7 +481,7 @@ public class LeakTest {
         var parts = line.split(" ", 2);
         var step = parts[0];
         var argument = parts.length > 1 ? parts[1] : "";
-        if (!ANYWHERE.contains(step) && !inTestWorld()) {
+        if (!ANYWHERE.contains(step) && !inTestWorld() && !(ON_LOCAL_SERVER.contains(step) && onLocalServer())) {
             throw new IllegalStateException("\"" + line + "\" only runs in the test world");
         }
         if (!step.equals("passed") && !step.equals("reloaded") && !step.equals("searched") && !step.equals("joined") && !step.equals("create") && !step.equals("bypassed"))
@@ -552,6 +561,24 @@ public class LeakTest {
                 } else {
                     STEPS.addFirst(line);
                     pause = 20;
+                }
+            }
+            // Joins the dedicated server on this computer, it has to run already
+            case "connect" -> {
+                if (joined) {
+                    throw new IllegalStateException("leave the world first");
+                } else if (minecraft.getSingleplayerServer() != null) {
+                    // Still saving
+                    STEPS.addFirst(line);
+                    pause = 20;
+                } else {
+                    //? if <=1.20.1 {
+                    /*ConnectScreen.startConnecting(new TitleScreen(), minecraft, ServerAddress.parseString(LOCAL_SERVER),
+                            new ServerData("Leak test", LOCAL_SERVER, false), false);
+                    *///?} else {
+                    ConnectScreen.startConnecting(new TitleScreen(), minecraft, ServerAddress.parseString(LOCAL_SERVER),
+                            new ServerData("Leak test", LOCAL_SERVER, ServerData.Type.OTHER), false, null);
+                    //?}
                 }
             }
             case "joined" -> {

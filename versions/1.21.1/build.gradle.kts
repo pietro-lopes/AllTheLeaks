@@ -190,18 +190,20 @@ neoForge {
         }
         register("server-jei") {
             server()
-            gameDirectory = file("runs/server")
+            gameDirectory = file(if (onlyMods == null) "runs/server" else "runs/server-few")
             sourceSet = sourceSets.getByName("jeiServer")
         }
         register("server-emi") {
             server()
-            gameDirectory = file("runs/server")
+            gameDirectory = file(if (onlyMods == null) "runs/server" else "runs/server-few")
             sourceSet = sourceSets.getByName("emiServer")
         }
         configureEach {
             logLevel = org.slf4j.event.Level.DEBUG
-            // The leak test goes through all the mods, joining the world again is very slow with less
-            jvmArgument(if (leakTest && onlyMods == null) "-Xmx10000m" else "-Xmx8000m")
+            // The leak test goes through all the mods, joining the world again is very slow with less.
+            // Set another limit with -PmaxMemory=<MB>, to run a server and a client at the same time
+            val maxMemory = findProperty("maxMemory") ?: if (leakTest && onlyMods == null) 10000 else 8000
+            jvmArgument("-Xmx${maxMemory}m")
             jvmArgument("-XX:+IgnoreUnrecognizedVMOptions")
             jvmArgument("-XX:+AllowEnhancedClassRedefinition")
             jvmArgument("-XX:+DisableExplicitGC")
@@ -302,6 +304,7 @@ val instanceMods = listOf(
     "celestisynth-1-21-1-1672331",
     "cerbons-api-955605",
     "charta-1150549",
+    "chunky-pregenerator-forge-485681",
     "citadel-1-21-1-port-1415723",
     "cloth-config-348521",
     "coastal-waves-1155936",
@@ -309,9 +312,11 @@ val instanceMods = listOf(
     "codechicken-lib-1-8-242818",
     "cold-sweat-506194",
     "common-network-806044",
+    "configurable-1092048",
     "connectivity-470193",
     "construction-sticks-1156098",
     "cooking-for-blockheads-231484",
+    "copycats-968398",
     // "corail-tombstone-243707",
     "coroutil-237749",
     "crafting-tweaks-233071",
@@ -330,6 +335,7 @@ val instanceMods = listOf(
     "dashpanels-1585610",
     "datapack-anvil-432817",
     "diorama-1748961",
+    "discord-chat-connect-1198238",
     "dmr-975216",
     "doggy-talents-next-694492",
     "domum-ornamentum-527361",
@@ -413,6 +419,7 @@ val instanceMods = listOf(
     "naturalist-627986",
     "natures-aura-306626",
     "nautec-1107394",
+    "neruina-851046",
     "occultism-361026",
     "olympus-mythology-1667111",
     "open-loader-354339",
@@ -444,6 +451,7 @@ val instanceMods = listOf(
     "reactive-815568",
     "refined-storage-243076",
     "refined-storage-jei-integration-1230497",
+    "reliable-emi-1411826",
     "relics-mod-445274",
     "reliquary-reincarnations-241319",
     "replication-638351",
@@ -457,12 +465,14 @@ val instanceMods = listOf(
     "selene-499980",
     "serene-seasons-291874",
     "shatterbyte-lib-916747",
+    "simple-voice-chat-416089",
     "smartbrainlib-661293",
     "smithing-template-viewer-1133580",
     "sophisticated-backpacks-422301",
     "sophisticated-core-618298",
     "spark-361579",
     "spectrum-556967",
+    "spice-of-life-berry-edition-1591480",
     "structurize-298744",
     "super-factory-manager-306935",
     "supplementaries-412082",
@@ -490,6 +500,7 @@ val instanceMods = listOf(
     "xaeros-minimap-263420",
     "xaeros-world-map-317780",
     "xycraft-653786",
+    "yacl-667299",
     "zerocore-247921",
     "zeta-968868",
 )
@@ -519,8 +530,15 @@ val runOnlyMods = mapOf(
     "ftb-jei-extras-1103259" to listOf(jeiRuntimeOnly),
     "emi-580555" to listOf(emiRuntimeOnly, emiServerRuntimeOnly),
     "emi-loot-681783" to listOf(emiRuntimeOnly, emiServerRuntimeOnly),
+    "reliable-emi-1411826" to listOf(emiRuntimeOnly, emiServerRuntimeOnly),
     "entity-model-features-844662" to listOf(jeiRuntimeOnly, emiRuntimeOnly),
     "entity-texture-features-fabric-568563" to listOf(jeiRuntimeOnly, emiRuntimeOnly),
+)
+
+// Mods that are not on CurseForge, "<slug>" to the version id of Modrinth. Only for the clients, a server crashes with them
+val modrinthMods = mapOf(
+    // 2.1.4
+    "item-interactions-mod" to "EJDiGrxp",
 )
 // A typo would silently load the mod in all runs
 (runOnlyMods.keys - instanceMods - lockedMods.keys).let { require(it.isEmpty()) { "Only in runOnlyMods: $it" } }
@@ -537,7 +555,7 @@ val devRunMods: Map<String, String> by lazy {
         newestMods(instanceMods, minecraftVersion, 6) + lockedMods
     } else {
         val all = newestMods(instanceMods + namedMods, minecraftVersion, 6) + lockedMods
-        val unknown = onlyMods - all.keys.map { it.substringBeforeLast("-") }.toSet()
+        val unknown = onlyMods - all.keys.map { it.substringBeforeLast("-") }.toSet() - modrinthMods.keys
         require(unknown.isEmpty()) { "Unknown onlyMods: $unknown" }
         all.filterKeys { it.substringBeforeLast("-") in onlyMods }
     }
@@ -563,6 +581,7 @@ mapOf(
     "gadgetsngizmos-2.2.4.jar" to "curse.maven:create-aeronautics-gadgets-and-gizmos-1537945:10448926",
     "veil-neoforge-1.21.1-4.3.2.jar" to "curse.maven:sable-1312371:8673825",
     "sable-companion-common-1.21.1-1.6.0.jar" to "curse.maven:sable-1312371:8673825",
+    "xaerolib-neoforge-1.21.1-1.0.45.jar" to "curse.maven:xaeros-minimap-263420:7412188",
 ).forEach { (jar, mod) ->
     copyToLibs(jar) { configurations.detachedConfiguration(dependencies.create("$mod@jar")).singleFile }
 }
@@ -622,9 +641,17 @@ dependencies {
     compileOnly("blank:gadgetsngizmos:2.2.4")
     compileOnly("blank:veil-neoforge:1.21.1:4.3.2")
     compileOnly("blank:sable-companion-common:1.21.1:1.6.0")
+    compileOnly("blank:xaerolib-neoforge:1.21.1:1.0.45")
 }
 
 // Mods loaded by the dev runs, see devMods above
+if (devMods == "instance") {
+    modrinthMods.filterKeys { onlyMods == null || it in onlyMods }.forEach { (mod, versionId) ->
+        listOf(jeiRuntimeOnly, emiRuntimeOnly).forEach {
+            it.dependencies.add(dependencies.create("maven.modrinth:$mod:$versionId"))
+        }
+    }
+}
 (listOf(configurations.runtimeOnly.get()) + runOnlyMods.values.flatten()).distinct().forEach { configuration ->
     configuration.dependencies.addAllLater(provider {
         devRunMods

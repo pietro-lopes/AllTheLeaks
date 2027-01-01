@@ -33,6 +33,7 @@ cataclysm = { module = "curse.maven:lendercataclysm-551586", version = "8706841"
 cb-multipart = { module = "curse.maven:cb-multipart-258426", version = "7280616" }
 celestisynth = { module = "curse.maven:celestisynth-1-21-1-1672331", version = "8867800" } # celestisynth-1.21.1-1.3.9.jar
 charta = { module = "curse.maven:charta-1150549", version = "8029373" } # charta-neoforge-1.21.1-1.2.5.jar
+chunky = { module = "curse.maven:chunky-pregenerator-forge-485681", version = "5437053" } # Chunky-1.4.16.jar
 citadel = { module = "curse.maven:citadel-1-21-1-port-1415723", version = "7982052" }
 coastal-waves = { module = "curse.maven:coastal-waves-1155936", version = "7208601" }
 cobblemon = { module = "curse.maven:cobblemon-687131", version = "9341850" } # Cobblemon-neoforge-1.8.4+1.21.1.jar
@@ -41,6 +42,7 @@ cold-sweat = { module = "curse.maven:cold-sweat-506194", version = "9391557" } #
 connectivity = { module = "curse.maven:connectivity-470193", version = "5728632" } # connectivity-1.21-5.8.jar
 construction-sticks = { module = "curse.maven:construction-sticks-1156098", version = "10062952" } # ConstructionSticks-1.21.1-1.5.1.jar
 cooking-for-blockheads = { module = "curse.maven:cooking-for-blockheads-231484", version = "8404453" }
+copycats = { module = "curse.maven:copycats-968398", version = "6601966" } # copycats-3.0.1+mc.1.21.1-neoforge.jar
 corail-tombstone = { module = "curse.maven:corail-tombstone-243707", version = "6956885" } # tombstone-1.20.1-9.0.9.jar
 crafting-tweaks = { module = "curse.maven:crafting-tweaks-233071", version = "6784518" }
 create = { module = "curse.maven:create-328085", version = "6323264" }
@@ -53,6 +55,7 @@ curios = { module = "curse.maven:curios-continuation-1037991", version = "563895
 dashpanels = { module = "curse.maven:dashpanels-1585610", version = "8592505" } # dashpanels 2.1
 dimension-stacking = { module = "curse.maven:dimension-stacking-1833862", version = "10609061" } # dimensionstacking-neoforge-1.21.1-1.2.1.jar
 diorama = { module = "curse.maven:diorama-1748961", version = "10079859" } # diorama-0.13.0-neoforge-1.21.1.jar
+discord-chat-connect = { module = "curse.maven:discord-chat-connect-1198238", version = "6752503" } # discord_chat_mod-neoforge-1.21.1-2.5.4.jar
 doggy-talents = { module = "curse.maven:doggy-talents-next-694492", version = "5611845" } # DoggyTalentsNext-1.21-1.18.28.jar
 draconic-evolution = { module = "curse.maven:draconic-evolution-223565", version = "6943035" }
 dragon-mounts-remastered = { module = "curse.maven:dragon-mounts-remastered-975216", version = "6974554" } # Dragon Mounts Remastered-1.21.1-1.9.2.jar
@@ -91,6 +94,7 @@ industrial-foregoing = { module = "curse.maven:industrial-foregoing-266515", ver
 inventory-tweaks-refoxed = { module = "curse.maven:inventory-tweaks-refoxed-976858", version = "6407807" }
 irons-spellbooks = { module = "io.redspace:irons_spellbooks", version = "1.21-3.7.1" }
 irregular-implements = { module = "maven.modrinth:irregular-implements", version = "wPFDnaEd" } # irregular-implements-1.21.1-1.5.0-build.70.jar
+item-interactions-mod = { module = "maven.modrinth:item-interactions-mod", version = "TFmBUo7d" } # item-interactions-mod-neoforge+1.21.1-2.1.1.jar
 jade = { module = "curse.maven:jade-324717", version = "5639932" } # 15.1.8+neoforge
 jade-addons = { module = "curse.maven:jade-addons-583345", version = "9056575" } # JadeAddons-1.21.1-NeoForge-6.1.2.jar
 jei = { module = "curse.maven:jei-238222", version = "5781938" } # jei-1.21.1-neoforge-19.19.6.236.jar
@@ -119,6 +123,7 @@ mowzies-mobs = { module = "curse.maven:mowzies-mobs-250498", version = "7760267"
 naturalist = { module = "curse.maven:naturalist-627986", version = "10666730" } # naturalist-2.1.3-neoforge-1.21.1.jar
 natures-aura = { module = "curse.maven:natures-aura-306626", version = "5966337" }
 nautec = { module = "curse.maven:nautec-1107394", version = "6544236" }
+neruina = { module = "curse.maven:neruina-851046", version = "7045678" } # neruina-3.1.0+1.21.1-neoforge.jar
 occultism = { module = "curse.maven:occultism-361026", version = "5793616" } # occultism-1.21.1-neoforge-1.161.3.jar
 octolib = { module = "curse.maven:octo-lib-916747", version = "6932487" }
 oritech = { module = "curse.maven:oritech-1030830", version = "6807350" }
@@ -137,6 +142,7 @@ railcraft-reborn = { module = "curse.maven:railcraft-reborn-901491", version = "
 rainbows = { module = "curse.maven:rainboows-1121832", version = "6416604" }
 rctmod = { module = "curse.maven:rctmod-1009534", version = "7279672" }
 reactive = { module = "curse.maven:reactive-815568", version = "7673283" }
+reliable-emi = { module = "curse.maven:reliable-emi-1411826", version = "8591428" } # remi-neoforge-1.21.1-4.1.0.jar
 relics = { module = "curse.maven:relics-mod-445274", version = "7892241" }
 reliquary = { module = "curse.maven:reliquary-reincarnations-241319", version = "5860336" } # reliquary-1.21.1-2.0.44.1245.jar
 replication = { module = "curse.maven:replication-638351", version = "7199349" }
@@ -144,10 +150,12 @@ replication-ae2-bridge = { module = "curse.maven:replication-ae2-bridge-1264781"
 sable = { module = "curse.maven:sable-1312371", version = "8673825" }
 security-craft = { module = "curse.maven:security-craft-64760", version = "5655403" } # 1.9.10-beta9
 serene-seasons = { module = "curse.maven:serene-seasons-291874", version = "5753503" } # SereneSeasons-neoforge-1.21.1-10.1.0.1.jar
+simple-voice-chat = { module = "curse.maven:simple-voice-chat-416089", version = "6687271" } # voicechat-neoforge-1.21.1-2.5.31.jar
 smithing-template-viewer = { module = "curse.maven:smithing-template-viewer-1133580", version = "5871981" } # smithingtemplateviewer-1.0.0.jar
 sophisticated-core = { module = "curse.maven:sophisticated-core-618298", version = "5810072" } # sophisticatedcore-1.21-0.6.45.722.jar
 spark = { module = "curse.maven:spark-361579", version = "5759671" } # 1.10.109-neoforge
 spectrum = { module = "curse.maven:spectrum-556967", version = "10079079" } # spectrum-1.13.1-1.21.1-neo.jar
+spice-of-life-berry-edition = { module = "curse.maven:spice-of-life-berry-edition-1591480", version = "8555994" } # SpiceOfLifeBerry-NeoForge-1.21.1-0.31.jar
 super-factory-manager = { module = "curse.maven:super-factory-manager-306935", version = "6361523" }
 supplementaries = { module = "curse.maven:supplementaries-412082", version = "6462647" }
 tfmg-community-edition = { module = "curse.maven:tfmg-community-edition-1653026", version = "9482161" } # tfmg-1.21.1-1.3.3a-community.jar
@@ -167,7 +175,7 @@ vaskars-remains = { module = "curse.maven:vaskars-remains-1708269", version = "1
 vortylib = { module = "curse.maven:vortylib-1578928", version = "10315208" } # vortylib-neoforge-1.3.2.jar
 weavers-paradise = { module = "curse.maven:weavers-paradise-1334789", version = "9479905" } # weaversparadise-1.6.4.jar
 what-are-they-up-to = { module = "curse.maven:what-are-they-up-to-945479", version = "6418577" }
-xaeros-minimap = { module = "curse.maven:xaeros-minimap-263420", version = "6012855" } # Xaeros_Minimap_24.7.1_NeoForge_1.21.jar
+xaeros-minimap = { module = "curse.maven:xaeros-minimap-263420", version = "7412188" } # xaerominimap-neoforge-1.21.1-25.3.5.jar
 xaeros-world-map = { module = "curse.maven:xaeros-world-map-317780", version = "9067277" } # xaeroworldmap-neoforge-1.21.1-1.47.0.jar
 xycraft = { module = "curse.maven:xycraft-653786", version = "5601037" }
 zeta = { module = "curse.maven:zeta-968868", version = "9804404" } # 1.1-41
@@ -341,4 +349,12 @@ compile = [
     "vaskars-remains",
     "xaeros-world-map",
     "zeta",
+    "simple-voice-chat",
+    "chunky",
+    "copycats",
+    "neruina",
+    "discord-chat-connect",
+    "spice-of-life-berry-edition",
+    "reliable-emi",
+    "item-interactions-mod",
 ]

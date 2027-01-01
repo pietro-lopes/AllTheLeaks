@@ -13,6 +13,7 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 - Players and other entities held by the last hit that the Extendo Grip of Create remembers ([Create #10070](https://github.com/Creators-of-Create/Create/issues/10070))
 - Old client levels held by EMF Compat Core
 - Mobs in the test level of Supplementaries, held by Adaptive Performance Tweaks
+- The last singleplayer world, which stayed in memory after joining a multiplayer server, held by Chunky, Copycats+, Discord Chat Mod, Item Interactions, Neruina, Radical Cobblemon Trainers, Reliable EMI, Simple Voice Chat, Spice of Life: Berry Edition, Xaero's Minimap and Xaero's World Map
 
 ## 2.2.0
 
