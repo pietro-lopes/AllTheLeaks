@@ -1376,12 +1376,85 @@ public class HeapLeaks {
         phase("leave out what is not needed");
         fixList = fixes;
         fixListComplete = free;
+        threadLocals = fixes.stream().map(this::threadLocals).toList();
         int c = 0;
         System.out.println("The paths are real, but which reference to blame (between **) is a GUESS. From the second one on, each is only what");
         System.out.println("is left if the guesses before it are right. Use --ignore to try another reference.");
-        for (var f : fixes) System.out.println("FIX " + ++c + (c == 1 ? " (guess) " : " (guess, if the ones before are fixed) ") + f.text + "\n     " + f.path);
+        for (var f : fixes) System.out.println("FIX " + ++c + (c == 1 ? " (guess) " : " (guess, if the ones before are fixed) ") + f.text + "\n     " + f.path
+                + String.join("", threadLocals.get(c - 1).stream().map(line -> "\n     THREADLOCAL " + line).toList()));
         System.out.println("FIXLIST " + fixes.size() + " guessed references, " + (free ? "checked in this dump: with all of them ignored nothing holds the leaked objects"
                 : "INCOMPLETE: stopped at a limit, something can still hold the leaked objects"));
+    }
+
+    List<List<String>> threadLocals = List.of(); // for each of fixList
+
+    /**
+     * A path through the values of a thread only shows the thread. For each ThreadLocal in it, this is what the path can't show:
+     * the thread, what keeps the ThreadLocal and what makes its values. That is where the mod is that set the value
+     */
+    List<String> threadLocals(Fix f) {
+        var lines = new ArrayList<String>();
+        var thread = "";
+        for (var r : f.refs) {
+            if (r == null || r.declared == null || r.holder < 0) continue;
+            var field = string(r.nameId);
+            if (field.equals("threadLocals") || field.equals("inheritableThreadLocals")) thread = javaString(ix(value(r.holder, "name")));
+            if (!field.equals("value") || !name(r.holder).equals("java.lang.ThreadLocal$ThreadLocalMap$Entry")) continue;
+            lines.add("Value of a `ThreadLocal` in the thread " + code(thread.isEmpty() ? "?" : thread));
+            int key = ix(value(r.holder, "referent"));
+            if (key < 0) {
+                lines.add("The `ThreadLocal` itself is gone. Its value stays until the thread ends or cleans up its map");
+                continue;
+            }
+            var kept = keepers(key);
+            lines.add(kept.isEmpty() ? "What keeps the `ThreadLocal` was not found" : "Kept by " + String.join(" -> ", kept));
+            int supplier = name(key).equals("java.lang.ThreadLocal$SuppliedThreadLocal") ? ix(value(key, "supplier")) : -1;
+            if (supplier >= 0) lines.add("Its first value is made by " + withModule(name(supplier), module(name(supplier))));
+            else if (!name(key).equals("java.lang.ThreadLocal")) lines.add("Its class is " + withModule(name(key), module(name(key))));
+        }
+        return lines;
+    }
+
+    static String withModule(String text, String module) { return code(readable(text)) + (module.isEmpty() ? "" : " (" + module + ")"); }
+
+    static final int MAX_KEEPERS = 20_000; // objects, a ThreadLocal is usually in a static field or close to one
+
+    /** From the nearest static field to the object, without collections. From the nearest field of a mod or the game when there is no static */
+    List<String> keepers(int object) {
+        var seen = new HashMap<Integer, Integer>(); // object to the next one on the way to the first
+        var queue = new ArrayList<Integer>();
+        seen.put(object, -1);
+        queue.add(object);
+        int nearest = -1;
+        for (int h = 0; h < queue.size(); h++) {
+            int i = queue.get(h);
+            for (int r = (int) rootsOf.get(i + 1L); r >= 0; r = prevRoot[r]) {
+                if (rootA.a[r] == 0) continue;
+                var field = className(rootA.a[r]) + "." + string(rootB.a[r]);
+                var path = way(i, seen);
+                path.add(0, withModule("static " + field, rootModule(rootName(r))));
+                return path;
+            }
+            for (long e = first(i), z = last(i); e < z && queue.size() < MAX_KEEPERS; e++) {
+                int s = edges.i4(4 * e);
+                if (seen.putIfAbsent(s, i) != null) continue;
+                queue.add(s);
+                if (nearest >= 0) continue;
+                var ref = ref(s, i);
+                if (ref != null && owner(ref) != 0) nearest = s;
+            }
+        }
+        return nearest < 0 ? List.of() : way(nearest, seen);
+    }
+
+    /** the fields on the way, only those of mods and the game */
+    private List<String> way(int from, Map<Integer, Integer> next) {
+        var path = new ArrayList<String>();
+        for (int i = from, to; (to = next.get(i)) >= 0; i = to) {
+            var ref = ref(i, to);
+            if (ref != null && owner(ref) != 0) path.add(withModule(name(i) + text(ref), module(ref)));
+        }
+        return path;
     }
 
     static <K, V> HashMap<K, Set<V>> copy(Map<K, Set<V>> m) {
@@ -1891,6 +1964,9 @@ public class HeapLeaks {
             for (var f : fixList) {
                 out.println("### " + ++c + ". " + code(readable(f.text.startsWith("ROOT ") || f.text.startsWith("STATIC ") ? readableRoot(f.text) : f.text)) + "\n");
                 trace(out, f.trace);
+                // Not in the code block, programs read the path from that
+                threadLocals.get(c - 1).forEach(line -> out.println("- " + line));
+                if (!threadLocals.get(c - 1).isEmpty()) out.println();
             }
             if (fixListComplete) out.println("Checked in this heap dump: without " + (fixList.size() == 1 ? "this reference" : "these references") + " nothing holds the leaked objects.\n");
         }

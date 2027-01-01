@@ -4,6 +4,9 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 
 ## [Unreleased]
 
+### Changed
+- The report of `/atl find_leaks` tells more about what a `ThreadLocal` holds: the thread, the field that keeps the `ThreadLocal`, and the mod that makes its values
+
 ### Fixed
 - The errors of Ingredient Dedupe with the ore hammers of AllTheOres, which could disable a part of JEI ([#118](https://github.com/pietro-lopes/AllTheLeaks/issues/118))
 - Players that left the world or respawned, held by Fairy Lights

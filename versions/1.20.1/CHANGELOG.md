@@ -4,6 +4,9 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 
 ## [Unreleased]
 
+### Changed
+- The report of `/atl find_leaks` tells more about what a `ThreadLocal` holds: the thread, the field that keeps the `ThreadLocal`, and the mod that makes its values
+
 ### Fixed
 - Players and other entities held by the last hit that the Extendo Grip of Create remembers, before only a respawn was covered ([Create #10070](https://github.com/Creators-of-Create/Create/issues/10070))
 - Memory leaks of Elytra Trims, Mutant Monsters and Puzzles Lib

@@ -4,6 +4,9 @@ Write changes under `[Unreleased]`. The publish workflow raises `mod_version` an
 
 ## [Unreleased]
 
+### Changed
+- The report of `/atl find_leaks` tells more about what a `ThreadLocal` holds: the thread, the field that keeps the `ThreadLocal`, and the mod that makes its values
+
 ## 1.2.0
 
 ### Added
