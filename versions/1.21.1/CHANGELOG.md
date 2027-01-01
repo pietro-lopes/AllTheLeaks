@@ -16,23 +16,30 @@ publish workflow raises `modVersion` and renames that section to the new version
 Old worlds, chunks, players or mobs could stay in memory because of these mods, so the game used more of it than it needs:
 
 - Adaptive Performance Tweaks, together with Supplementaries
+- Amber, after dying
 - Chunky
+- Cold Sweat, after dying
 - Copycats+
 - Create, when using the Extendo Grip ([Create #10070](https://github.com/Creators-of-Create/Create/issues/10070))
 - Discord Chat Mod
 - EMF Compat Core
+- Evil Crawling Thing, after dying
 - Fairy Lights
 - Gadgets & Gizmos
 - Item Interactions
 - Knight Lib
+- Konfig, after dying
 - Neruina
 - Olympus!
+- ParCool X Sable, after dying
+- Power Grid, after dying
 - Radical Cobblemon Trainers
 - Reliable EMI
 - ReplicateFantasy
 - Simple Voice Chat
 - Spice of Life: Berry Edition
 - Synaxis, together with Supplementaries
+- TaCZ Mechanics, which kept every sound that was played
 - Xaero's Minimap
 - Xaero's World Map
 

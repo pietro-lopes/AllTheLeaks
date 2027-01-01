@@ -14,6 +14,7 @@ adaptive-performance-tweaks = { module = "curse.maven:adaptive-performance-tweak
 adaptive-nemesis = { module = "curse.maven:an-adaptive-nemesis-1530829", version = "10639923" } # adaptive_nemesis-1.1.1.jar
 alexs-mobs = { module = "curse.maven:alexs-mobs-1-21-1-port-1415721", version = "7528193" }
 all-the-tweaks = { module = "curse.maven:all-the-tweaks-364120", version = "8100595" }
+amber = { module = "curse.maven:amber-lib-1139910", version = "9837252" } # amber-neoforge-11.7.1-1.21.1.jar
 ambientsounds = { module = "curse.maven:ambientsounds-254284", version = "5744185" } # AmbientSounds_NEOFORGE_v6.1.2_mc1.21.1.jar
 apotheosis = { module = "curse.maven:apotheosis-313970", version = "6926309" }
 aquamirae = { module = "curse.maven:aquamirae-536254", version = "9228645" } # aquamirae-neoforge-1.21.1-7.2.13.jar
@@ -70,6 +71,7 @@ entity-model-features = { module = "curse.maven:entity-model-features-844662", v
 entity-texture-features = { module = "curse.maven:entity-texture-features-fabric-568563", version = "5734430" } # entity_texture_features_neoforge_1.21-6.2.5.jar
 entityculling = { module = "maven.modrinth:entityculling", version = "VgprkY4E" } # entityculling-neoforge-1.6.7-mc1.21.jar
 eternal-starlight = { module = "curse.maven:eternal-starlight-1080592", version = "7125945" }
+evil-crawler = { module = "curse.maven:evil-crawling-thing-java-port-1837042", version = "10567478" } # evilcrawler_neoforge_1.21.1-1.0.4.jar
 evilcraft = { module = "curse.maven:evilcraft-74610", version = "5602422" } # 1.2.50
 fairylights = { module = "curse.maven:fairylights-1537594", version = "8085852" } # fairylights-neoforge-1.21.1-1.1.2.jar
 fauna-engine = { module = "curse.maven:fauna-engine-1766276", version = "10638463" } # faunaengine-1.4-1.21.1-neoforge.jar
@@ -104,6 +106,7 @@ juicy-chests = { module = "curse.maven:juicy-chests-animated-chest-opening-loot-
 just-dire-things = { module = "curse.maven:just-dire-things-1002348", version = "5615453" } # justdirethings-1.0.0.jar
 just-enough-professions = { module = "curse.maven:just-enough-professions-jep-417645", version = "5805652" } # JustEnoughProfessions-neoforge-1.21.1-4.0.3.jar
 knight-lib = { module = "curse.maven:knight-lib-1105855", version = "10757871" } # knightlib 2.2.0
+konfig = { module = "curse.maven:konfig-1479633", version = "9515412" } # konfig-neoforge-0.10.3-1.21.1.jar
 lionfish-api = { module = "curse.maven:lionfish-api-1001614", version = "6168249" }
 lithium = { module = "maven.modrinth:lithium", version = "fyVzZaMa" } # lithium-neoforge-0.14.6+mc1.21.1.jar
 loconautics = { module = "curse.maven:createloconautics-1793084", version = "10582721" } # loconautics-0.1.5BETA.jar
@@ -127,11 +130,13 @@ neruina = { module = "curse.maven:neruina-851046", version = "7045678" } # nerui
 occultism = { module = "curse.maven:occultism-361026", version = "5793616" } # occultism-1.21.1-neoforge-1.161.3.jar
 octolib = { module = "curse.maven:octo-lib-916747", version = "6932487" }
 oritech = { module = "curse.maven:oritech-1030830", version = "6807350" }
+parcoolxsable = { module = "curse.maven:parcoolxsable-1660330", version = "8761200" } # parcoolxsable-1.21.1-1.2.0.jar
 patchouli = { module = "curse.maven:patchouli-306770", version = "6842247" }
 perception = { module = "curse.maven:perception-1112793", version = "7761238" }
 pkgbadges = { module = "curse.maven:pkgbadges-889895", version = "6255319" } # PKGBadges-7.0.jar
 playeranimator = { module = "curse.maven:playeranimator-658587", version = "6007564" } # player-animation-lib-forge-2.0.0+1.21.1.jar
 pneumaticcraft = { module = "curse.maven:pneumaticcraft-repressurized-281849", version = "6288626" }
+power-grid = { module = "curse.maven:power-grid-1321420", version = "8880715" } # powergrid-mc1.21.1-0.6.2.jar
 presence-footsteps = { module = "curse.maven:presence-footsteps-neoforge-1390302", version = "7252696" } # PresenceFootsteps-1.21.1-1.12.0-beta.1-1.21NeoForge.jar
 primal-magick = { module = "curse.maven:primal-magick-545271", version = "6677090" }
 productivebees = { module = "curse.maven:productivebees-377897", version = "5611632" } # productivebees-1.21.0-13.4.0.jar
@@ -160,6 +165,7 @@ spice-of-life-berry-edition = { module = "curse.maven:spice-of-life-berry-editio
 super-factory-manager = { module = "curse.maven:super-factory-manager-306935", version = "6361523" }
 supplementaries = { module = "curse.maven:supplementaries-412082", version = "6462647" }
 synaxis = { module = "curse.maven:synaxis-1526348", version = "10755364" } # synaxis-1.9.0.jar
+tacz-mechanics = { module = "curse.maven:tacz-mechanics-1490290", version = "7781329" } # tacz_mechanics-0.1.0.jar
 tfmg-community-edition = { module = "curse.maven:tfmg-community-edition-1653026", version = "9482161" } # tfmg-1.21.1-1.3.3a-community.jar
 the-awakening = { module = "curse.maven:the-awakening-1565092", version = "10537162" } # awakened-1.26.3-1.21.1.jar
 the-bumblezone = { module = "curse.maven:the-bumblezone-forge-362479", version = "9947061" } # the_bumblezone-7.20.2-1.21.1-neoforge.jar
@@ -361,4 +367,10 @@ compile = [
     "item-interactions-mod",
     "replicate-fantasy",
     "synaxis",
+    "amber",
+    "evil-crawler",
+    "konfig",
+    "parcoolxsable",
+    "power-grid",
+    "tacz-mechanics",
 ]

@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -26,7 +27,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -35,11 +39,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
@@ -198,6 +204,14 @@ final class ModTriggers {
                         "getDummyPlayer", Level.class);
                 var server = Minecraft.getInstance().getSingleplayerServer();
                 server.execute(() -> guarded(modId, () -> getDummyPlayer.invoke(null, server.overworld())));
+                // The mod reads the old player during a respawn. Here it is always the last one that is read
+                var getCap = Class
+                        .forName("com.momosoftworks.coldsweat.common.capability.handler.EntityTempManager")
+                        .getMethod("getTemperatureCap", Entity.class);
+                NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (PlayerEvent.Clone event) -> guarded(modId, () -> {
+                    getCap.invoke(null, event.getEntity());
+                    getCap.invoke(null, event.getOriginal());
+                }));
             };
             // Logs the players it holds, and adds the one of the client. It is there on a server, or with Ars Affinity
             // Fix,
@@ -288,6 +302,36 @@ final class ModTriggers {
                                 ResourceLocation.class).invoke(null, ResourceLocation.parse("create:redstone_link")));
             };
             // Opens the inventory and moves nothing, but the mod remembers the menu like for a click
+            // A sound that is bound to the player and ends by itself
+            case "tacz_mechanics" -> () -> {
+                var minecraft = Minecraft.getInstance();
+                minecraft.getSoundManager().play(new EntityBoundSoundInstance(SoundEvents.EXPERIENCE_ORB_PICKUP,
+                        SoundSource.PLAYERS, 1F, 1F, minecraft.player, 0L));
+            };
+            // What the crawlers remember of a player that they hunted. Without an AI they do not forget it by
+            // themselves
+            case "evilcrawler" -> () -> {
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                server.execute(() -> guarded(modId, () -> {
+                    var player = server.getPlayerList().getPlayers().getFirst();
+                    var crawlers = (List<?>) Class.forName("com.ir3dn4x.evilcrawler.entity.EvilCrawler")
+                            .getMethod("all", Level.class).invoke(null, player.level());
+                    for (var crawler : crawlers) {
+                        for (var name : List.of("hunted", "closing", "grudge"))
+                            field(crawler, name).set(crawler, player);
+                    }
+                    LeakTest.log("crawlers: " + crawlers.size());
+                }));
+            };
+            // The same lookup that ParCool does next to a wall
+            case "parcoolxsable" -> () -> {
+                var lookup = Class.forName("dev.parcoolxsable.ship.Ships").getMethod("frameFor", LivingEntity.class);
+                var minecraft = Minecraft.getInstance();
+                lookup.invoke(null, minecraft.player);
+                var server = minecraft.getSingleplayerServer();
+                server.execute(() -> guarded(modId,
+                        () -> lookup.invoke(null, server.getPlayerList().getPlayers().getFirst())));
+            };
             case "tidypockets" -> () -> {
                 var minecraft = Minecraft.getInstance();
                 minecraft.setScreen(new InventoryScreen(minecraft.player));
