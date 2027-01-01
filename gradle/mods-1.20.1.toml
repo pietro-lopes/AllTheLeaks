@@ -135,6 +135,7 @@ questlog = { module = "curse.maven:questlog-1202066", version = "10182173" } # q
 radiant-gear = { module = "curse.maven:radiant-gear-602199", version = "6029352" } # radiantgear-forge-2.2.0+1.20.1.jar
 railcraft-reborn = { module = "curse.maven:railcraft-reborn-901491", version = "5491848" } # railcraft-reborn-1.20.1-1.1.2.jar
 reliable-emi = { module = "curse.maven:reliable-emi-1411826", version = "8811686" } # remi-forge-1.20.1-4.6.7.jar
+replicate-fantasy = { module = "curse.maven:replicatefantasy-1821156", version = "10620609" } # replicate_fantasy-3.1.0.jar
 sanity = { module = "curse.maven:sanity-descent-into-madness-876448", version = "4625236" } # sanitydim-mc1.20-1.1.0.jar
 serene-seasons = { module = "curse.maven:serene-seasons-291874", version = "5790653" } # SereneSeasons-forge-1.20.1-9.1.0.0.jar
 shulkerboxtooltip = { module = "curse.maven:shulkerboxtooltip-315811", version = "4611155" }
@@ -320,4 +321,5 @@ compile = [
     "reliable-emi",
     "simple-voice-chat",
     "spice-of-life-berry-edition",
+    "replicate-fantasy",
 ]

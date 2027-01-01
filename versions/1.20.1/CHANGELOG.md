@@ -23,6 +23,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Neruina
 - Puzzles Lib
 - Reliable EMI
+- ReplicateFantasy
 - Simple Voice Chat
 - Spice of Life: Berry Edition
 

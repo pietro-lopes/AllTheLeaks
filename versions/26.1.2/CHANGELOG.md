@@ -17,6 +17,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Chunky
 - Item Interactions
 - Neruina
+- ReplicateFantasy
 - Simple Voice Chat
 - Xaero's Minimap
 - Xaero's World Map

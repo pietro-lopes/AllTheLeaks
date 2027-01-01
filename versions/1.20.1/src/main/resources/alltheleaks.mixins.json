@@ -133,6 +133,7 @@
     "accessor.PlayerAdvancementsAccessor",
     "accessor.ServerGamePacketListenerImplAccessor",
     "accessor.ServerLevelAccessor",
+    "main.AbsurdGuardMixin",
     "main.AbstractMultiblockMixin",
     "main.AdvancedCrystallizerRecipeCategoryMixin",
     "main.AE2WTLibCreativeTabMixin",

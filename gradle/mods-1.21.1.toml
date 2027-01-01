@@ -145,6 +145,7 @@ reactive = { module = "curse.maven:reactive-815568", version = "7673283" }
 reliable-emi = { module = "curse.maven:reliable-emi-1411826", version = "8591428" } # remi-neoforge-1.21.1-4.1.0.jar
 relics = { module = "curse.maven:relics-mod-445274", version = "7892241" }
 reliquary = { module = "curse.maven:reliquary-reincarnations-241319", version = "5860336" } # reliquary-1.21.1-2.0.44.1245.jar
+replicate-fantasy = { module = "curse.maven:replicatefantasy-1821156", version = "10621066" } # replicate_fantasy-neoforge-1.21.1-3.1.0.jar
 replication = { module = "curse.maven:replication-638351", version = "7199349" }
 replication-ae2-bridge = { module = "curse.maven:replication-ae2-bridge-1264781", version = "7202614" }
 sable = { module = "curse.maven:sable-1312371", version = "8673825" }
@@ -357,4 +358,5 @@ compile = [
     "spice-of-life-berry-edition",
     "reliable-emi",
     "item-interactions-mod",
+    "replicate-fantasy",
 ]

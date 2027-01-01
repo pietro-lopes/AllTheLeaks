@@ -288,6 +288,7 @@ val instanceMods = listOf(
     "puzzles-lib-495476",
     "railcraft-reborn-901491",
     "reliquary-reincarnations-241319",
+    "replicatefantasy-1821156",
     "replication-638351",
     "replication-ae2-bridge-1264781",
     "resourceful-lib-570073",

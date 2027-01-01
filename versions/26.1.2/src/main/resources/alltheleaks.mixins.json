@@ -15,6 +15,7 @@
     "debug.accessor.ChunkMapAccessor",
     "debug.accessor.ChunkMapDistanceManagerAccessor",
     "debug.accessor.LevelAccessor",
+    "main.AbsurdGuardMixin",
     "main.AbstractMultiblockMixin",
     "main.ChunkAccessMixin",
     "main.ChunkGeneratorHeightCacheMixin",

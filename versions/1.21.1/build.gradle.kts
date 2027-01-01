@@ -454,6 +454,7 @@ val instanceMods = listOf(
     "reliable-emi-1411826",
     "relics-mod-445274",
     "reliquary-reincarnations-241319",
+    "replicatefantasy-1821156",
     "replication-638351",
     "replication-ae2-bridge-1264781",
     "resourceful-config-714059",

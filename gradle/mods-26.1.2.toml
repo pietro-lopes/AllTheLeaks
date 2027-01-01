@@ -72,6 +72,7 @@ primal-magick = { module = "curse.maven:primal-magick-545271", version = "103084
 productivebees = { module = "curse.maven:productivebees-377897", version = "9851867" } # productivebees-26.1.2-15.6.0.jar
 railcraft-reborn = { module = "curse.maven:railcraft-reborn-901491", version = "10306839" } # railcraft-reborn-26.1.2-1.4.15.jar
 reliquary = { module = "curse.maven:reliquary-reincarnations-241319", version = "10466947" } # reliquary-26.1.2-2.0.103.1620.jar
+replicate-fantasy = { module = "curse.maven:replicatefantasy-1821156", version = "10621302" } # replicate_fantasy-neoforge-26.1.2-3.1.0.jar
 replication = { module = "curse.maven:replication-638351", version = "9627792" } # Replication-26.1.2-1.2.9.jar
 replication-ae2-bridge = { module = "curse.maven:replication-ae2-bridge-1264781", version = "10378407" } # rep_ae2_bridge-3.2.0.4.2-neoforge-26.1.2.jar
 rhino = { module = "curse.maven:rhino-416294", version = "8463898" } # rhino-2101.2.8-build.91.jar
@@ -133,4 +134,5 @@ compile = [
     "xaeros-minimap",
     "xaeros-world-map",
     "item-interactions-mod",
+    "replicate-fantasy",
 ]

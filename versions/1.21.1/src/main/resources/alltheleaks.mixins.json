@@ -116,6 +116,7 @@
 		"main.accessor.TypedIngredientCodecsAccessor"
 	],
 	"mixins": [
+		"main.AbsurdGuardMixin",
 		"main.ChunkyNeoForgeMixin",
 		"debug.ChunkMapMixin",
 		"debug.ChunkStatusTasksMixin",

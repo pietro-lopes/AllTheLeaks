@@ -29,6 +29,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Olympus!
 - Radical Cobblemon Trainers
 - Reliable EMI
+- ReplicateFantasy
 - Simple Voice Chat
 - Spice of Life: Berry Edition
 - Xaero's Minimap
