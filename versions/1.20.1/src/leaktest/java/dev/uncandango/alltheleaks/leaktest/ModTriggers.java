@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.PacketListener;
 import net.minecraft.network.protocol.Packet;
@@ -49,6 +50,7 @@ import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.pathfinder.NodeEvaluator;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
@@ -69,14 +71,20 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 
 /** What the passes of {@link LeakTest} can't do by themselves: leaks that need special input */
 final class ModTriggers {
+    private static final List<Mob> CITIZENS = new ArrayList<>();
+
     private ModTriggers() {
     }
 
@@ -290,6 +298,17 @@ final class ModTriggers {
             case "munch" -> () -> Class.forName("dev.munch.client.Hook")
                     .getMethod("enter", LivingEntity.class, ItemStack.class)
                     .invoke(null, Minecraft.getInstance().player, new ItemStack(Items.APPLE));
+            // A child that visits a hut keeps its last path. Without a colony it would be removed, so it is not in the
+            // level
+            case "minecolonies" -> () -> {
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                server.execute(() -> guarded(modId, () -> {
+                    CITIZENS.clear();
+                    var level = server.getPlayerList().getPlayers().get(0).serverLevel();
+                    visitHut(level, false);
+                    visitHut(level, true);
+                }));
+            };
             // The mobs calculate a path and then stand still in the middle of it
             case "citadel", "iceandfire_path" -> () -> {
                 var server = Minecraft.getInstance().getSingleplayerServer();
@@ -857,6 +876,51 @@ final class ModTriggers {
     private static String identity(Object value) {
         return value == null ? "null"
                 : value.getClass().getSimpleName() + "@" + Integer.toHexString(System.identityHashCode(value));
+    }
+
+    private static void visitHut(ServerLevel level, boolean cancelled) throws ReflectiveOperationException {
+        var pathfinding = "com.minecolonies.core.entity.pathfinding.";
+        var citizen = (Mob) BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation("minecolonies:citizen"))
+                .create(level);
+        citizen.setPos(2.5, 200, 2.5);
+        var ai = Class.forName("com.minecolonies.core.entity.ai.minimal.EntityAICitizenChild").getConstructor(
+                citizen.getClass()).newInstance(citizen);
+        var job = Class.forName(pathfinding + "pathjobs.PathJobMoveToLocation").getConstructor(Level.class,
+                BlockPos.class, BlockPos.class, int.class, Mob.class).newInstance(level, new BlockPos(2, 200, 2),
+                        new BlockPos(14, 200, 14), 100, citizen);
+        var result = job.getClass().getMethod("getResult").invoke(job);
+        field(ai.getClass(), "visitingPath").set(ai, result);
+        CITIZENS.add(citizen);
+        LeakTest.log("path before: chunks " + chunksOfPath(job));
+        if (cancelled) {
+            // The only thread is busy, so the search never starts
+            var executor = Executors.newSingleThreadExecutor();
+            var busy = new CountDownLatch(1);
+            executor.submit(() -> {
+                busy.await();
+                return null;
+            });
+            result.getClass().getMethod("startJob", ExecutorService.class).invoke(result, executor);
+            result.getClass().getMethod("cancel").invoke(result);
+            busy.countDown();
+            executor.shutdown();
+            LeakTest.log("path cancelled: chunks " + chunksOfPath(job));
+            return;
+        }
+        Class.forName(pathfinding + "Pathfinding").getMethod("enqueue", Class.forName(
+                pathfinding + "pathjobs.AbstractPathJob")).invoke(null, job);
+        var isDone = result.getClass().getMethod("isDone");
+        for (int i = 0; i < 1000 && !(boolean) isDone.invoke(result); i++)
+            LockSupport.parkNanos(10_000_000);
+        var path = (Path) result.getClass().getMethod("getPath").invoke(result);
+        LeakTest.log("path done: chunks " + chunksOfPath(job) + ", reaches "
+                + result.getClass().getMethod("isPathReachingDestination").invoke(result) + ", nodes "
+                + (path == null ? "none" : path.getNodeCount() + " to " + path.getEndNode()));
+    }
+
+    private static long chunksOfPath(Object job) throws ReflectiveOperationException {
+        return Arrays.stream((Object[][]) get(get(job, "world"), "chunkArray")).flatMap(Arrays::stream).filter(
+                Objects::nonNull).count();
     }
 
     private static void guarded(String modId, Trigger trigger) {

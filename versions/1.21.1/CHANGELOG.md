@@ -29,6 +29,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Item Interactions
 - Knight Lib
 - Konfig, after dying
+- MineColonies, when its citizens looked for a path
 - Neruina
 - Olympus!
 - ParCool X Sable, after dying

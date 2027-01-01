@@ -160,6 +160,8 @@
 		"main.LithiumLevelChunkMixin",
 		"main.LootrMixin",
 		"main.MilkJarItemProviderMixin",
+		"main.MineColoniesPathJobMixin",
+		"main.MineColoniesPathResultMixin",
 		"main.MinecraftServerMixin",
 		"main.ModernFixSparkPluginMixin",
 		"main.NeoForgeEventHandlerMixin",

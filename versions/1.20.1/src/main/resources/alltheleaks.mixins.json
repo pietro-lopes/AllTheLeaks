@@ -163,6 +163,8 @@
     "main.DroneEntityMixin",
     "main.DynamicTreeFeatureMixin",
     "main.ApugliItemStackMixinSquared",
+    "main.MineColoniesPathJobMixin",
+    "main.MineColoniesPathResultMixin",
     "main.NpcWalkNodeEvaluatorMixin",
     "main.DroppedItemCapabilityMixin",
     "main.ElementalUpgradeRecipeCategoryMixin",

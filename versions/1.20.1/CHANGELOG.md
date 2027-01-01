@@ -19,6 +19,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Create, when using the Extendo Grip ([Create #10070](https://github.com/Creators-of-Create/Create/issues/10070))
 - Discord Chat Mod
 - Elytra Trims
+- MineColonies, when its citizens looked for a path
 - Mutant Monsters
 - Neruina
 - Puzzles Lib
