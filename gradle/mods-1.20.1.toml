@@ -56,6 +56,7 @@ ecliptic-seasons = { module = "curse.maven:ecliptic-seasons-1118306", version = 
 ecliptic-seasons-voxy-compact = { module = "curse.maven:ecliptic-seasons-voxy-compact-1519898", version = "9527256" } # EclipticSeasons-VoxyCompact-1.20.1-forge-0.2.14-alpha-v3-2.jar
 elementalcraft = { module = "curse.maven:elemental-craft-395158", version = "4800163" } # elementalcraft-1.20.1-6.0.1.jar
 elenai-dodge = { module = "curse.maven:elenai-dodge-2-442962", version = "4814313" } # elenaidodge2-1.1.jar
+elytra-trims = { module = "curse.maven:elytra-trims-876199", version = "5290736" } # elytratrims-forge-3.0.0+1.20.1.jar
 emi = { module = "curse.maven:emi-580555", version = "4776467" } # emi-1.0.21+1.20.1+forge.jar
 emi-loot = { module = "curse.maven:emi-loot-681783", version = "4971064" } # emi_loot-0.6.5+1.20.1+forge.jar
 ender-io = { module = "curse.maven:ender-io-64578", version = "6761673" }
@@ -122,6 +123,9 @@ presence-footsteps = { module = "curse.maven:presence-footsteps-forge-433068", v
 productivebees = { module = "curse.maven:productivebees-377897", version = "5566102" }
 profets-veinminer = { module = "curse.maven:profets-veinminer-1709829", version = "10521839" } # veinminer-2.3.24-1.20.1-forge.jar
 project-red-expansion = { module = "curse.maven:project-red-expansion-229048", version = "6868144" } # ProjectRed-1.20.1-4.21.0-expansion.jar
+fantastic-wings = { module = "curse.maven:fantastic-wings-1370532", version = "9008606" } # fantasticwings-v20.1.2-mc1.20.1+forge.jar
+mutant-monsters = { module = "curse.maven:mutant-monsters-852665", version = "4613536" } # MutantMonsters-v8.0.0-1.20.1-Forge.jar
+puzzles-lib = { module = "curse.maven:puzzles-lib-495476", version = "6279469" } # PuzzlesLib-v8.1.28-1.20.1-Forge.jar
 punchy = { module = "curse.maven:punchy-1374153", version = "10142458" } # punchy-3.2c-forge-1.20.1.jar
 questlog = { module = "curse.maven:questlog-1202066", version = "10182173" } # questlog-forge-1.20.1-3.6.0.jar
 radiant-gear = { module = "curse.maven:radiant-gear-602199", version = "6029352" } # radiantgear-forge-2.2.0+1.20.1.jar
@@ -154,6 +158,10 @@ zeta = { module = "curse.maven:zeta-968868", version = "5418213" } # Zeta-1.0-19
 [bundles]
 # Everything our mixins and fixes compile against
 compile = [
+    "fantastic-wings", # only for the names in suspects
+    "elytra-trims",
+    "mutant-monsters",
+    "puzzles-lib",
     "create",
     "createaddition",
     "citadel",

@@ -6,6 +6,7 @@ Write changes under `[Unreleased]`. The publish workflow raises `modVersion` and
 
 ### Fixed
 - Players and other entities held by the last hit that the Extendo Grip of Create remembers, before only a respawn was covered ([Create #10070](https://github.com/Creators-of-Create/Create/issues/10070))
+- Memory leaks of Elytra Trims, Mutant Monsters and Puzzles Lib
 
 ## 2.3.0
 
