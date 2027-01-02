@@ -59,7 +59,7 @@ On Windows use `gradlew.bat` in place of `./gradlew`.
 
 | Minecraft | Loader | JDK | Build | Build script |
 | --- | --- | --- | --- | --- |
-| 1.20.1 | Forge 47.4.10 | 17 | `./gradlew :1.20.1:build` | `versions/1.20.1/build.gradle.kts` |
+| 1.20.1 | Forge 47.4.32 | 17 | `./gradlew :1.20.1:build` | `versions/1.20.1/build.gradle.kts` |
 | 1.21.1 | NeoForge 21.1.265 | 21 | `./gradlew :1.21.1:build` | `versions/1.21.1/build.gradle.kts` |
 | 26.1.2 | NeoForge 26.1.2.130 | 25 | `./gradlew :26.1.2:build` | `versions/26.1.2/build.gradle.kts` |
 

@@ -300,6 +300,7 @@ val instanceMods = listOf(
     "athena-841890",
     "badpackets-615134",
     "balm-531761",
+    "bclib-forge-1435106",
     "beans-backpacks-946775",
     "betterf3-401648",
     "blockui-522992",
@@ -330,6 +331,7 @@ val instanceMods = listOf(
     "coroutil-237749",
     "corpse-316582",
     "crafting-tweaks-233071",
+    "crafttweaker-239197",
     "crash-utilities-371813",
     "crawl-on-demand-876210",
     "create-328085",
@@ -342,6 +344,7 @@ val instanceMods = listOf(
     "cyclops-core-232758",
     "datapack-anvil-432817",
     "dawn-of-the-flood-965825",
+    "diegesis-1790227",
     "difficulty-lock-390886",
     "discord-chat-connect-1198238",
     "domestication-innovation-591149",
@@ -349,6 +352,7 @@ val instanceMods = listOf(
     "draconic-evolution-223565",
     "dynamic-lights-227874",
     "dynamictrees-252818",
+    "easy-mob-farm-563464",
     "easy-piglins-419372",
     "easy-villagers-400514",
     "ecliptic-seasons-1118306",
@@ -382,15 +386,18 @@ val instanceMods = listOf(
     "glitchcore-955399",
     "gregtechceu-modern-890405",
     "guideme-1173950",
+    "hexal-824725",
     "hexcasting-569849",
     "i-wanna-skate-695018",
     "ice-and-fire-dragons-264231",
     "iceberg-520110",
     "immersive-engineering-231951",
     "immersive-melodies-904471",
+    "immersive-paintings-639584",
     "immersive-particles-1864443",
     "immersive-screens-animated-halloween-hologram-gui-1724311",
     "immersive-ui-1021685",
+    "immersivemc-607017",
     "inline-971167",
     "integrated-dynamics-236307",
     "integrated-tunnels-251389",
@@ -418,6 +425,7 @@ val instanceMods = listOf(
     "minecraft-transport-simulator-286703",
     "modernfix-790626",
     "modonomicon-538392",
+    "moreiotas-824728",
     "mouse-tweaks-60089",
     "mowzies-mobs-250498",
     "mru-669659",
@@ -437,6 +445,7 @@ val instanceMods = listOf(
     "paucal-597824",
     "perception-1112793",
     "phosphophyllite-412551",
+    "pickable-pets-923601",
     "playeranimator-658587",
     "pneumaticcraft-repressurized-281849",
     "potion-blender-697859",
@@ -509,6 +518,7 @@ val instanceMods = listOf(
     "wds-selling-bin-1483881",
     "what-are-they-up-to-945479",
     "woot-revived-1337238",
+    "wunderlib-forge-1435097",
     "xaeros-minimap-263420",
     "xaeros-world-map-317780",
     "yacl-667299",
@@ -518,6 +528,7 @@ val instanceMods = listOf(
 
 // Mods that stay on one version, "<slug>-<project id>" to file id
 val lockedMods = mapOf(
+    "cold-sweat-506194" to "9391559", // ColdSweat-2.4.5.jar, its caches are different in 2.5
     "entity-model-features-844662" to "6922712", // entity_model_features_1.20.1-forge-3.0.1.jar
     "entity-texture-features-fabric-568563" to "6954759", // entity_texture_features_1.20.1-forge-7.0.2.jar
     "jei-238222" to "8576313", // jei-1.20.1-forge-15.35.0.175.jar

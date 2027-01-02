@@ -572,6 +572,44 @@ final class ModTriggers {
                 Class.forName("org.infernalstudios.questlog.QuestlogClientEvents")
                         .getField("mostRecentNotificationQuest").set(null, quest);
             };
+            // Its farms use this player for the loot of mobs
+            case "easy_mob_farm" -> () -> {
+                var getFakePlayer = Class.forName("de.markusbordihn.easymobfarm.loot.LootManager").getDeclaredMethod(
+                        "getFakePlayer", ServerLevel.class, BlockPos.class);
+                getFakePlayer.setAccessible(true);
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                server.execute(() -> guarded(modId, () -> getFakePlayer.invoke(null, server.overworld(),
+                        BlockPos.ZERO)));
+            };
+            // Sends something to the links of the player, and shows what they have. It has to be there after a respawn
+            case "hexal", "hexal_links" -> () -> {
+                var links = Class.forName("ram.talia.hexal.forge.eventhandlers.PlayerLinkstoreEventHandler")
+                        .getMethod("getLinkstore", ServerPlayer.class);
+                var iota = Class.forName("at.petrak.hexcasting.api.casting.iota.DoubleIota")
+                        .getConstructor(double.class).newInstance(5D);
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                server.execute(() -> guarded(modId, () -> {
+                    var player = server.getPlayerList().getPlayers().get(0);
+                    var store = links.invoke(null, player);
+                    if (modId.equals("hexal"))
+                        method(store, "receiveIota").invoke(store, store, iota);
+                    LeakTest.log("hexal has " + getter(store, "numRemainingIota") + " of the player, its player is "
+                            + (getter(store, "getPlayer") == player ? "this one" : "an old one"));
+                }));
+            };
+            // As if the player was at a station with a small inventory and a book
+            case "diegesis" -> () -> {
+                var unsafe = field(Class.forName("sun.misc.Unsafe"), "theUnsafe").get(null);
+                var allocate = unsafe.getClass().getMethod("allocateInstance", Class.class);
+                var station = allocate.invoke(unsafe, Class.forName("com.pockyl.diegesis.impl.client.ClientStation"));
+                field(station.getClass(), "follows").set(station, Minecraft.getInstance().player);
+                field(station.getClass(), "level").set(station, Minecraft.getInstance().level);
+                field(Class.forName("com.pockyl.diegesis.impl.client.focus.FocusScreen"), "compactFor").set(null,
+                        station);
+                var book = allocate.invoke(unsafe, Class.forName("com.pockyl.diegesis.api.client.book.Book"));
+                field(book.getClass(), "station").set(book, station);
+                field(Class.forName("com.pockyl.diegesis.api.client.book.Book"), "worked").set(null, book);
+            };
             // The same call as when a recipe with a mob is shown
             case "hexcasting" -> () -> {
                 var getEntity = Class.forName(
@@ -1163,6 +1201,7 @@ final class ModTriggers {
             case "customnpcs_level", "customnpcs_moved" -> "customnpcs";
             case "create_schematic" -> "create";
             case "questlog_server" -> "questlog";
+            case "hexal_links" -> "hexal";
             case "palladium_geckolib" -> "palladium";
             case "lightmanscurrency_chest" -> "lightmanscurrency";
             default -> modId;

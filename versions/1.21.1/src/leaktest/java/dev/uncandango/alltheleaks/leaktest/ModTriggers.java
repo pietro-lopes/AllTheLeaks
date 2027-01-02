@@ -539,6 +539,15 @@ final class ModTriggers {
                     }
                 }));
             };
+            // Its farms use this player for the loot of mobs
+            case "easy_mob_farm" -> () -> {
+                var getFakePlayer = Class.forName("de.markusbordihn.easymobfarm.loot.LootManager").getDeclaredMethod(
+                        "getFakePlayer", ServerLevel.class, BlockPos.class);
+                getFakePlayer.setAccessible(true);
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                server.execute(() -> guarded(modId, () -> getFakePlayer.invoke(null, server.overworld(),
+                        BlockPos.ZERO)));
+            };
             // Open until the step "close"
             case "antos" -> () -> Minecraft.getInstance().setScreen((Screen) Class.forName(
                     "com.craisinlord.antos.content.client.screen.ComputerScreen").getConstructor().newInstance());

@@ -29,16 +29,19 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Cold Sweat, after dying
 - Connectible Chains 2.5 and 2.6
 - Copycats+
+- CraftTweaker
 - Create, when using a schematic
 - Create, when using the Extendo Grip ([Create #10070](https://github.com/Creators-of-Create/Create/issues/10070))
 - CustomNPCs
 - Discord Chat Mod
+- Easy Mob Farm
 - EMF Compat Core
 - Evil Crawling Thing, after dying
 - Fairy Lights
 - Forestry: Community Edition
 - Gadgets & Gizmos
 - Ice and Fire Community Edition (Uranus), when its mobs looked for a path
+- ImmersiveMC
 - Item Interactions
 - Knight Lib
 - Konfig, after dying

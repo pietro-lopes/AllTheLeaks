@@ -16,17 +16,25 @@ publish workflow raises `modVersion` and renames that section to the new version
 Old worlds, chunks, players or mobs could stay in memory because of these mods, so the game used more of it than it needs:
 
 - Archery Expansion
+- BCLib: Before Dawn
 - Bobby Reforged, which kept two copies of every chunk it saved
 - Chunky
+- Cold Sweat
 - Copycats+
+- CraftTweaker
 - Create, when using a schematic
 - Create, when using the Extendo Grip ([Create #10070](https://github.com/Creators-of-Create/Create/issues/10070))
 - CustomNPCs
+- Diegesis, after a respawn
 - Discord Chat Mod
+- Easy Mob Farm
 - Elytra Trims
 - Fluffy Fur
 - Forestry: Community Edition
+- Hexal, after a respawn
 - Immersive Melodies
+- Immersive Paintings
+- ImmersiveMC
 - JEI 15.35 to 15.58, after changing dimension or respawning
 - KubeJS
 - Lightman's Currency
@@ -38,6 +46,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Neo ECO AE Extension, after looking at its multiblocks in JEI
 - Neruina
 - NukaTeam's Gun Lib
+- Pickable Pets
 - PneumaticCraft: Repressurized, after other players were near you
 - Puzzles Lib
 - Questlog
