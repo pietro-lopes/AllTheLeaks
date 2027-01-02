@@ -16,6 +16,7 @@ publish workflow raises `mod_version` and renames that section to the new versio
 Old worlds, chunks, players or mobs could stay in memory because of these mods, so the game used more of it than it needs:
 
 - Chunky
+- Discord Chat Mod
 - Item Interactions
 - Neruina
 - ReplicateFantasy

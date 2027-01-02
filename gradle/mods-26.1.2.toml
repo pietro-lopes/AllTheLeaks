@@ -44,6 +44,7 @@ iceandfire-ce = { module = "curse.maven:iceandfire-ce-1040076", version = "10405
 iceberg = { module = "curse.maven:iceberg-520110", version = "8954869" } # Iceberg-26.1.2-neoforge-1.4.1.2.jar
 industrial-foregoing = { module = "curse.maven:industrial-foregoing-266515", version = "10412926" } # industrialforegoing-26.1.2-3.7.5.jar
 inventory-tweaks-refoxed = { module = "curse.maven:inventory-tweaks-refoxed-976858", version = "9833230" } # invtweaks-26.1.2-1.4.0.jar
+discord-chat-connect = { module = "maven.modrinth:discord-chat-connect", version = "AmP1mN8h" } # discord_chat_mod-neoforge-26.1.2-2.9.0.jar
 item-interactions-mod = { module = "maven.modrinth:item-interactions-mod", version = "Bqfo5woO" } # item_interactions_mod-neoforge-2.2.7+mc26.1.2.jar
 jade = { module = "curse.maven:jade-324717", version = "9156414" } # Jade-mc26.1-NeoForge-26.1.12.jar
 jei = { module = "curse.maven:jei-238222", version = "9751901" } # jei-26.1.2-neoforge-29.54.0.123.jar
@@ -134,6 +135,7 @@ compile = [
     "simple-voice-chat",
     "xaeros-minimap",
     "xaeros-world-map",
+    "discord-chat-connect",
     "item-interactions-mod",
     "replicate-fantasy",
     "starcatcher",

@@ -1,6 +1,7 @@
 {"minecraft": "26.1.2", "fixes": [
 {"id":"client/cyclopscore/UntrackedIssue001","modId":"cyclopscore","suspects":{"org.cyclops.cyclopscore.client.render.blockentity.ItemStackBlockEntityRendererBase.blockEntity":"1.1.0"},"releases":[{"versions":"[1.30.5,)","since":"1.1.0"}]},
 {"id":"client/dimstorage/UntrackedIssue001","modId":"dimstorage","suspects":{"edivad.dimstorage.manager.DimStorageManager.CLIENT_MANAGER":"1.0.0"},"releases":[{"versions":"[10.0.2,)","since":"1.0.0"}]},
+{"id":"client/discord_chat_mod/UntrackedIssue001","modId":"discord_chat_mod","suspects":{"com.denisnumb.discord_chat_mod.DiscordChatMod.server":null},"releases":[{"versions":"[2.9.0,)","since":null}]},
 {"id":"client/easy_npc/UntrackedIssue001","modId":"easy_npc","suspects":{"de.markusbordihn.easynpc.entity.LivingEntityManager.npcEntityMapClient":"1.0.0"},"releases":[{"versions":"[7.22.2,)","since":"1.0.0"}]},
 {"id":"client/easy_villagers/UntrackedIssue001","modId":"easy_villagers","suspects":{"de.maxhenkel.easyvillagers.items.BlockItemDataCache.CACHE":"1.0.0"},"releases":[{"versions":"[1.1.49+26.1.2,)","since":"1.0.0"}]},
 {"id":"client/easy_villagers/UntrackedIssue002","modId":"easy_villagers","suspects":{"de.maxhenkel.easyvillagers.items.render.ItemSpecialRendererBase.renderState":"1.1.0"},"releases":[{"versions":"[1.1.49+26.1.2,)","since":"1.1.0"}]},

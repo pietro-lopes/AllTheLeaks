@@ -338,6 +338,7 @@ require(instanceMods.none { it in lockedMods }) { "In both instanceMods and lock
 
 // Mods that are not on CurseForge, "<slug>" to the version id of Modrinth. Only loaded when they are in onlyMods
 val modrinthMods = mapOf(
+    "discord-chat-connect" to "AmP1mN8h", // 2.9.0
     // 2.2.7, only for the client
     "item-interactions-mod" to "Bqfo5woO",
 )
