@@ -49,6 +49,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Konfig, after dying
 - Lightman's Currency
 - LivelierPokemon
+- Minecraft Comes Alive Reborn
 - MineColonies, when its citizens looked for a path
 - Mutant Monsters, when rendering the Mutant Skeleton
 - Mystical Agriculture, when wearing armor with augments

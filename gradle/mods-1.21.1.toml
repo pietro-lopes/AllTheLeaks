@@ -130,6 +130,7 @@ mahou-tsukai = { module = "curse.maven:mahou-tsukai-342543", version = "5754205"
 malum = { module = "curse.maven:malum-484064", version = "6655805" }
 mekanism = { module = "curse.maven:mekanism-268560", version = "5680395" } # 10.7.7.64
 mffs = { module = "curse.maven:mffs-238546", version = "6348338" }
+minecraft-comes-alive = { module = "curse.maven:minecraft-comes-alive-reborn-535291", version = "10609015" } # mca-neoforge-7.8.6-1.21.1.jar
 minecolonies = { module = "curse.maven:minecolonies-245506", version = "5734626" } # minecolonies-1.1.701-1.21.1-snapshot.jar
 modernfix = { module = "curse.maven:modernfix-790626", version = "7200212" } # modernfix-neoforge-5.25.1+mc1.21.1.jar
 modonomicon = { module = "curse.maven:modonomicon-538392", version = "8532346" } # modonomicon-1.21.1-neoforge-1.120.4.jar
@@ -251,6 +252,7 @@ compile = [
     "connectivity",
     "emi",
     "emi-loot",
+    "minecraft-comes-alive",
     "minecolonies",
     "creativecore",
     "ambientsounds",

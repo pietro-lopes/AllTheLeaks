@@ -553,6 +553,9 @@ final class ModTriggers {
                 Class.forName("com.aetherianartificer.townstead.client.story.StoryClient").getMethod("setQuests",
                         payload).invoke(null, payload.getConstructor(List.class).newInstance(List.of()));
             };
+            // The villager that stands in for players without data of their own
+            case "mca" -> () -> Class.forName("net.conczin.mca.MCAClient").getMethod("resolveVillager", Entity.class)
+                    .invoke(null, Minecraft.getInstance().player);
             // A book with buttons of entities from Citadel. Open until the step "close"
             case "citadel_book" -> () -> Minecraft.getInstance().setScreen((Screen) Class.forName(
                     "com.github.alexthe666.alexsmobs.client.gui.GUIAnimalDictionary").getConstructor(ItemStack.class)
