@@ -404,6 +404,7 @@ val instanceMods = listOf(
     "immersive-screens-animated-halloween-hologram-gui-1724311",
     "immersive-ui-1021685",
     "immersivemc-607017",
+    "industrial-cigarette-factory-1784998",
     "inline-971167",
     "integrated-dynamics-236307",
     "integrated-tunnels-251389",

@@ -100,6 +100,7 @@ immersive-screens = { module = "curse.maven:immersive-screens-animated-halloween
 immersive-vehicles = { module = "curse.maven:minecraft-transport-simulator-286703", version = "7926604" }
 immersivemc = { module = "curse.maven:immersivemc-607017", version = "5740077" } # immersivemc-1.5.0-beta2-1.20.1-forge.jar
 integrated-tunnels = { module = "curse.maven:integrated-tunnels-251389", version = "6829060" }
+industrial-cigarette-factory = { module = "curse.maven:industrial-cigarette-factory-1784998", version = "10695342" } # industrial-cigarette-factory-1.0.9-mc1.20.1.jar
 irons-restrictions = { module = "curse.maven:irons-spells-n-spellbooks-restrictions-1330168", version = "8448227" } # irons_restrictions-1.20.1-1.4.0.jar
 irons-spellbooks = { module = "curse.maven:irons-spells-n-spellbooks-855414", version = "5616394" } # irons_spellbooks-1.20.1-3.4.0.jar
 island-wave = { module = "curse.maven:island-wave-1905056", version = "10676278" } # islandwaves-forge-1.20.1-0.1.17.jar
@@ -240,6 +241,7 @@ compile = [
     "mythicbotany",
     "cyclops-core",
     "structure-gel-api",
+    "industrial-cigarette-factory",
     "iceberg",
     "emi",
     "nuclearcraft",

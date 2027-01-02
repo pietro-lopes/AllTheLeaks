@@ -8,6 +8,7 @@ import dev.uncandango.alltheleaks.annotation.Issue;
                 "com.simibubi.create.content.kinetics.TorquePropagator#networks",
                 "com.hlysine.create_connected.content.redstonelinkwildcard.LinkWildcardNetworkHandler#receiver_connections",
                 "com.hlysine.create_connected.content.redstonelinkwildcard.LinkWildcardNetworkHandler#transmitter_connections",
-                "moth.boxxed.panels.api.network.ModulesNetworkManager#ALL" }, through = "net.createmod.catnip.levelWrappers.WrappedClientLevel")
+                "moth.boxxed.panels.api.network.ModulesNetworkManager#ALL",
+                "com.drmangotea.tfmg.content.electricity.base.ElectricNetworkManager#networks" }, through = "net.createmod.catnip.levelWrappers.WrappedClientLevel")
 public class Issue9858 {
 }

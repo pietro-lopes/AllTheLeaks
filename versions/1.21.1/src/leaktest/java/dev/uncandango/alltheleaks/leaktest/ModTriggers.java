@@ -3,6 +3,10 @@ package dev.uncandango.alltheleaks.leaktest;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.phys.Vec3;
+import java.util.stream.Collectors;
+import java.util.LinkedHashSet;
 import java.util.HashMap;
 import java.util.Collection;
 import java.lang.reflect.Method;
@@ -572,6 +576,48 @@ final class ModTriggers {
                 watcher.setDaemon(true);
                 watcher.start();
             };
+            // All Ponder scenes of these mods, the last one stays open until the step "close"
+            case "roboleg", "tfmg" -> () -> ponder(modId);
+            // Only logs how many levels of old Ponder scenes these mods still have
+            case "ponder_held" -> () -> {
+                for (var name : List.of("dev.moddew.roboleg.ModuleNetwork#LOADED",
+                        "dev.moddew.roboleg.HoseNetwork#FLUIDS",
+                        "com.drmangotea.tfmg.content.electricity.base.ElectricNetworkManager#networks")) {
+                    var map = Class.forName(name.split("#")[0]).getDeclaredField(name.split("#")[1]);
+                    map.setAccessible(true);
+                    var levels = ((Map<?, ?>) map.get(null)).keySet().stream().collect(Collectors.groupingBy(
+                            level -> level.getClass().getSimpleName(), Collectors.counting()));
+                    LeakTest.log("HELD " + name + " " + levels);
+                }
+            };
+            // A shield of the client, as if one was near the player
+            case "shieldgrid" -> () -> {
+                var player = Minecraft.getInstance().player;
+                var type = Class.forName("com.munur35.modum.block.entity.KalkanBlockEntity");
+                var markActive = Class.forName("com.munur35.modum.shield.ShieldRegistry").getMethod("markActive",
+                        Level.class, BlockPos.class, Vec3.class, int.class, boolean.class, type);
+                for (var block : BuiltInRegistries.BLOCK) {
+                    if (!(block instanceof EntityBlock entityBlock) || !BuiltInRegistries.BLOCK.getKey(block)
+                            .getNamespace().equals(modId))
+                        continue;
+                    var shield = entityBlock.newBlockEntity(player.blockPosition(), block.defaultBlockState());
+                    if (type.isInstance(shield)) {
+                        shield.setLevel(player.level());
+                        markActive.invoke(null, player.level(), player.blockPosition(), player.position(), 5, false,
+                                shield);
+                        LeakTest.log("SHIELD of " + block);
+                        return;
+                    }
+                }
+                throw new IllegalStateException("No block has a shield");
+            };
+            // What the tooltip of its items asks for
+            case "cigarettes" -> () -> {
+                var item = BuiltInRegistries.ITEM.stream().filter(each -> BuiltInRegistries.ITEM.getKey(each)
+                        .getNamespace().equals(modId)).findFirst().orElseThrow();
+                Class.forName("ru.cigarettes.client.screen.RecipeScreen").getMethod("hasInfo", ItemStack.class,
+                        ClientLevel.class).invoke(null, new ItemStack(item), Minecraft.getInstance().level);
+            };
             // A book with buttons of entities from Citadel. Open until the step "close"
             case "citadel_book" -> () -> Minecraft.getInstance().setScreen((Screen) Class.forName(
                     "com.github.alexthe666.alexsmobs.client.gui.GUIAnimalDictionary").getConstructor(ItemStack.class)
@@ -877,6 +923,31 @@ final class ModTriggers {
         return method;
     }
 
+    private static void ponder(String modId) throws ReflectiveOperationException {
+        var scenes = Class.forName("net.createmod.ponder.foundation.PonderIndex").getMethod("getSceneAccess").invoke(
+                null);
+        var access = Class.forName("net.createmod.ponder.api.registration.SceneRegistryAccess");
+        var scene = Class.forName("net.createmod.ponder.foundation.PonderScene");
+        var ids = new LinkedHashSet<ResourceLocation>();
+        for (var entry : (Collection<?>) access.getMethod("getRegisteredEntries").invoke(scenes)) {
+            var id = (ResourceLocation) ((Map.Entry<?, ?>) entry).getKey();
+            if (id.getNamespace().equals(modId))
+                ids.add(id);
+        }
+        var count = 0;
+        for (var id : ids) {
+            for (var compiled : (List<?>) access.getMethod("compile", ResourceLocation.class).invoke(scenes, id)) {
+                scene.getMethod("begin").invoke(compiled);
+                for (var tick = 0; tick < 40; tick++)
+                    scene.getMethod("tick").invoke(compiled);
+                count++;
+            }
+        }
+        LeakTest.log("PONDER " + count + " scenes of " + ids.size() + " items of " + modId);
+        Minecraft.getInstance().setScreen((Screen) Class.forName("net.createmod.ponder.foundation.ui.PonderUI")
+                .getMethod("of", ResourceLocation.class).invoke(null, ids.getLast()));
+    }
+
     private static void guarded(String modId, Trigger trigger) {
         var required = switch (modId) {
             case "antos_archive" -> "antos";
@@ -884,6 +955,7 @@ final class ModTriggers {
             case "citadel_book" -> "alexsmobs";
             case "uranus_held" -> "uranus";
             case "create_schematic" -> "create";
+            case "ponder_held" -> "ponder";
             case "customnpcs_level" -> "customnpcs";
             case "lightmanscurrency_chest" -> "lightmanscurrency";
             default -> modId;

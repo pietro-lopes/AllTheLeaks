@@ -33,6 +33,8 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - CraftTweaker
 - Create, when using a schematic
 - Create, when using the Extendo Grip ([Create #10070](https://github.com/Creators-of-Create/Create/issues/10070))
+- Create: Step Up, after looking at one of its Ponder scenes
+- Create: TFMG Community Edition, after looking at one of its Ponder scenes
 - CustomNPCs
 - Discord Chat Mod
 - Easy Mob Farm
@@ -44,6 +46,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Gadgets & Gizmos
 - Ice and Fire Community Edition (Uranus), when its mobs looked for a path
 - ImmersiveMC
+- Industrial Cigarette Factory
 - Item Interactions
 - Knight Lib
 - Konfig, after dying
@@ -62,6 +65,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Radical Cobblemon Trainers
 - Reliable EMI
 - ReplicateFantasy
+- ShieldGrid, together with Sable
 - Simple Voice Chat
 - Simply Jetpacks 2, after a respawn
 - Skeleton Horse Spawn

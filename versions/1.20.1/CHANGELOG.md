@@ -37,6 +37,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Immersive Melodies
 - Immersive Paintings
 - ImmersiveMC
+- Industrial Cigarette Factory
 - JEI 15.35 to 15.58, after changing dimension or respawning
 - JEI 15.57 and newer, after previewing a bookmarked recipe
 - KubeJS

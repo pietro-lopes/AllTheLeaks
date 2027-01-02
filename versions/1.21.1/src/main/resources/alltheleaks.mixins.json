@@ -85,6 +85,7 @@
 		"main.MultiPackResourceManagerMixin",
 		"main.NativeImageMixin",
 		"main.NaturalistEntityModelMixin",
+		"main.PonderLevelMixin",
 		"main.PosableEntityModelMixin",
 		"main.PotionCharmExtensionMixin",
 		"main.ProgrammableControllerBlockEntityMixin",

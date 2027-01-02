@@ -628,6 +628,13 @@ final class ModTriggers {
                 watcher.setDaemon(true);
                 watcher.start();
             };
+            // What the tooltip of its items asks for
+            case "cigarettes" -> () -> {
+                var item = BuiltInRegistries.ITEM.stream().filter(each -> BuiltInRegistries.ITEM.getKey(each)
+                        .getNamespace().equals(modId)).findFirst().orElseThrow();
+                Class.forName("ru.cigarettes.client.screen.RecipeScreen").getMethod("hasInfo", ItemStack.class,
+                        ClientLevel.class).invoke(null, new ItemStack(item), Minecraft.getInstance().level);
+            };
             // A book with buttons of entities from Citadel. Open until the step "close"
             case "citadel_book" -> () -> Minecraft.getInstance().setScreen((Screen) Class.forName(
                     "com.github.alexthe666.alexsmobs.client.gui.GUIAnimalDictionary").getConstructor(ItemStack.class)

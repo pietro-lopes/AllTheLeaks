@@ -56,6 +56,7 @@ crafttweaker = { module = "curse.maven:crafttweaker-239197", version = "5623868"
 create = { module = "curse.maven:create-328085", version = "6323264" }
 create-connected = { module = "curse.maven:create-connected-947914", version = "9868814" } # create_connected-1.3.4-mc1.21.1
 create-deep-seas = { module = "curse.maven:create-deep-seas-1533137", version = "9601142" } # create_submarine-3.4.8.jar
+create-step-up = { module = "curse.maven:create-step-up-1787736", version = "10658440" } # Create_Step_Up-1.21.1-0.4.0.jar
 create-pocket-sized = { module = "curse.maven:pocket-1672138", version = "10078359" } # pocket-0.40.3.jar
 creativecore = { module = "curse.maven:creativecore-257814", version = "5773866" } # CreativeCore_NEOFORGE_v2.12.17_mc1.21.1.jar
 cult-of-azazel = { module = "curse.maven:cult-of-azazel-1571005", version = "8655331" } # cultofazazelneoforge-1.1.4.12.jar
@@ -104,6 +105,7 @@ ice-and-fire = { module = "curse.maven:ice-and-fire-ce-1040076", version = "8147
 immersive-engineering = { module = "curse.maven:immersive-engineering-231951", version = "6466513" }
 immersive-vehicles = { module = "curse.maven:minecraft-transport-simulator-286703", version = "10155461" } # Immersive-Vehicles-1.21.1-25.0.0.jar
 immersivemc = { module = "curse.maven:immersivemc-607017", version = "5740086" } # immersivemc 1.5.0-beta2
+industrial-cigarette-factory = { module = "curse.maven:industrial-cigarette-factory-1784998", version = "10695348" } # industrial-cigarette-factory-1.0.9.jar
 industrial-foregoing = { module = "curse.maven:industrial-foregoing-266515", version = "6626624" }
 inventory-tweaks-refoxed = { module = "curse.maven:inventory-tweaks-refoxed-976858", version = "6407807" }
 irons-spellbooks = { module = "io.redspace:irons_spellbooks", version = "1.21-3.7.1" }
@@ -176,6 +178,7 @@ sable = { module = "curse.maven:sable-1312371", version = "8673825" }
 security-craft = { module = "curse.maven:security-craft-64760", version = "5655403" } # 1.9.10-beta9
 serene-seasons = { module = "curse.maven:serene-seasons-291874", version = "5753503" } # SereneSeasons-neoforge-1.21.1-10.1.0.1.jar
 simple-voice-chat = { module = "curse.maven:simple-voice-chat-416089", version = "6687271" } # voicechat-neoforge-1.21.1-2.5.31.jar
+shieldgrid = { module = "curse.maven:shieldgrid-1569227", version = "8444403" } # shieldgrid-1.1.6.jar
 simply-jetpacks = { module = "curse.maven:simply-jetpacks-2-251792", version = "9296460" }
 skeleton-horse-spawn = { module = "curse.maven:skeleton-horse-spawn-346219", version = "9265840" } # skeletonhorsespawn-1.21.1-4.5.jar
 smithing-template-viewer = { module = "curse.maven:smithing-template-viewer-1133580", version = "5871981" } # smithingtemplateviewer-1.0.0.jar
@@ -279,6 +282,9 @@ compile = [
     "create",
     "create-connected",
     "create-deep-seas",
+    "create-step-up",
+    "industrial-cigarette-factory",
+    "shieldgrid",
     "dashpanels",
     "jade-addons",
     "jonns-trophies",
