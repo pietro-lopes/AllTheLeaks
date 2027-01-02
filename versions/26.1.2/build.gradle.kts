@@ -112,6 +112,11 @@ base {
 apply(from = rootProject.file("gradle/open-issues.gradle.kts"))
 apply(from = rootProject.file("gradle/integrity-checks.gradle.kts"))
 apply(from = rootProject.file("gradle/fixes.gradle.kts"))
+apply(from = rootProject.file("gradle/mod-list.gradle.kts"))
+@Suppress("UNCHECKED_CAST")
+val mod = extra["mod"] as (String) -> String
+@Suppress("UNCHECKED_CAST")
+val compileMods = extra["compileMods"] as List<String>
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
@@ -362,7 +367,7 @@ val instanceRuntimeOnly: Configuration = configurations.getByName("instanceRunti
 // Only published inside other mods. Copied to the "libs" folder when Gradle syncs and it is missing
 val xaeroLib = "xaerolib-neoforge-26.1.2-1.1.11.jar"
 if (!file("libs/$xaeroLib").isFile) {
-    val outerJar = configurations.detachedConfiguration(dependencies.create("${mods2612.xaeros.minimap.get()}@jar")).singleFile
+    val outerJar = configurations.detachedConfiguration(dependencies.create("${mod("xaeros-minimap")}@jar")).singleFile
     zipTree(outerJar).matching { include("META-INF/jarjar/$xaeroLib") }.singleFile.copyTo(file("libs/$xaeroLib"))
     logger.lifecycle("Copied $xaeroLib from ${outerJar.name} to libs")
 }
@@ -380,13 +385,13 @@ dependencies {
     }
 
     // Mod versions are in gradle/mods-26.1.2.toml
-    compileOnly(mods2612.bundles.compile)
+    compileMods.forEach { compileOnly(it) }
     compileOnly("blank:xaerolib-neoforge:26.1.2-1.1.11") // from the "libs" folder, copied there above
-    implementation(mods2612.ferritecore)
-    implementation(mods2612.modernfix)
-    implementation(mods2612.spark)
-    add(localRuntime.name, mods2612.jei)
-    add(localRuntime.name, mods2612.mezz.config)
+    implementation(mod("ferritecore"))
+    implementation(mod("modernfix"))
+    implementation(mod("spark"))
+    add(localRuntime.name, mod("jei"))
+    add(localRuntime.name, mod("mezz-config"))
 }
 
 val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {

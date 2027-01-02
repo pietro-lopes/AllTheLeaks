@@ -129,6 +129,9 @@ base {
 apply(from = rootProject.file("gradle/open-issues.gradle.kts"))
 apply(from = rootProject.file("gradle/integrity-checks.gradle.kts"))
 apply(from = rootProject.file("gradle/fixes.gradle.kts"))
+apply(from = rootProject.file("gradle/mod-list.gradle.kts"))
+@Suppress("UNCHECKED_CAST")
+val compileMods = extra["compileMods"] as List<String>
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
@@ -673,7 +676,7 @@ dependencies {
     }
 
     // Mod versions are in gradle/mods-1.21.1.toml
-    compileOnly(mods1211.bundles.compile)
+    compileMods.forEach { compileOnly(it) }
 
     // KubeJS adds interfaces to Minecraft classes, so it needs its own options
     implementation("dev.latvian.mods:kubejs-neoforge:2101.7.1-build.181") {

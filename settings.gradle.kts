@@ -15,18 +15,5 @@ plugins {
 }
 rootProject.name = "AllTheLeaks"
 include(":heapleaks")
-dependencyResolutionManagement {
-    versionCatalogs {
-        create("mods1201") {
-            from(files("gradle/mods-1.20.1.toml"))
-        }
-        create("mods1211") {
-            from(files("gradle/mods-1.21.1.toml"))
-        }
-        create("mods2612") {
-            from(files("gradle/mods-26.1.2.toml"))
-        }
-    }
-}
 // The Minecraft versions and their build scripts
 stonecutter.create(rootProject, file("versions.json"))

@@ -1,4 +1,4 @@
-# Mods used by the 1.21.1 project, available there as mods1211.<name>.
+# Mods used by the 1.21.1 project, available there as mod("<name>").
 # CurseForge entries are "curse.maven:<slug>-<project id>" with the file id as version.
 # Modrinth entries are "maven.modrinth:<slug>" with the version id as version.
 # Jars from the "libs" folder stay in versions/1.21.1/build.gradle.kts.

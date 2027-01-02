@@ -146,6 +146,11 @@ base {
 apply(from = rootProject.file("gradle/open-issues.gradle.kts"))
 apply(from = rootProject.file("gradle/integrity-checks.gradle.kts"))
 apply(from = rootProject.file("gradle/fixes.gradle.kts"))
+apply(from = rootProject.file("gradle/mod-list.gradle.kts"))
+@Suppress("UNCHECKED_CAST")
+val mod = extra["mod"] as (String) -> String
+@Suppress("UNCHECKED_CAST")
+val compileMods = extra["compileMods"] as List<String>
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
@@ -575,14 +580,14 @@ fun modsOfRuns(filter: (String) -> Boolean) = provider {
 
 // Jars that are only published inside another mod. Missing ones are copied to the "libs" folder when Gradle syncs
 mapOf(
-    "flywheel-forge-1.20-0.6.9-4.jar" to mods1201.create.asProvider(),
-    "mclib-20.jar" to mods1201.geckolib,
-    "fabric-networking-api-v1-1.3.11+503a202477.jar" to mods1201.forgified.fabric.api,
-    "apoli-forge-1.20.1-2.9.0.8.jar" to mods1201.origins,
-    "profet_blocklook-1.20.1-forge-0.1.36.jar" to mods1201.profets.veinminer,
-    "xaerolib-forge-1.20.1-1.0.45.jar" to mods1201.xaeros.minimap,
-).filterKeys { !file("libs/$it").isFile }.forEach { (jar, mod) ->
-    val outerJar = configurations.detachedConfiguration(dependencies.create("${mod.get()}@jar")).singleFile
+    "flywheel-forge-1.20-0.6.9-4.jar" to mod("create"),
+    "mclib-20.jar" to mod("geckolib"),
+    "fabric-networking-api-v1-1.3.11+503a202477.jar" to mod("forgified-fabric-api"),
+    "apoli-forge-1.20.1-2.9.0.8.jar" to mod("origins"),
+    "profet_blocklook-1.20.1-forge-0.1.36.jar" to mod("profets-veinminer"),
+    "xaerolib-forge-1.20.1-1.0.45.jar" to mod("xaeros-minimap"),
+).filterKeys { !file("libs/$it").isFile }.forEach { (jar, outerMod) ->
+    val outerJar = configurations.detachedConfiguration(dependencies.create("$outerMod@jar")).singleFile
     zipTree(outerJar).matching { include("META-INF/jarjar/$jar") }.singleFile.copyTo(file("libs/$jar"))
     logger.lifecycle("Copied $jar from ${outerJar.name} to libs")
 }
@@ -644,8 +649,8 @@ dependencies {
     "leaktestCompileOnly"("io.github.llamalad7:mixinextras-common:0.5.0")
 
     // Mod versions are in gradle/mods-1.20.1.toml
-    modCompileOnly(mods1201.bundles.compile)
-    compileOnly(mods1201.modernfix)
+    compileMods.forEach { modCompileOnly(it) }
+    compileOnly(mod("modernfix"))
 
     // Jars from the "libs" folder, copied there above
     modCompileOnly("blank:flywheel-forge-1.20:0.6.9-4") // flywheel-forge-1.20.1-0.6.9-4.jar

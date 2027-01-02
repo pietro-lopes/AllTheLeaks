@@ -1,4 +1,4 @@
-# Mods used by the 26.1.2 project, available there as mods2612.<name>.
+# Mods used by the 26.1.2 project, available there as mod("<name>").
 # CurseForge entries are "curse.maven:<slug>-<project id>" with the file id as version.
 # These are the mods of gradle/mods-1.21.1.toml that have a NeoForge file for 26.1.2, plus mods only fixed on 26.1.2.
 # The dev runs load the newest versions, see instanceMods in versions/26.1.2/build.gradle.kts.
