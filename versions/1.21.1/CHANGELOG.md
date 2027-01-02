@@ -7,6 +7,7 @@ publish workflow raises `modVersion` and renames that section to the new version
 
 ### Changed
 - Leak reports give mod authors more details about some leaks that were hard to trace before
+- Leak reports show the full name of a mod the first time it comes up, not only its id
 
 ### Fixed
 - Errors with the ore hammers of AllTheOres, which could break a part of JEI ([#118](https://github.com/pietro-lopes/AllTheLeaks/issues/118))

@@ -735,7 +735,10 @@ public final class FindLeaks {
         }
     }
 
-    /** Lines of package=module@version, for every module the game can see. Mods and most libraries are modules */
+    /**
+     * Lines of package=module@version, for every module the game can see. Mods and most libraries are modules. Then lines of
+     * @module=Full Name, for the mods
+     */
     private static List<String> modules() {
         var found = new LinkedHashMap<String, String>();
         var layers = new ArrayDeque<ModuleLayer>();
@@ -752,7 +755,13 @@ public final class FindLeaks {
                 for (var pack : module.getPackages()) found.putIfAbsent(pack, name);
             }
         }
-        return found.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue()).toList();
+        var lines = new ArrayList<String>();
+        found.forEach((pack, name) -> lines.add(pack + "=" + name));
+        for (var file : ModList.get().getModFiles()) {
+            if (file.getMods().isEmpty()) continue;
+            lines.add("@" + file.getMods().get(0).getModId() + "=" + file.getMods().get(0).getDisplayName().replaceAll("\\R", " "));
+        }
+        return lines;
     }
 
     /**

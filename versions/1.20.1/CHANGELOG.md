@@ -7,6 +7,7 @@ publish workflow raises `modVersion` and renames that section to the new version
 
 ### Changed
 - Leak reports give mod authors more details about some leaks that were hard to trace before
+- Leak reports show the full name of a mod the first time it comes up, not only its id
 
 ### Fixed
 - After playing singleplayer and then joining a multiplayer server, the whole singleplayer world could stay in memory

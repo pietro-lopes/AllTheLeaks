@@ -1741,10 +1741,32 @@ public class HeapLeaks {
 
     final Map<String, String> modules = new HashMap<>(); // by package
 
+    /** Full name of a mod by its module, from the lines of the modules file that start with @. Each is only shown once */
+    final Map<String, String> modNames = new HashMap<>();
+
+    /**
+     * Adds the full name of the mod the first time it is in a path, the id alone is often not enough to find the mod. It
+     * goes right behind the version and a comma, the website reads the rest of the label
+     */
+    String withName(String module) {
+        int at = module.indexOf('@'), end = module.indexOf(", ");
+        if (at < 0 || end >= 0 && end < at) return module;
+        var id = module.substring(0, at);
+        var name = modNames.remove(id);
+        if (name == null) return module;
+        name = name.replaceAll("\u00a7.", "").replaceAll("[\\[\\]`\\s]+", " ").strip();
+        if (name.isEmpty() || plain(name).equals(plain(id))) return module;
+        return end < 0 ? module + ", " + name : module.substring(0, end) + ", " + name + module.substring(end);
+    }
+
+    private static String plain(String name) { return name.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]", ""); }
+
     void readModules(Path file) throws IOException {
         for (var line : Files.readAllLines(file)) {
             int cut = line.indexOf('=');
-            if (cut > 0) modules.put(line.substring(0, cut), line.substring(cut + 1));
+            if (cut <= 0) continue;
+            if (line.startsWith("@")) modNames.put(line.substring(1, cut), line.substring(cut + 1));
+            else modules.put(line.substring(0, cut), line.substring(cut + 1));
         }
     }
 
@@ -1900,7 +1922,7 @@ public class HeapLeaks {
         int width = lines.stream().filter(line -> line.module != null).mapToInt(line -> line.text.length()).max().orElse(0);
         out.println("```text");
         for (var line : lines) {
-            var module = line.module == null || line.module.isEmpty() ? "" : "[" + line.module + "]";
+            var module = line.module == null || line.module.isEmpty() ? "" : "[" + withName(line.module) + "]";
             var end = module + (module.isEmpty() || line.note.isEmpty() ? "" : "  ") + line.note;
             out.println(end.isEmpty() ? line.text : line.text + " ".repeat(Math.max(0, width - line.text.length()) + 3) + end);
         }
