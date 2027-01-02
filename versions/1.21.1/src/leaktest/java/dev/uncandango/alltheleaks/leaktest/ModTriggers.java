@@ -1,5 +1,11 @@
 package dev.uncandango.alltheleaks.leaktest;
 
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.entity.EntityType;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.Future;
+import java.util.concurrent.ExecutionException;
 import com.google.common.cache.Cache;
 import com.mojang.authlib.GameProfile;
 import dev.uncandango.alltheleaks.leaktest.mixin.EntityRenderDispatcherAccessor;
@@ -470,6 +476,59 @@ final class ModTriggers {
                 var inventory = Minecraft.getInstance().player.getInventory();
                 inventory.selected = (inventory.selected + 1) % 9;
             };
+            // Only logs how many chunks the paths still keep and how many of them are not in the level anymore
+            case "citadel_held" -> () -> {
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                server.execute(() -> guarded(modId, () -> {
+                    for (var level : server.getAllLevels()) {
+                        for (var entity : level.getAllEntities()) {
+                            if (!EntityType.getKey(entity.getType()).toString().equals("alexsmobs:leafcutter_ant"))
+                                continue;
+                            var result = get(((Mob) entity).getNavigation(), "pathResult");
+                            if (result == null) {
+                                LeakTest.log("citadel held: no path");
+                                continue;
+                            }
+                            var chunks = Arrays.stream((LevelChunk[][]) get(get(get(result, "job"), "world"),
+                                    "chunkArray")).flatMap(Arrays::stream).filter(Objects::nonNull).toList();
+                            LeakTest.log("citadel held: " + chunks.size() + " chunks, unloaded " + chunks.stream()
+                                    .filter(chunk -> level.getChunkSource().getChunkNow(chunk.getPos().x,
+                                            chunk.getPos().z) != chunk)
+                                    .count());
+                        }
+                    }
+                }));
+            };
+            // The mobs calculate a path and then stand still in the middle of it
+            case "citadel" -> () -> {
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                server.execute(() -> guarded(modId, () -> {
+                    var level = server.getPlayerList().getPlayers().getFirst().serverLevel();
+                    for (var entity : level.getAllEntities()) {
+                        if (!(entity instanceof Mob mob) || !EntityType.getKey(entity.getType()).toString()
+                                .equals("alexsmobs:leafcutter_ant"))
+                            continue;
+                        var navigation = mob.getNavigation();
+                        navigation.stop();
+                        navigation.moveTo(mob.getX() + 70, mob.getY(), mob.getZ(), 1);
+                        var result = get(navigation, "pathResult");
+                        try {
+                            if (get(result, "pathCalculation") instanceof Future<?> calculation)
+                                calculation.get(5, TimeUnit.SECONDS);
+                        } catch (InterruptedException | ExecutionException | TimeoutException e) {
+                            throw new IllegalStateException(e);
+                        }
+                        navigation.tick();
+                        if (get(navigation, "pathResult") == null)
+                            throw new IllegalStateException("The path is finished already");
+                        mob.setNoAi(true);
+                        // Far away from its path, the game keeps the chunks around a loaded one. A teleport would stop
+                        // it
+                        mob.setPos(mob.getX() + 2000, mob.getY(), mob.getZ());
+                        LeakTest.log("citadel keeps " + chunksOfPath(get(result, "job")) + " chunks");
+                    }
+                }));
+            };
             // A child that visits a hut keeps its last path. Without a colony it would be removed, so it is not in the
             // level
             case "minecolonies" -> () -> {
@@ -659,6 +718,7 @@ final class ModTriggers {
 
     private static void guarded(String modId, Trigger trigger) {
         var required = switch (modId) {
+            case "citadel_held" -> "citadel";
             case "create_schematic" -> "create";
             case "customnpcs_level" -> "customnpcs";
             case "lightmanscurrency_chest" -> "lightmanscurrency";

@@ -16,6 +16,7 @@ publish workflow raises `modVersion` and renames that section to the new version
 Old worlds, chunks, players or mobs could stay in memory because of these mods, so the game used more of it than it needs:
 
 - Adaptive Performance Tweaks, together with Supplementaries
+- Alex's Mobs (Citadel), when its mobs looked for a path
 - Amber, after dying
 - Chunky
 - Cold Sweat, after dying

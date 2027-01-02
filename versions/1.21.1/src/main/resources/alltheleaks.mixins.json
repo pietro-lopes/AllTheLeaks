@@ -193,6 +193,7 @@
 		"main.TheurgyRecipeSchemaMixin",
 		"main.BlockTempModifierMixin",
 		"main.HearthBlockEntityMixin",
+		"main.PathResultMixin",
 		"main.UniumChunkMapMixin",
 		"main.WrapperWorldMixin",
 		"main.accessor.ChargeProviderImplAccessor",
