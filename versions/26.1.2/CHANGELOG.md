@@ -19,6 +19,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Neruina
 - ReplicateFantasy
 - Simple Voice Chat
+- Starcatcher
 - Xaero's Minimap
 - Xaero's World Map
 

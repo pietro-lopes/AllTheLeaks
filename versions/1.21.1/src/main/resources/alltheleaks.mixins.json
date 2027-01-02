@@ -102,6 +102,7 @@
 		"main.SmithingTrimWrapperMixin",
 		"main.SonarWaveModelMixin",
 		"main.SpellSelectionManagerMixin",
+		"main.StarcatcherLayerMixin",
 		"main.ToretoiseModelMixin",
 		"main.TrailWrapperMixin",
 		"main.VirtualRenderWorldMixin",

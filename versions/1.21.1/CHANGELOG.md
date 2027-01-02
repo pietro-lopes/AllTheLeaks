@@ -48,6 +48,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Sophisticated Storage in Motion
 - Spice of Life: Berry Edition
 - Star Worm Economy
+- Starcatcher
 - Structurify
 - Synaxis, together with Supplementaries
 - TaCZ Mechanics, which kept every sound that was played

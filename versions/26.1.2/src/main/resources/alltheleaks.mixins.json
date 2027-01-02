@@ -61,6 +61,7 @@
     "main.MinecraftMixin",
     "main.MinecraftReloadMixin",
     "main.NativeImageMixin",
+    "main.StarcatcherLayerMixin",
     "main.TrophyBlockItemRendererMixin"
   ]
 }

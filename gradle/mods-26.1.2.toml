@@ -84,6 +84,7 @@ smithing-template-viewer = { module = "curse.maven:smithing-template-viewer-1133
 sophisticated-core = { module = "curse.maven:sophisticated-core-618298", version = "10466899" } # sophisticatedcore-26.1.2-1.5.53.2545.jar
 sophisticated-inventory-interactions = { module = "curse.maven:sophisticated-inventory-interactions-1491239", version = "10093723" } # sophisticatedinventoryinteractions-26.1.2-0.1.21.242.jar
 spark = { module = "curse.maven:spark-361579", version = "10143618" } # spark-1.10.199-neoforge.jar
+starcatcher = { module = "curse.maven:starcatcher-1357603", version = "10786332" } # starcatcher-6.6-NEOFORGE-26.1.2.jar
 structurify = { module = "curse.maven:structurify-1087551", version = "9144569" } # structurify-neoforge-2.0.43+mc26.1.2.jar
 super-factory-manager = { module = "curse.maven:super-factory-manager-306935", version = "8370242" } # Super Factory Manager (SFM)-MC26.1.2-4.34.0.jar
 supplementaries = { module = "curse.maven:supplementaries-412082", version = "10136754" } # supplementaries-26.1.2-4.0.4-neoforge.jar
@@ -135,4 +136,5 @@ compile = [
     "xaeros-world-map",
     "item-interactions-mod",
     "replicate-fantasy",
+    "starcatcher",
 ]

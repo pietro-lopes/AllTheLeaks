@@ -364,6 +364,7 @@ val instanceMods = listOf(
     "evilcraft-74610",
     "ewewukeks-musket-mod-354562",
     "fabridge-1034994",
+    "fancy-tab-sections-1537163",
     "fantastic-wings-1370532",
     "fauna-engine-1766276",
     "ferritecore-429235",
@@ -402,6 +403,7 @@ val instanceMods = listOf(
     "kubejs-238086",
     "ldlib-626676",
     "legendary-tooltips-532127",
+    "libtooltips-1370245",
     "libx-412525",
     "lightmans-currency-472521",
     // "mana-and-artifice-406360", // makes the logs WARN only
@@ -501,6 +503,7 @@ val instanceMods = listOf(
     "upgrade-aquatic-326895",
     "utilitix-463703",
     "valhelsia-core-416935",
+    "wds-selling-bin-1483881",
     "what-are-they-up-to-945479",
     "woot-revived-1337238",
     "xaeros-minimap-263420",
@@ -518,6 +521,7 @@ val lockedMods = mapOf(
     "journeymap-32274" to "5789363", // journeymap-1.20.1-5.10.3-forge.jar
     "multi-piston-303278" to "5204918", // multipiston-1.20-1.2.43-RELEASE.jar, the newest file is 0.0.47-snapshot
     "spice-of-life-berry-edition-1591480" to "10519736", // SpiceOfLifeBerry-Forge-1.20.1-1.3.jar, the zip of 1.3.1 can't be remapped
+    "starcatcher-1357603" to "10623129", // starcatcher-6.3.1-FORGE-1.20.1.jar, newer files need a newer JEI
 )
 require(instanceMods.none { it in lockedMods }) { "In both instanceMods and lockedMods: ${instanceMods.filter { it in lockedMods }}" }
 

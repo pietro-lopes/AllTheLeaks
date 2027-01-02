@@ -101,6 +101,7 @@
     "main.ReloadableResourcesMixin",
     "main.ReloadableServerResourcesMixin",
     "main.SkeletonRendererMixin",
+    "main.StarcatcherLayerMixin",
     "main.TransformedTextureMixin",
     "main.ModelAnimatorMixin",
     "main.ModelNagaMixin",

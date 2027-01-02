@@ -170,6 +170,7 @@ spark = { module = "curse.maven:spark-361579", version = "5759671" } # 1.10.109-
 spectrum = { module = "curse.maven:spectrum-556967", version = "10079079" } # spectrum-1.13.1-1.21.1-neo.jar
 spice-of-life-berry-edition = { module = "curse.maven:spice-of-life-berry-edition-1591480", version = "8555994" } # SpiceOfLifeBerry-NeoForge-1.21.1-0.31.jar
 star-worm-economy = { module = "curse.maven:star-worm-economy-839742", version = "10366698" } # sweconm_neoforge_1.21.1_7.0.0.jar
+starcatcher = { module = "curse.maven:starcatcher-1357603", version = "10786328" } # starcatcher-6.6-NEOFORGE-1.21.1.jar
 structurify = { module = "curse.maven:structurify-1087551", version = "8547232" } # structurify-neoforge-2.0.30+mc1.21.1.jar
 super-factory-manager = { module = "curse.maven:super-factory-manager-306935", version = "6361523" }
 supplementaries = { module = "curse.maven:supplementaries-412082", version = "6462647" }
@@ -399,4 +400,5 @@ compile = [
     "connectible-chains",
     "lightmans-currency",
     "unium",
+    "starcatcher",
 ]

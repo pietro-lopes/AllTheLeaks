@@ -758,6 +758,8 @@ public class LeakTest {
                 if (scouting)
                     STEPS.addFirst("passed " + line);
             }
+            // Same as F1
+            case "hud" -> minecraft.options.hideGui = argument.equals("off");
             //? if 1.21.1 {
             /*case "bot" -> {
                 if (argument.equals("join"))
@@ -765,8 +767,6 @@ public class LeakTest {
                 else
                     ModTriggers.botLeave();
             }
-            // Same as F1
-            case "hud" -> minecraft.options.hideGui = argument.equals("off");
             // Shows or hides the debug screen
             case "f3" -> minecraft.getDebugOverlay().toggleOverlay();
             *///?}
