@@ -19,7 +19,9 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Adaptive Performance Tweaks, together with Supplementaries
 - Alex's Mobs (Citadel), when its mobs looked for a path
 - Amber, after dying
+- Bobby ReNeoForged, which kept two copies of every chunk it saved
 - Chunky
+- Cobblemon, after a respawn or when a player leaves
 - Cold Sweat, after dying
 - Connectible Chains 2.5 and 2.6
 - Copycats+
@@ -30,11 +32,13 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - EMF Compat Core
 - Evil Crawling Thing, after dying
 - Fairy Lights
+- Forestry: Community Edition
 - Gadgets & Gizmos
 - Item Interactions
 - Knight Lib
 - Konfig, after dying
 - Lightman's Currency
+- LivelierPokemon
 - MineColonies, when its citizens looked for a path
 - Mystical Agriculture, when wearing armor with augments
 - Neruina
@@ -42,10 +46,12 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Olympus!
 - ParCool X Sable, after dying
 - Power Grid, after dying
+- Project Red - Expansion
 - Radical Cobblemon Trainers
 - Reliable EMI
 - ReplicateFantasy
 - Simple Voice Chat
+- Simply Jetpacks 2, after a respawn
 - Skeleton Horse Spawn
 - Sophisticated Storage in Motion
 - Spice of Life: Berry Edition

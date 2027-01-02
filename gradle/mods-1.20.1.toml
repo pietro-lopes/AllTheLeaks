@@ -26,6 +26,7 @@ blockui = { module = "curse.maven:blockui-522992", version = "5658253" } # block
 blood-magic = { module = "curse.maven:blood-magic-224791", version = "5290993" }
 blue-skies = { module = "curse.maven:blue-skies-312918", version = "5010316" }
 blueprint = { module = "curse.maven:blueprint-382216", version = "8827009" } # blueprint-1.20.1-7.1.5.jar
+bobby = { module = "curse.maven:bobby-reforged-883502", version = "4650227" }
 botania = { module = "curse.maven:botania-225643", version = "6870713" } # Botania-1.20.1-450-FORGE.jar
 cardinal-lib = { module = "curse.maven:cardinal-lib-1657010", version = "8987185" } # Cardinal-Lib- 1.0.1.jar
 chunky = { module = "curse.maven:chunky-pregenerator-forge-485681", version = "4591975" } # Chunky-1.3.92.jar
@@ -74,6 +75,7 @@ findme = { module = "curse.maven:findme-291936", version = "4614446" } # findme-
 fire-spread-tweaks = { module = "curse.maven:fire-spread-tweaks-446366", version = "6186005" }
 fluffy-fur = { module = "curse.maven:fluffy-fur-1097456", version = "9134483" } # fluffy_fur-1.20.1-0.3.jar
 forbidden-arcanus = { module = "curse.maven:forbidden-arcanus-309858", version = "4692792" } # forbidden_arcanus-1.20.1-2.2.0-beta1.jar
+forestry = { module = "curse.maven:forestry-community-edition-1056828", version = "6009668" }
 forgified-fabric-api = { module = "curse.maven:forgified-fabric-api-889079", version = "6289136" }
 ftb-library = { module = "curse.maven:ftb-library-forge-404465", version = "5364190" } # ftb-library-forge-2001.2.2.jar
 fauna-engine = { module = "curse.maven:fauna-engine-1766276", version = "10638684" } # faunaengine-1.4-1.20.1-forge.jar
@@ -150,6 +152,7 @@ serene-seasons = { module = "curse.maven:serene-seasons-291874", version = "5790
 shulkerboxtooltip = { module = "curse.maven:shulkerboxtooltip-315811", version = "4611155" }
 simple-voice-chat = { module = "curse.maven:simple-voice-chat-416089", version = "4584266" } # voicechat-forge-1.20.1-2.4.9.jar
 simply-bows = { module = "curse.maven:simply-bows-1475770", version = "8715251" } # simplybows-forge-neoforge-0.1.4.jar
+simply-jetpacks = { module = "curse.maven:simply-jetpacks-2-251792", version = "6466664" }
 skeleton-horse-spawn = { module = "curse.maven:skeleton-horse-spawn-346219", version = "9265837" } # skeletonhorsespawn-1.20.1-4.5.jar
 sophisticated-core = { module = "curse.maven:sophisticated-core-618298", version = "10109429" } # sophisticatedcore-1.20.1-1.5.44.2519.jar
 sophisticated-storage-in-motion = { module = "curse.maven:sophisticated-storage-in-motion-1166930", version = "10718355" } # sophisticatedstorageinmotion-1.20.1-0.10.47.441.jar
@@ -358,4 +361,7 @@ compile = [
     "lightmans-currency",
     "unium",
     "starcatcher",
+    "bobby",
+    "forestry",
+    "simply-jetpacks",
 ]

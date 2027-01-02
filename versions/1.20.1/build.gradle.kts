@@ -306,6 +306,7 @@ val instanceMods = listOf(
     "blood-magic-224791",
     "blue-skies-312918",
     "blueprint-382216",
+    "bobby-reforged-883502",
     "book-of-dragons-1413424",
     "bossesrise-1314084",
     "botania-225643",
@@ -372,6 +373,7 @@ val instanceMods = listOf(
     "fire-spread-tweaks-446366",
     "fluffy-fur-1097456",
     "forbidden-arcanus-309858",
+    "forestry-community-edition-1056828",
     "forgified-fabric-api-889079",
     "ftb-library-forge-404465",
     "fzzy-config-1005914",
@@ -469,6 +471,7 @@ val instanceMods = listOf(
     // "simply-bows-1475770", // needs simply-tooltips
     // "simply-tooltips-1475755", // its mixins only have the names of the released game
     "simple-voice-chat-416089",
+    "simply-jetpacks-2-251792",
     "skeleton-horse-spawn-346219",
     "small-ships-450659",
     "smart-particles-1420751",
@@ -527,6 +530,7 @@ require(instanceMods.none { it in lockedMods }) { "In both instanceMods and lock
 
 // Mods that are only loaded by the client runs, they crash the server
 val clientOnlyMods = setOf(
+    "bobby-reforged-883502",
     "perception-1112793",
     "entity-model-features-844662",
     "entity-texture-features-fabric-568563",

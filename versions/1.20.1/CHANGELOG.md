@@ -16,6 +16,7 @@ publish workflow raises `modVersion` and renames that section to the new version
 Old worlds, chunks, players or mobs could stay in memory because of these mods, so the game used more of it than it needs:
 
 - Archery Expansion
+- Bobby Reforged, which kept two copies of every chunk it saved
 - Chunky
 - Copycats+
 - Create, when using a schematic
@@ -24,6 +25,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Discord Chat Mod
 - Elytra Trims
 - Fluffy Fur
+- Forestry: Community Edition
 - Immersive Melodies
 - JEI 15.35 to 15.58, after changing dimension or respawning
 - KubeJS
@@ -42,6 +44,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Reliable EMI
 - ReplicateFantasy
 - Simple Voice Chat
+- Simply Jetpacks 2, after a respawn
 - Skeleton Horse Spawn
 - Sophisticated Storage in Motion
 - Spice of Life: Berry Edition

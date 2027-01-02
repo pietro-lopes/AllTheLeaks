@@ -69,6 +69,7 @@ import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.lang.reflect.Method;
 import java.util.UUID;
 
 import java.lang.reflect.Field;
@@ -495,6 +496,30 @@ final class ModTriggers {
                             JsonObject.class, ResourceLocation.class, manager.getClass()).invoke(null, json,
                                     new ResourceLocation("atltest", "biome"), manager));
                 }));
+            };
+            // Like pressing a key with a jetpack on, once in the client and once in the server
+            case "simplyjetpacks" -> () -> {
+                var update = Class.forName("tomson124.simplyjetpacks.handlers.CommonJetpackHandler").getMethod("update",
+                        Player.class, boolean.class, boolean.class, boolean.class, boolean.class, boolean.class,
+                        boolean.class, boolean.class);
+                var minecraft = Minecraft.getInstance();
+                update.invoke(null, minecraft.player, false, true, false, false, false, false, false);
+                var server = minecraft.getSingleplayerServer();
+                server.execute(() -> guarded(modId, () -> update.invoke(null,
+                        server.getPlayerList().getPlayers().get(0), false, true, false, false, false, false, false)));
+            };
+            // What the screens of the mod look up
+            case "forestry" -> () -> {
+                var minecraft = Minecraft.getInstance();
+                var api = Class.forName("forestry.api.IForestryApi");
+                var genetics = api.getMethod("getGeneticManager").invoke(api.getField("INSTANCE").get(null));
+                var types = (Collection<?>) method(genetics, "getSpeciesTypes").invoke(genetics);
+                var manager = Class.forName("forestry.core.genetics.root.BreedingTrackerManager").getField(
+                        "INSTANCE").get(null);
+                for (var type : types)
+                    method(manager, "getTracker").invoke(manager, type, minecraft.level,
+                            minecraft.player.getGameProfile());
+                LeakTest.log("forestry trackers " + types.size());
             };
             // A child that visits a hut keeps its last path. Without a colony it would be removed, so it is not in the
             // level
@@ -1119,6 +1144,17 @@ final class ModTriggers {
     private static long chunksOfPath(Object job) throws ReflectiveOperationException {
         return Arrays.stream((Object[][]) get(get(job, "world"), "chunkArray")).flatMap(Arrays::stream).filter(
                 Objects::nonNull).count();
+    }
+
+    private static Method method(Object object, String name) {
+        return method(object.getClass(), name);
+    }
+
+    private static Method method(Class<?> clazz, String name) {
+        var method = Arrays.stream(clazz.getMethods()).filter(each -> each.getName().equals(name) && !each.isBridge())
+                .findFirst().orElseThrow();
+        method.setAccessible(true);
+        return method;
     }
 
     private static void guarded(String modId, Trigger trigger) {

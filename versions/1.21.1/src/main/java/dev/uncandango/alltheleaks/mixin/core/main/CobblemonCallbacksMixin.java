@@ -22,6 +22,8 @@ public class CobblemonCallbacksMixin {
             UntrackedIssue002.rememberFunctions(context.keySet());
             UntrackedIssue002.rememberFunctions(functions.keySet());
             UntrackedIssue002.rememberFunctions(Set.of("cancel"));
+            UntrackedIssue002.rememberPlayers(functions);
+            UntrackedIssue002.rememberPlayers(context);
         } catch (LinkageError ignored) {
             // The integrity check of the issue failed, the game goes on without the fix
         }
