@@ -534,6 +534,7 @@ val instanceMods = listOf(
     "tidy-pockets-1709849",
     "titam-library-1862541",
     "titanium-287342",
+    "townstead-1464195",
     "towntalk-900364",
     "transfer-labels-1184406",
     "travelers-backpack-321117",
@@ -577,6 +578,8 @@ val namedMods = listOf(
 // Mods that stay on one version, "<slug>-<project id>" to file id
 val lockedMods = mapOf<String, String>(
     // "<slug>-<project id>" to "<file id>",
+    "epic-fight-mod-405076" to "8175609", // 21.17.3.1, the last version that leaks
+    "minecraft-comes-alive-reborn-535291" to "10609015", // 7.8.6, the newest version that Townstead 0.8.3 accepts
     // 3.16.5, Malum does not load with 4.0.0
     "irons-spells-n-spellbooks-855414" to "10427295",
     "reconnectible-chains-1451848" to "9820289", // 2.6.1, the last version that leaks

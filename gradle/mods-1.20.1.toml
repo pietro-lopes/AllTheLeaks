@@ -75,6 +75,7 @@ enhanced-block-entities = { module = "curse.maven:enhanced-block-entities-reload
 enigmatic-legacy = { module = "curse.maven:enigmatic-legacy-336184", version = "5600004" }
 entity-model-features = { module = "curse.maven:entity-model-features-844662", version = "5674620" } # entity_model_features_forge_1.20.1-2.2.2.jar
 entity-texture-features = { module = "curse.maven:entity-texture-features-fabric-568563", version = "5697083" } # entity_texture_features_forge_1.20.1-6.2.3.jar
+epic-fight = { module = "curse.maven:epic-fight-mod-405076", version = "7303229" } # epicfight 20.14.1
 evilcraft = { module = "curse.maven:evilcraft-74610", version = "5776778" } # EvilCraft-1.20.1-1.2.48.jar
 findme = { module = "curse.maven:findme-291936", version = "4614446" } # findme-3.1.0-forge.jar
 fire-spread-tweaks = { module = "curse.maven:fire-spread-tweaks-446366", version = "6186005" }
@@ -179,6 +180,7 @@ tfc-volcanoes = { module = "curse.maven:tfc-volcanoes-962578", version = "505572
 theurgy = { module = "curse.maven:theurgy-430636", version = "6145150" }
 tool-belt = { module = "curse.maven:tool-belt-260262", version = "4581167" } # ToolBelt-1.20-1.20.0.jar
 touhou-little-maid = { module = "curse.maven:touhou-little-maid-355044", version = "8061847" }
+townstead = { module = "curse.maven:townstead-1464195", version = "9380833" } # townstead 0.8.0+1.20.1
 travelers-backpack = { module = "curse.maven:travelers-backpack-321117", version = "5764972" } # travelersbackpack-forge-1.20.1-9.1.16.jar
 tree-harvester = { module = "curse.maven:tree-harvester-367178", version = "10380268" } # treeharvester-1.20.1-11.2.jar
 twilight-forest = { module = "curse.maven:the-twilight-forest-227639", version = "5468648" }
@@ -382,4 +384,6 @@ compile = [
     "bclib",
     "crafttweaker",
     "diegesis",
+    "epic-fight",
+    "townstead",
 ]

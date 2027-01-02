@@ -25,6 +25,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - AzureLib, when rendering its animated mobs
 - Bobby ReNeoForged, which kept two copies of every chunk it saved
 - Chunky
+- Citadel, animals in books such as the Animal Dictionary
 - Cobblemon, after a respawn or when a player leaves
 - Cold Sweat, after dying
 - Connectible Chains 2.5 and 2.6
@@ -36,6 +37,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Discord Chat Mod
 - Easy Mob Farm
 - EMF Compat Core
+- Epic Fight, before 21.18.0
 - Evil Crawling Thing, after dying
 - Fairy Lights
 - Forestry: Community Edition
@@ -70,6 +72,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Superhero Mod (Thematic Core), after dying
 - Synaxis, together with Supplementaries
 - TaCZ Mechanics, which kept every sound that was played
+- Townstead
 - Unium
 - Unlit Campfire
 - Viltrumite Flight, after dying while flying

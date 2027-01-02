@@ -19,6 +19,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - BCLib: Before Dawn
 - Bobby Reforged, which kept two copies of every chunk it saved
 - Chunky
+- Citadel, animals in books such as the Animal Dictionary
 - Cold Sweat
 - Copycats+
 - CraftTweaker
@@ -29,6 +30,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Discord Chat Mod
 - Easy Mob Farm
 - Elytra Trims
+- Epic Fight
 - Fluffy Fur
 - Forestry: Community Edition
 - Hexal, after a respawn
@@ -36,6 +38,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Immersive Paintings
 - ImmersiveMC
 - JEI 15.35 to 15.58, after changing dimension or respawning
+- JEI 15.57 and newer, after previewing a bookmarked recipe
 - KubeJS
 - Lightman's Currency
 - Lithostitched
@@ -60,6 +63,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Star Worm Economy
 - Starcatcher
 - Structurify
+- Townstead
 - Unium
 - Unlit Campfire
 - Woot Revived

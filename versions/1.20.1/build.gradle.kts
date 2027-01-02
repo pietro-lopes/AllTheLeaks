@@ -371,6 +371,7 @@ val instanceMods = listOf(
     "endfield-industry-1364504",
     "enhanced-block-entities-reloaded-1620400",
     "enigmatic-legacy-336184",
+    "epic-fight-mod-405076",
     "evilcraft-74610",
     "ewewukeks-musket-mod-354562",
     "fabridge-1034994",

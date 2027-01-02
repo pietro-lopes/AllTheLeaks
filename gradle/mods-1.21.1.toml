@@ -79,6 +79,7 @@ ender-storage = { module = "curse.maven:ender-storage-1-8-245174", version = "61
 entity-model-features = { module = "curse.maven:entity-model-features-844662", version = "5722727" } # entity_model_features_neoforge_1.21-2.2.6.jar
 entity-texture-features = { module = "curse.maven:entity-texture-features-fabric-568563", version = "5734430" } # entity_texture_features_neoforge_1.21-6.2.5.jar
 entityculling = { module = "maven.modrinth:entityculling", version = "VgprkY4E" } # entityculling-neoforge-1.6.7-mc1.21.jar
+epic-fight = { module = "curse.maven:epic-fight-mod-405076", version = "7303238" } # epicfight 21.14.1
 eternal-starlight = { module = "curse.maven:eternal-starlight-1080592", version = "7125945" }
 evil-crawler = { module = "curse.maven:evil-crawling-thing-java-port-1837042", version = "10567478" } # evilcrawler_neoforge_1.21.1-1.0.4.jar
 evilcraft = { module = "curse.maven:evilcraft-74610", version = "5602422" } # 1.2.50
@@ -196,6 +197,7 @@ thematic-api = { module = "curse.maven:thematic-api-1416960", version = "9883730
 theurgy-kubejs = { module = "curse.maven:theurgy-kubejs-963206", version = "7128751" }
 tidy-pockets = { module = "curse.maven:tidy-pockets-1709849", version = "10622569" } # tidypockets-1.4.4-1.21.1-neoforge.jar
 titanium = { module = "curse.maven:titanium-287342", version = "6875285" }
+townstead = { module = "curse.maven:townstead-1464195", version = "10367076" } # townstead 0.8.2+1.21.1
 transfer-labels = { module = "curse.maven:transfer-labels-1184406", version = "6540203" } # transfer_labels-0.1.0.jar
 travelers-backpack = { module = "curse.maven:travelers-backpack-321117", version = "5602831" } # travelersbackpack-neoforge-1.21-10.0.5.jar
 tropicraft = { module = "curse.maven:tropicraft-254794", version = "6600109" } # Tropicraft-9.8.1.jar
@@ -433,4 +435,6 @@ compile = [
     "immersivemc",
     "easy-mob-farm",
     "crafttweaker",
+    "epic-fight",
+    "townstead",
 ]

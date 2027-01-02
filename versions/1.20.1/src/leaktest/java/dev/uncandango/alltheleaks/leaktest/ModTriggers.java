@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.model.EntityModel;
@@ -596,6 +597,31 @@ final class ModTriggers {
                     LeakTest.log("hexal has " + getter(store, "numRemainingIota") + " of the player, its player is "
                             + (getter(store, "getPlayer") == player ? "this one" : "an old one"));
                 }));
+            };
+            // What a right click on a block does while the player can guard
+            case "epicfight" -> () -> {
+                var fakeLevel = Class.forName("yesman.epicfight.client.world.util.FakeLevel");
+                var minecraft = Minecraft.getInstance();
+                fakeLevel.getMethod("getFakeLevel", ClientLevel.class).invoke(null, minecraft.level);
+                fakeLevel.getMethod("getFakePlayer", GameProfile.class).invoke(null, minecraft.player.getGameProfile());
+            };
+            // The quests that the server sends. The glow of entities needs nothing, the server updates it for all
+            // players
+            case "townstead" -> () -> {
+                var payload = Class.forName("com.aetherianartificer.townstead.story.net.StoryQuestSyncS2CPayload");
+                Class.forName("com.aetherianartificer.townstead.client.story.StoryClient").getMethod("setQuests",
+                        payload).invoke(null, payload.getConstructor(List.class).newInstance(List.of()));
+            };
+            // A book with buttons of entities from Citadel. Open until the step "close"
+            case "citadel_book" -> () -> Minecraft.getInstance().setScreen((Screen) Class.forName(
+                    "com.github.alexthe666.alexsmobs.client.gui.GUIAnimalDictionary").getConstructor(ItemStack.class)
+                    .newInstance(new ItemStack(Items.BOOK)));
+            // As if the preview key was held in the player's inventory
+            case "jei" -> () -> {
+                var runtime = Class.forName("mezz.jei.common.Internal").getMethod("getJeiRuntime").invoke(null);
+                var controller = get(get(runtime, "bookmarkOverlay"), "previewTooltipController");
+                field(controller.getClass(), "lastScreen").set(controller,
+                        new InventoryScreen(Minecraft.getInstance().player));
             };
             // As if the player was at a station with a small inventory and a book
             case "diegesis" -> () -> {
@@ -1202,6 +1228,7 @@ final class ModTriggers {
             case "create_schematic" -> "create";
             case "questlog_server" -> "questlog";
             case "hexal_links" -> "hexal";
+            case "citadel_book" -> "alexsmobs";
             case "palladium_geckolib" -> "palladium";
             case "lightmanscurrency_chest" -> "lightmanscurrency";
             default -> modId;

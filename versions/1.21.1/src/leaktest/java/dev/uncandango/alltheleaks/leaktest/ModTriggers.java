@@ -539,6 +539,24 @@ final class ModTriggers {
                     }
                 }));
             };
+            // What a right click on a block does while the player can guard
+            case "epicfight" -> () -> {
+                var fakeLevel = Class.forName("yesman.epicfight.client.world.util.FakeLevel");
+                var minecraft = Minecraft.getInstance();
+                fakeLevel.getMethod("getFakeLevel", ClientLevel.class).invoke(null, minecraft.level);
+                fakeLevel.getMethod("getFakePlayer", GameProfile.class).invoke(null, minecraft.player.getGameProfile());
+            };
+            // The quests that the server sends. The glow of entities needs nothing, the server updates it for all
+            // players
+            case "townstead" -> () -> {
+                var payload = Class.forName("com.aetherianartificer.townstead.story.net.StoryQuestSyncS2CPayload");
+                Class.forName("com.aetherianartificer.townstead.client.story.StoryClient").getMethod("setQuests",
+                        payload).invoke(null, payload.getConstructor(List.class).newInstance(List.of()));
+            };
+            // A book with buttons of entities from Citadel. Open until the step "close"
+            case "citadel_book" -> () -> Minecraft.getInstance().setScreen((Screen) Class.forName(
+                    "com.github.alexthe666.alexsmobs.client.gui.GUIAnimalDictionary").getConstructor(ItemStack.class)
+                    .newInstance(new ItemStack(Items.BOOK)));
             // Its farms use this player for the loot of mobs
             case "easy_mob_farm" -> () -> {
                 var getFakePlayer = Class.forName("de.markusbordihn.easymobfarm.loot.LootManager").getDeclaredMethod(
@@ -844,6 +862,7 @@ final class ModTriggers {
         var required = switch (modId) {
             case "antos_archive" -> "antos";
             case "citadel_held" -> "citadel";
+            case "citadel_book" -> "alexsmobs";
             case "uranus_held" -> "uranus";
             case "create_schematic" -> "create";
             case "customnpcs_level" -> "customnpcs";

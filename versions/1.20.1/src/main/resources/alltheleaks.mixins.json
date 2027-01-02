@@ -6,6 +6,7 @@
   "plugin": "dev.uncandango.alltheleaks.mixin.core.plugin.ATLMixinPlugin",
   "refmap": "alltheleaks.refmap.json",
   "client": [
+    "main.BookmarkPreviewTooltipControllerMixin",
     "main.FakeChunkMixin",
 		"accessor.BankAccessor",
     "main.GuideCacheLivingEntitiesMixin",
