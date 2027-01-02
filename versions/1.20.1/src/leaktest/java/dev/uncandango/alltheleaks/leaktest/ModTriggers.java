@@ -612,6 +612,22 @@ final class ModTriggers {
                 Class.forName("com.aetherianartificer.townstead.client.story.StoryClient").getMethod("setQuests",
                         payload).invoke(null, payload.getConstructor(List.class).newInstance(List.of()));
             };
+            // Logs for two minutes if the mod is connecting to Discord and if it has a server, also after leaving
+            case "discord_chat_mod" -> () -> {
+                var mod = Class.forName("com.denisnumb.discord_chat_mod.DiscordChatMod");
+                var connecting = mod.getDeclaredField("discordConnecting");
+                connecting.setAccessible(true);
+                var server = mod.getField("server");
+                var watcher = new Thread(() -> guarded("discord_chat_mod", () -> {
+                    for (var i = 0; i < 60; i++) {
+                        LeakTest.log("DISCORD connecting " + connecting.get(null) + ", server " + identity(server.get(
+                                null)));
+                        LockSupport.parkNanos(2_000_000_000L);
+                    }
+                }), "Leak test Discord");
+                watcher.setDaemon(true);
+                watcher.start();
+            };
             // A book with buttons of entities from Citadel. Open until the step "close"
             case "citadel_book" -> () -> Minecraft.getInstance().setScreen((Screen) Class.forName(
                     "com.github.alexthe666.alexsmobs.client.gui.GUIAnimalDictionary").getConstructor(ItemStack.class)

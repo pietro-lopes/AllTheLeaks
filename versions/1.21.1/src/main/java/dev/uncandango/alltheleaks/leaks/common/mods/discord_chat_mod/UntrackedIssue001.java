@@ -8,7 +8,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
-@Issue(modId = "discord_chat_mod", versionRange = "[2.5.4,)", description = "Clears `DiscordChatMod#server` when the server stops")
+@Issue(modId = "discord_chat_mod", versionRange = "[2.5.4,2.9.0)", description = "Clears `DiscordChatMod#server` when the server stops")
 public class UntrackedIssue001 {
     static {
         // runtime integrity check
