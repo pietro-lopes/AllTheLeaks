@@ -188,6 +188,7 @@ public class LeakTest {
     private static int jeiStarts;
     private static int jeiWaited;
     private static int deadTicks;
+    private static int screenRounds;
     // How many times the server still has to catch up, and what it answered
     private static int settleRounds;
     private static int settleTicks;
@@ -582,9 +583,16 @@ public class LeakTest {
                 }
             }
             case "joined" -> {
+                if (joined && minecraft.screen != null && inTestWorld() && ++screenRounds > 15) {
+                    // Some mods greet the player with a screen that stays open
+                    log("CLOSED " + minecraft.screen.getClass().getName());
+                    minecraft.setScreen(null);
+                }
                 if (!joined || minecraft.screen != null) {
                     STEPS.addFirst(line);
                     pause = 20;
+                } else {
+                    screenRounds = 0;
                 }
             }
             case "leave" -> {

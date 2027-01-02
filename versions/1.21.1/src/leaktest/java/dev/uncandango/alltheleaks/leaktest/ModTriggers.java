@@ -1,5 +1,6 @@
 package dev.uncandango.alltheleaks.leaktest;
 
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.entity.EntityType;
 import java.util.HashMap;
@@ -480,12 +481,12 @@ final class ModTriggers {
                 inventory.selected = (inventory.selected + 1) % 9;
             };
             // Only logs how many chunks the paths still keep and how many of them are not in the level anymore
-            case "citadel_held" -> () -> {
+            case "citadel_held", "uranus_held" -> () -> {
                 var server = Minecraft.getInstance().getSingleplayerServer();
                 server.execute(() -> guarded(modId, () -> {
                     for (var level : server.getAllLevels()) {
                         for (var entity : level.getAllEntities()) {
-                            if (!EntityType.getKey(entity.getType()).toString().equals("alexsmobs:leafcutter_ant"))
+                            if (!EntityType.getKey(entity.getType()).toString().equals(pathMob(modId)))
                                 continue;
                             var result = get(((Mob) entity).getNavigation(), "pathResult");
                             if (result == null) {
@@ -494,22 +495,28 @@ final class ModTriggers {
                             }
                             var chunks = Arrays.stream((LevelChunk[][]) get(get(get(result, "job"), "world"),
                                     "chunkArray")).flatMap(Arrays::stream).filter(Objects::nonNull).toList();
-                            LeakTest.log("citadel held: " + chunks.size() + " chunks, unloaded " + chunks.stream()
-                                    .filter(chunk -> level.getChunkSource().getChunkNow(chunk.getPos().x,
-                                            chunk.getPos().z) != chunk)
-                                    .count());
+                            var loaded = chunks.stream().map(LevelChunk::getPos)
+                                    .filter(pos -> level.getChunkSource().getChunkNow(pos.x, pos.z) != null)
+                                    .toList();
+                            LeakTest.log("citadel held: " + chunks.size() + " chunks, unloaded "
+                                    + (chunks.size() - loaded.size()));
+                            // The game keeps the chunks around these, the search finds no leak then
+                            for (var pos : loaded) {
+                                LeakTest.log("citadel still loaded: " + pos + " " + level.getChunkSource()
+                                        .getChunkDebugData(pos) + " mob at " + entity.chunkPosition());
+                            }
                         }
                     }
                 }));
             };
             // The mobs calculate a path and then stand still in the middle of it
-            case "citadel" -> () -> {
+            case "citadel", "uranus" -> () -> {
                 var server = Minecraft.getInstance().getSingleplayerServer();
                 server.execute(() -> guarded(modId, () -> {
                     var level = server.getPlayerList().getPlayers().getFirst().serverLevel();
                     for (var entity : level.getAllEntities()) {
                         if (!(entity instanceof Mob mob) || !EntityType.getKey(entity.getType()).toString()
-                                .equals("alexsmobs:leafcutter_ant"))
+                                .equals(pathMob(modId)))
                             continue;
                         var navigation = mob.getNavigation();
                         navigation.stop();
@@ -531,6 +538,29 @@ final class ModTriggers {
                         LeakTest.log("citadel keeps " + chunksOfPath(get(result, "job")) + " chunks");
                     }
                 }));
+            };
+            // Open until the step "close"
+            case "antos" -> () -> Minecraft.getInstance().setScreen((Screen) Class.forName(
+                    "com.craisinlord.antos.content.client.screen.ComputerScreen").getConstructor().newInstance());
+            case "antos_archive" -> () -> {
+                var level = staticField("com.craisinlord.antos.content.client.screen.ComputerScreen",
+                        "archivePreviewLevel");
+                level.set(null, Minecraft.getInstance().level);
+            };
+            // A punch in the client
+            case "thematic" -> () -> {
+                var facts = Class.forName("bond.thematic.api.content.ability.event.HookFacts");
+                facts.getMethod("swingBegan", Player.class).invoke(null, Minecraft.getInstance().player);
+                facts.getMethod("swingEnded").invoke(null);
+            };
+            // The sound of flying fast
+            case "viltrumiteflight" -> () -> {
+                var minecraft = Minecraft.getInstance();
+                var sound = (SoundInstance) Class.forName(
+                        "dev.baranhan.viltrumiteflight.client.sound.FlightWindSoundInstance").getConstructors()[0]
+                        .newInstance(minecraft.player, SoundEvents.ELYTRA_FLYING);
+                staticField("dev.baranhan.viltrumiteflight.client.FlightInputHandler", "windSound").set(null, sound);
+                minecraft.getSoundManager().play(sound);
             };
             // Like pressing a key with a jetpack on, once in the client and once in the server
             case "simplyjetpacks" -> () -> {
@@ -786,6 +816,10 @@ final class ModTriggers {
                 Objects::nonNull).count();
     }
 
+    private static String pathMob(String modId) {
+        return modId.startsWith("uranus") ? "iceandfire:hippogryph" : "alexsmobs:leafcutter_ant";
+    }
+
     private static Method method(Object object, String name) {
         return method(object.getClass(), name);
     }
@@ -799,7 +833,9 @@ final class ModTriggers {
 
     private static void guarded(String modId, Trigger trigger) {
         var required = switch (modId) {
+            case "antos_archive" -> "antos";
             case "citadel_held" -> "citadel";
+            case "uranus_held" -> "uranus";
             case "create_schematic" -> "create";
             case "customnpcs_level" -> "customnpcs";
             case "lightmanscurrency_chest" -> "lightmanscurrency";

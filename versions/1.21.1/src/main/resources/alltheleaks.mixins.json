@@ -5,7 +5,9 @@
 	"compatibilityLevel": "JAVA_21",
 	"minVersion": "0.8",
 	"client": [
-    "main.FakeChunkMixin",
+    "main.AzAnimationContextMixin",
+		"main.AzRendererPipelineContextMixin",
+		"main.FakeChunkMixin",
 		"accessor.BankAccessor",
     "main.GuideCacheLivingEntitiesMixin",
 		"main.AerialInterfaceBlockEntityMixin",
@@ -124,6 +126,8 @@
 		"main.accessor.TypedIngredientCodecsAccessor"
 	],
 	"mixins": [
+		"main.HookFactsMixin",
+		"main.UranusPathResultMixin",
 		"main.AbsurdGuardMixin",
 		"main.ChunkGeneratorHeightCacheMixin",
 		"main.ChunkyNeoForgeMixin",

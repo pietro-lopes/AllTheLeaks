@@ -268,6 +268,7 @@ val instanceMods = listOf(
     "adaptive-performance-tweaks-450269",
     "adorned-1036809",
     "advancedae-1084104",
+    "alexs-caves-unofficial-port-1420348",
     "alexs-mobs-1-21-1-port-1415721",
     "all-the-arcanist-gear-1094032",
     "all-the-tweaks-364120",
@@ -275,6 +276,9 @@ val instanceMods = listOf(
     "ambientsounds-254284",
     "an-adaptive-nemesis-1530829",
     "another-config-manager-1719301",
+    "antarchy-1504802",
+    "anthology-1741821",
+    "antos-1700593",
     "apotheosis-313970",
     "apothic-attributes-898963",
     "apothic-enchanting-1063926",
@@ -289,6 +293,7 @@ val instanceMods = listOf(
     "ars-hex-unity-1357380",
     "ars-nouveau-401955",
     "athena-841890",
+    "azurelib-817423",
     "badpackets-615134",
     "balm-531761",
     "better-advanced-tooltips-1637623",
@@ -390,6 +395,7 @@ val instanceMods = listOf(
     "iceberg-520110",
     "immersive-engineering-231951",
     "industrial-foregoing-266515",
+    "integrated-api-817709",
     "inventory-tweaks-refoxed-976858",
     "irons-lib-1492763",
     "irregular-implements-1340717",
@@ -430,6 +436,7 @@ val instanceMods = listOf(
     "mouse-tweaks-60089",
     "mowzies-mobs-250498",
     "multi-piston-303278",
+    "mutant-monsters-852665",
     "mystical-agriculture-246640",
     "naturalist-627986",
     "natures-aura-306626",
@@ -463,6 +470,7 @@ val instanceMods = listOf(
     "productivebees-377897",
     "project-red-core-228702",
     "project-red-expansion-229048",
+    "puzzles-lib-495476",
     "pym-1716583",
     "quark-243121",
     "radical-cobblemon-trainers-api-1152792",
@@ -490,6 +498,7 @@ val instanceMods = listOf(
     "shatterbyte-lib-916747",
     "simple-voice-chat-416089",
     "simply-jetpacks-2-251792",
+    "sizeable-foliage-1601832",
     "skeleton-horse-spawn-346219",
     "smartbrainlib-661293",
     "smithing-template-viewer-1133580",
@@ -530,6 +539,7 @@ val instanceMods = listOf(
     "vampirism-become-a-vampire-233029",
     "vanillabackport-417430",
     "vaskars-remains-1708269",
+    "viltrumite-flight-1528087",
     "vortylib-1578928",
     "wds-selling-bin-1483881",
     "weavers-paradise-1334789",
@@ -547,6 +557,9 @@ val instanceMods = listOf(
 // Mods that are only loaded when onlyMods names them. Accessories can't be loaded together with all the others,
 // Dimension Stacking needs Better Cubic Chunks, which changes the worlds, and Deep Seas needs Sodium in the mods folder
 val namedMods = listOf(
+    // Does not start without thematic-superheroes, which has the effects of its guns
+    "thematic-api-1416960",
+    "thematic-superheroes-334893",
     "accessories-938917",
     "accessories-compat-layer-1315611",
     "better-cubic-chunks-1730932",
@@ -578,6 +591,8 @@ val runOnlyMods = mapOf(
 
 // Mods that are not on CurseForge, "<slug>" to the version id of Modrinth. Only for the clients, a server crashes with them
 val modrinthMods = mapOf(
+    // 0.8.16
+    "gigeresque" to "XHeKEYXh",
     // 2.1.4
     "item-interactions-mod" to "EJDiGrxp",
 )

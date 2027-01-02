@@ -17,8 +17,12 @@ publish workflow raises `modVersion` and renames that section to the new version
 Old worlds, chunks, players or mobs could stay in memory because of these mods, so the game used more of it than it needs:
 
 - Adaptive Performance Tweaks, together with Supplementaries
+- Alex's Caves, when rendering its mobs
 - Alex's Mobs (Citadel), when its mobs looked for a path
 - Amber, after dying
+- Antarchy, with the looping sounds of its mobs
+- AntOS Computer, when using a computer
+- AzureLib, when rendering its animated mobs
 - Bobby ReNeoForged, which kept two copies of every chunk it saved
 - Chunky
 - Cobblemon, after a respawn or when a player leaves
@@ -34,12 +38,14 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Fairy Lights
 - Forestry: Community Edition
 - Gadgets & Gizmos
+- Ice and Fire Community Edition (Uranus), when its mobs looked for a path
 - Item Interactions
 - Knight Lib
 - Konfig, after dying
 - Lightman's Currency
 - LivelierPokemon
 - MineColonies, when its citizens looked for a path
+- Mutant Monsters, when rendering the Mutant Skeleton
 - Mystical Agriculture, when wearing armor with augments
 - Neruina
 - NukaTeam's Gun Lib
@@ -58,10 +64,12 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Star Worm Economy
 - Starcatcher
 - Structurify
+- Superhero Mod (Thematic Core), after dying
 - Synaxis, together with Supplementaries
 - TaCZ Mechanics, which kept every sound that was played
 - Unium
 - Unlit Campfire
+- Viltrumite Flight, after dying while flying
 - Woot Revived
 - Xaero's Minimap
 - Xaero's World Map

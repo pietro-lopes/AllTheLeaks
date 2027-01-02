@@ -12,16 +12,20 @@ accessories-compat-layer = { module = "maven.modrinth:accessories-compat-layer",
 actually-additions = { module = "curse.maven:actually-additions-228404", version = "8281896" } # actuallyadditions-1.3.26+mc1.21.1.jar
 adaptive-performance-tweaks = { module = "curse.maven:adaptive-performance-tweaks-450269", version = "8149208" } # adaptive_performance_tweaks-neoforge-1.21.1-12.2.0.jar
 adaptive-nemesis = { module = "curse.maven:an-adaptive-nemesis-1530829", version = "10639923" } # adaptive_nemesis-1.1.1.jar
+alexs-caves = { module = "curse.maven:alexs-caves-unofficial-port-1420348", version = "7425375" }
 alexs-mobs = { module = "curse.maven:alexs-mobs-1-21-1-port-1415721", version = "7528193" }
 all-the-tweaks = { module = "curse.maven:all-the-tweaks-364120", version = "8100595" }
 amber = { module = "curse.maven:amber-lib-1139910", version = "9837252" } # amber-neoforge-11.7.1-1.21.1.jar
 ambientsounds = { module = "curse.maven:ambientsounds-254284", version = "5744185" } # AmbientSounds_NEOFORGE_v6.1.2_mc1.21.1.jar
+antarchy = { module = "curse.maven:antarchy-1504802", version = "10454898" }
+antos = { module = "curse.maven:antos-1700593", version = "9269978" }
 apotheosis = { module = "curse.maven:apotheosis-313970", version = "6926309" }
 aquamirae = { module = "curse.maven:aquamirae-536254", version = "9228645" } # aquamirae-neoforge-1.21.1-7.2.13.jar
 ars-affinity = { module = "curse.maven:ars-affinity-1319260", version = "7416588" } # 1.1.1
 ars-hex-unity = { module = "curse.maven:ars-hex-unity-1357380", version = "7404679" }
 ars-nouveau = { module = "curse.maven:ars-nouveau-401955", version = "6640732" } # 5.8.4
 athena = { module = "curse.maven:athena-841890", version = "5629395" } # athena-neoforge-1.21-4.0.1.jar
+azurelib = { module = "curse.maven:azurelib-817423", version = "9076566" }
 badpackets = { module = "curse.maven:badpackets-615134", version = "5430629" } # badpackets-neo-0.8.1.jar
 better-compatibility-checker = { module = "curse.maven:better-compatibility-checker-551894", version = "7170665" }
 betterf3 = { module = "curse.maven:betterf3-401648", version = "5873258" } # 11.0.3
@@ -129,6 +133,7 @@ modopedia = { module = "curse.maven:modopedia-1132038", version = "8043293" }
 moonlight = { module = "curse.maven:selene-499980", version = "6462396" }
 mouse-tweaks = { module = "curse.maven:mouse-tweaks-60089", version = "5637846" } # 2.26.1
 mowzies-mobs = { module = "curse.maven:mowzies-mobs-250498", version = "7760267" } # mowziesmobs-1.21.1-1.8.2.jar
+mutant-monsters = { module = "curse.maven:mutant-monsters-852665", version = "5742611" }
 mystical-agriculture = { module = "curse.maven:mystical-agriculture-246640", version = "10120346" } # MysticalAgriculture-1.21.1-8.0.30.jar
 naturalist = { module = "curse.maven:naturalist-627986", version = "10666730" } # naturalist-2.1.3-neoforge-1.21.1.jar
 natures-aura = { module = "curse.maven:natures-aura-306626", version = "5966337" }
@@ -184,6 +189,7 @@ tacz-mechanics = { module = "curse.maven:tacz-mechanics-1490290", version = "778
 tfmg-community-edition = { module = "curse.maven:tfmg-community-edition-1653026", version = "9482161" } # tfmg-1.21.1-1.3.3a-community.jar
 the-awakening = { module = "curse.maven:the-awakening-1565092", version = "10537162" } # awakened-1.26.3-1.21.1.jar
 the-bumblezone = { module = "curse.maven:the-bumblezone-forge-362479", version = "9947061" } # the_bumblezone-7.20.2-1.21.1-neoforge.jar
+thematic-api = { module = "curse.maven:thematic-api-1416960", version = "9883730" }
 theurgy-kubejs = { module = "curse.maven:theurgy-kubejs-963206", version = "7128751" }
 tidy-pockets = { module = "curse.maven:tidy-pockets-1709849", version = "10622569" } # tidypockets-1.4.4-1.21.1-neoforge.jar
 titanium = { module = "curse.maven:titanium-287342", version = "6875285" }
@@ -194,9 +200,11 @@ twilight-forest = { module = "curse.maven:the-twilight-forest-227639", version =
 unium = { module = "curse.maven:unium-1771317", version = "10325311" } # unium-neoforge-1.21.1-2.1.jar
 unlit-campfire = { module = "curse.maven:unlit-campfire-417553", version = "10586678" } # unlitcampfire-neoforge-1.21-3.1.2.6.jar
 upgrade-aquatic = { module = "curse.maven:upgrade-aquatic-326895", version = "8892693" } # upgrade_aquatic-1.21.1-7.0.2.jar
+uranus = { module = "curse.maven:uranus-1010827", version = "6139188" }
 vampirism = { module = "curse.maven:vampirism-become-a-vampire-233029", version = "8368444" } # Vampirism-1.21-1.10.12.jar
 vanillabackport = { module = "curse.maven:vanillabackport-417430", version = "9318571" } # VanillaBackport-neoforge-1.21.1-1.2.2.jar
 vaskars-remains = { module = "curse.maven:vaskars-remains-1708269", version = "10679472" } # vaskars-remains-neoforge-1.21.1-0.8.0.jar
+viltrumite-flight = { module = "curse.maven:viltrumite-flight-1528087", version = "9130968" }
 vortylib = { module = "curse.maven:vortylib-1578928", version = "10315208" } # vortylib-neoforge-1.3.2.jar
 weavers-paradise = { module = "curse.maven:weavers-paradise-1334789", version = "9479905" } # weaversparadise-1.6.4.jar
 what-are-they-up-to = { module = "curse.maven:what-are-they-up-to-945479", version = "6418577" }
@@ -411,4 +419,12 @@ compile = [
     "livelierpokemon",
     "project-red-expansion",
     "simply-jetpacks",
+    "alexs-caves",
+    "antarchy",
+    "antos",
+    "azurelib",
+    "mutant-monsters",
+    "thematic-api",
+    "uranus",
+    "viltrumite-flight",
 ]
