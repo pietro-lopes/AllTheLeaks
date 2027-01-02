@@ -51,6 +51,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Structurify
 - Synaxis, together with Supplementaries
 - TaCZ Mechanics, which kept every sound that was played
+- Unium
 - Unlit Campfire
 - Woot Revived
 - Xaero's Minimap

@@ -169,6 +169,7 @@ touhou-little-maid = { module = "curse.maven:touhou-little-maid-355044", version
 travelers-backpack = { module = "curse.maven:travelers-backpack-321117", version = "5764972" } # travelersbackpack-forge-1.20.1-9.1.16.jar
 tree-harvester = { module = "curse.maven:tree-harvester-367178", version = "10380268" } # treeharvester-1.20.1-11.2.jar
 twilight-forest = { module = "curse.maven:the-twilight-forest-227639", version = "5468648" }
+unium = { module = "curse.maven:unium-1771317", version = "10015556" } # unium-forge-1.20.1-2.0.1.jar
 unlit-campfire = { module = "curse.maven:unlit-campfire-417553", version = "6632300" } # unlitcampfire-forge-1.20.1-1.9.2.1.jar
 utilitix = { module = "curse.maven:utilitix-463703", version = "9750698" } # UtilitiX-1.20.1-0.8.29.jar
 voxy-server-side = { module = "curse.maven:voxy-server-side-forge-neoforge-1591852", version = "10302998" } # vss-0.3.8-forge-1.20.1.jar
@@ -354,4 +355,5 @@ compile = [
     "star-worm-economy",
     "woot-revived",
     "lightmans-currency",
+    "unium",
 ]

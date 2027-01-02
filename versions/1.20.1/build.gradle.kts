@@ -496,6 +496,7 @@ val instanceMods = listOf(
     "transport-simulator-official-vehicle-set-292217",
     "travelers-backpack-321117",
     "tree-harvester-367178",
+    "unium-1771317",
     "unlit-campfire-417553",
     "upgrade-aquatic-326895",
     "utilitix-463703",

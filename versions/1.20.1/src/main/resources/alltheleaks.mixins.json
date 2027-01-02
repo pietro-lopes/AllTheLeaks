@@ -232,6 +232,7 @@
     "main.SoulGemItemMixin",
     "main.StackFixRecipeCrawlHandlerMixin",
     "main.SurfaceIndicatorGeneratorMixin",
+    "main.UniumChunkMapMixin",
     "main.VillagesTradelistMixin",
     "main.WrappedEnchanterRecipeMixin",
     "main.WrapperWorldMixin"

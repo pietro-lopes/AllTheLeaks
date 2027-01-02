@@ -46,6 +46,7 @@ Old worlds, chunks, players or mobs could stay in memory because of these mods, 
 - Spice of Life: Berry Edition
 - Star Worm Economy
 - Structurify
+- Unium
 - Unlit Campfire
 - Woot Revived
 - Xaero's Minimap

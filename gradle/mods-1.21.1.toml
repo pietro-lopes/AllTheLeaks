@@ -185,6 +185,7 @@ transfer-labels = { module = "curse.maven:transfer-labels-1184406", version = "6
 travelers-backpack = { module = "curse.maven:travelers-backpack-321117", version = "5602831" } # travelersbackpack-neoforge-1.21-10.0.5.jar
 tropicraft = { module = "curse.maven:tropicraft-254794", version = "6600109" } # Tropicraft-9.8.1.jar
 twilight-forest = { module = "curse.maven:the-twilight-forest-227639", version = "7398100" }
+unium = { module = "curse.maven:unium-1771317", version = "10325311" } # unium-neoforge-1.21.1-2.1.jar
 unlit-campfire = { module = "curse.maven:unlit-campfire-417553", version = "10586678" } # unlitcampfire-neoforge-1.21-3.1.2.6.jar
 upgrade-aquatic = { module = "curse.maven:upgrade-aquatic-326895", version = "8892693" } # upgrade_aquatic-1.21.1-7.0.2.jar
 vampirism = { module = "curse.maven:vampirism-become-a-vampire-233029", version = "8368444" } # Vampirism-1.21-1.10.12.jar
@@ -397,4 +398,5 @@ compile = [
     "woot-revived",
     "connectible-chains",
     "lightmans-currency",
+    "unium",
 ]

@@ -12,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
 import net.minecraft.core.BlockPos;
@@ -407,6 +408,24 @@ final class ModTriggers {
                                 entity -> ((Entity) entity).level() == Minecraft.getInstance().level).count());
             };
             // Opens a chest, only on the client
+            case "unium" -> () -> {
+                // Like the chunk builder threads of Embeddium and Sodium, which hold the level and stop with it
+                class Builder extends Thread {
+                    private final ClientLevel level = Minecraft.getInstance().level;
+
+                    @Override
+                    public void run() {
+                        level.getBiome(BlockPos.ZERO);
+                    }
+                }
+                var builder = new Builder();
+                builder.start();
+                try {
+                    builder.join();
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+            };
             case "lightmanscurrency_chest" -> () -> {
                 var inventory = Minecraft.getInstance().player.getInventory();
                 Minecraft.getInstance().setScreen(new ContainerScreen(ChestMenu.threeRows(0, inventory), inventory,
